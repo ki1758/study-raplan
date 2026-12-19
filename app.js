@@ -1,97 +1,156 @@
 {
-const P = window.Plan;
+const P = window.Plan, BK = window.Backup;
 const KEY = 'study-replan.v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+const TITLES = { today: '오늘의 학습지', prog: '진도', rec: '나의 완료 기록', plan: '계획', form: '계획', book: '문제집 상세' };
 
-let S = { books: [] }, storeOk = true, view = 'today', editId = null, delId = null, today = P.today();
+let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, delId = null, today = P.today();
 
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); if (!Array.isArray(S.books)) S.books = []; }
-  catch (e) { storeOk = false; }
+  try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { storeOk = false; }
+  if (!Array.isArray(S.books)) S.books = [];
+  if (!Array.isArray(S.records)) S.records = [];
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); storeOk = true; } catch (e) { storeOk = false; }
+  BK.schedule(S);
 }
-function syncAll() { today = P.today(); S.books.forEach(b => P.sync(b, today)); save(); }
-function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2200); }
-
-const active = () => S.books.filter(b => !b.done || (b.cur && b.cur.date === today));
-const warns = () => S.books.map(b => [b, P.warn(b, today)]).filter(x => x[1]);
+function syncAll() { today = P.today(); S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
+const book = id => S.books.find(x => x.id === id);
+const dlabel = s => { const d = P.parse(s); return `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const planLast = b => { const s = P.studyDays(b.start, b.end0, b.days); return s.length ? s[s.length - 1] : b.end0; };
+const nameBtn = (b, cls = 'nm') => `<button class="${cls}" data-book="${esc(b.id)}">${esc(b.name)}</button>`;
 
 function warnBox() {
-  return warns().map(([b, w]) => `<button class="alert" data-edit="${esc(b.id)}">계획 확인 필요 · ${esc(b.name)}: ${w === 'over'
-    ? '마감일이 지났어요. 새 마감을 정해 주세요.'
-    : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</button>`).join('');
+  return S.books.map(b => [b, P.warn(b, today)]).filter(x => x[1]).map(([b, w]) =>
+    `<button class="alert" data-book="${esc(b.id)}">계획 확인 필요 · ${esc(b.name)}: ${w === 'over'
+      ? '마감일이 지났어요. 새 마감을 정해 주세요.'
+      : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</button>`).join('');
 }
 
 function vToday() {
   const list = S.books.filter(b => b.cur && !b.cur.zero && b.cur.date === today);
-  const rows = list.map(b => {
+  const left = list.filter(b => !b.cur.done).length;
+  $('score').innerHTML = list.length ? `확인 <b>${list.length - left} / ${list.length}</b>` : '';
+  const rows = list.map((b, i) => {
     const c = b.cur;
-    return `<div class="row${c.done ? ' done' : ''}">
-      <div class="name"><b>${esc(b.name)}</b><span>${esc(P.label(b, c.a, c.b))}</span></div>
-      <button class="go" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '완료!' : '완료'}</button>
+    return `<div class="q${c.done ? ' done' : ''}">
+      <span class="no">${i + 1}.</span>
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.label(b, c.a, c.b))}</mark></span></div>
+      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '완료'}</button>
     </div>`;
   }).join('');
-  const left = list.filter(b => !b.cur.done).length;
-  let empty = '';
-  if (!list.length) empty = S.books.length
-    ? `<div class="empty"><p class="big">오늘은 쉬는 날!</p><p>오늘 할 공부가 없어요.</p></div>`
-    : `<div class="empty"><p class="big">아직 계획이 없어요</p><p>오른쪽 위 <b>계획</b>에서 문제집을 올려 주세요.</p></div>`;
-  else if (!left) empty = `<div class="empty"><p class="big">오늘 공부 끝!</p><p>잘했어요. 실수로 눌렀으면 다시 누르면 취소돼요.</p></div>`;
-  return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 다른 브라우저(크롬 등)로 열어 주세요.</p>`) + warnBox() + rows + empty;
+  let note = '';
+  if (!list.length) note = S.books.length
+    ? `<div class="note"><big>오늘은 쉬는 날!</big>오늘 풀 학습지가 없어요.</div>`
+    : `<div class="note"><big>아직 계획이 없어요</big>오른쪽 위 <b>계획</b>에서 문제집을 올려 주세요.</div>`;
+  else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
+  return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox() + rows + note;
+}
+
+function progLine(b) {
+  const T = b.to - b.from + 1, d = Math.min(T, b.pos - b.from), pct = Math.round(d / T * 100);
+  return { T, d, pct };
+}
+function endLine(b) {
+  const pe = P.projectedEnd(b, today), w = P.warn(b, today);
+  if (w === 'over') return '<span class="late">마감 지남, 새 마감 필요</span>';
+  if (!pe) return '';
+  const plus = P.diff(planLast(b), pe);
+  return `예상 완료일 <b>${dlabel(pe)}</b>${plus ? ` (처음 계획 ${dlabel(planLast(b))}, ${plus > 0 ? `<span class="late">+${plus}일</span>` : `${-plus}일 빠름`})` : ' (계획대로)'}`;
 }
 
 function vProg() {
-  const on = S.books.filter(b => !b.done), off = S.books.filter(b => b.done);
-  const card = b => {
-    const T = b.to - b.from + 1, d = Math.min(T, b.pos - b.from), pct = Math.round(d / T * 100);
-    const pe = P.projectedEnd(b, today), w = P.warn(b, today);
-    const plus = pe ? P.diff(b.end0, pe) : null;
-    const endTxt = w === 'over' ? '<span class="late">마감 지남, 새 마감 필요</span>'
-      : pe ? `예상 끝나는 날 <b>${P.md(pe)}</b> (원래 ${P.md(b.end0)}${plus > 0 ? `, <span class="late">+${plus}일</span>` : plus < 0 ? `, ${plus}일` : ''})` : '';
-    return `<div class="card"><h3>${esc(b.name)}</h3>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <div>${d}/${T}${P.unitWord(b)} (${pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</div>
-      <div class="meta">${endTxt}</div></div>`;
-  };
-  return `<h2>공부 중</h2>${on.length ? on.map(card).join('') : '<p class="small">공부 중인 문제집이 없어요.</p>'}
-    <h2>끝낸 문제집</h2>${off.length ? off.map(b => `<div class="card"><h3>${esc(b.name)}</h3><div class="meta">${P.md(b.start)} 시작 · <b>${P.md(b.done)}</b> 끝냄</div></div>`).join('') : '<p class="small">아직 없어요.</p>'}`;
+  const on = S.books;
+  return on.length ? on.map(b => {
+    const p = progLine(b);
+    return `<div class="box"><h3>${nameBtn(b, '')}</h3>
+      <div class="bar"><i style="width:${p.pct}%"></i></div>
+      <div>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</div>
+      <div class="meta">${endLine(b)}</div></div>`;
+  }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
+}
+
+function vBook() {
+  const b = book(bookId);
+  if (!b) return '<p class="note">문제집을 찾을 수 없어요.</p>';
+  const p = progLine(b), sch = P.schedule(b, today);
+  const doneToday = b.cur && b.cur.date === today && b.cur.done ? [{ date: today, a: b.cur.a, b: b.cur.b, ok: true }] : [];
+  const past = b.log.filter(x => x.date !== today).slice(-7).map(x => ({ ...x, ok: true }));
+  const rows = [...past, ...doneToday, ...sch].map(x => `<tr class="${x.date === today ? 'today' : ''}">
+      <td>${dlabel(x.date)}${x.date === today ? ' 오늘' : ''}</td><td>${esc(P.label(b, x.a, x.b))}</td><td class="${x.ok ? 'ok' : ''}">${x.ok ? '완료' : ''}</td></tr>`).join('');
+  return `<h2>${esc(b.name)}</h2>${warnBox().includes(`data-book="${esc(b.id)}"`) ? `<p class="alert">${P.warn(b, today) === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
+    <div class="box">
+      <div class="bar"><i style="width:${p.pct}%"></i></div>
+      <dl class="kv">
+        <dt>진도</dt><dd>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%)</dd>
+        <dt>범위</dt><dd>${esc(P.label(b, b.from, b.to))}</dd>
+        <dt>공부 요일</dt><dd>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·')}</dd>
+        <dt>방식</dt><dd>${b.fixed ? '마감 고정 (' + dlabel(b.end) + '까지)' : '마감 자유'}</dd>
+        <dt>시작일</dt><dd>${dlabel(b.start)}</dd>
+        <dt>예상 완료일</dt><dd>${endLine(b).replace('예상 완료일 ', '') || '-'}</dd>
+        <dt>남은 공부일</dt><dd>${sch.length}일</dd>
+      </dl>
+      <div class="btns"><button class="btn" data-edit="${esc(b.id)}">계획 수정</button></div>
+    </div>
+    <h2>전체 일정</h2>
+    ${rows ? `<div class="scroll"><table><thead><tr><th>날짜</th><th>분량</th><th>확인</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}
+    ${past.length ? '<p class="small">지난 기록은 최근 7일만 보여요.</p>' : ''}`;
+}
+
+function vRec() {
+  const r = [...S.records].sort((a, z) => z.done.localeCompare(a.done));
+  if (!r.length) return '<p class="note"><big>아직 완료 기록이 없어요</big>문제집을 끝까지 풀면 여기에 쌓여요.</p>';
+  const word = x => x.unit === 'count' ? '문제' : '쪽';
+  return `<p class="small">지금까지 끝낸 문제집 <b>${r.length}권</b> · 공부한 날 모두 <b>${r.reduce((a, x) => a + x.studyDays, 0)}일</b></p>
+  <div class="rec">${r.map(x => `<div class="box"><span class="stamp">완독</span><h3>${esc(x.name)}</h3>
+    <dl class="kv">
+      <dt>시작일</dt><dd>${dlabel(x.start)}</dd>
+      <dt>완료일</dt><dd>${dlabel(x.done)}</dd>
+      <dt>처음 계획 기간</dt><dd>${x.planDays}일</dd>
+      <dt>실제 걸린 기간</dt><dd>${x.realDays}일${x.realDays > x.planDays ? ` <span class="late">(+${x.realDays - x.planDays})</span>` : x.realDays < x.planDays ? ` (${x.planDays - x.realDays}일 빠름)` : ''}</dd>
+      <dt>실제 공부한 날</dt><dd>${x.studyDays}일</dd>
+      <dt>분량</dt><dd>${x.amount}${word(x)}</dd>
+    </dl></div>`).join('')}</div>`;
 }
 
 function vPlan() {
-  const list = S.books.map(b => `<div class="row"><div class="name"><b>${esc(b.name)}</b>
-      <span class="small">${esc(P.label(b, b.from, b.to))} · ${P.md(b.start)}~${P.md(b.end)} · ${b.days.length === 7 ? '매일' : b.days.map(i => DOW[i]).join('')} · ${b.fixed ? '마감 고정' : '마감 자유'}${b.done ? ' · 끝남' : ''}</span></div>
+  const list = S.books.map(b => `<div class="q"><div class="body">${nameBtn(b)}
+      <span class="small">${esc(P.label(b, b.from, b.to))} · ${dlabel(b.start)}~${dlabel(b.end)} · ${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('')} · ${b.fixed ? '마감 고정' : '마감 자유'}</span></div>
       <button class="btn ghost" data-edit="${esc(b.id)}">수정</button>
       ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}
     </div>`).join('');
   return warnBox() + `<div class="btns"><button class="btn" id="add">+ 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
-    <h2>백업</h2>
-    <p class="small">기록은 이 기기 브라우저에만 저장돼요. 브라우저 기록을 지우면 사라지니 가끔 백업을 복사해서 카톡 나에게 보내기 등에 붙여 두세요.</p>
-    <div class="btns"><button class="btn ghost" id="bk-copy">백업 복사</button></div>
-    <label for="bk-in">백업 붙여넣기</label>
-    <textarea id="bk-in" rows="3" placeholder="복사해 둔 백업을 여기에 붙여넣기"></textarea>
-    <div class="btns"><button class="btn ghost" id="bk-load">백업으로 되돌리기</button></div>`;
+    <h2>자동 백업 (GitHub)</h2>
+    <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
+    <div class="box">
+      <p>상태: <b id="bk-st">${esc(BK.status)}</b>${BK.on() ? ` · ${esc(BK.repo())}` : ''}</p>
+      ${BK.on() ? `<div class="btns"><button class="btn ghost" id="bk-off">백업 끄기</button></div>` : `
+      <label for="bk-repo">백업 저장소</label><input id="bk-repo" value="ki1758/study-raplan-backup" autocomplete="off">
+      <label for="bk-tok">GitHub 토큰</label><input id="bk-tok" type="password" autocomplete="off" placeholder="github_pat_로 시작">
+      <div class="err" id="bk-err" role="alert"></div>
+      <div class="btns"><button class="btn" id="bk-on">자동 백업 켜기</button></div>`}
+    </div>`;
 }
 
 function vForm() {
-  const b = S.books.find(x => x.id === editId);
+  const b = book(editId);
   const f = b || { name: '', unit: 'page', from: 1, to: '', units: '', starts: null, start: today, end: P.endOf(today, 30, 'd'), days: [0, 1, 2, 3, 4, 5, 6], fixed: false };
-  const chk = (i) => f.days.includes(i) ? 'checked' : '';
   return `<h2>${b ? '계획 수정' : '문제집 올리기'}</h2>
   <form id="form" novalidate>
-    <label for="f-name">문제집 이름</label><input id="f-name" value="${esc(f.name)}" placeholder="예: 쎈 수학 4-2" required>
+    <label for="f-name">문제집 이름</label><input id="f-name" value="${esc(f.name)}" placeholder="예: 쎈 수학 4-2">
     <label for="f-unit">단위</label>
     <select id="f-unit"><option value="page">쪽</option><option value="unit">단원</option><option value="count">문제 갯수</option></select>
     <div id="f-uwrap">
       <label for="f-units">단원 수</label><input id="f-units" type="number" inputmode="numeric" min="1" value="${esc(f.units || '')}">
-      <label for="f-starts">단원별 시작 쪽 (선택)</label><input id="f-starts" value="${esc(f.starts ? f.starts.join(', ') : '')}" placeholder="예: 1, 22, 45, 70 — 비우면 고르게 나눠요">
+      <label for="f-starts">단원별 시작 쪽 (선택)</label><input id="f-starts" value="${esc(f.starts ? f.starts.join(', ') : '')}" placeholder="예: 1, 22, 45, 70 · 비우면 고르게 나눠요">
     </div>
     <div class="two">
-      <div><label for="f-from" id="l-from">${b ? '다음에 할' : '시작'} <span class="uw">쪽</span></label><input id="f-from" type="number" inputmode="numeric" min="1" value="${esc(b ? b.pos : f.from)}"></div>
+      <div><label for="f-from">${b ? '다음에 할' : '시작'} <span class="uw">쪽</span></label><input id="f-from" type="number" inputmode="numeric" min="1" value="${esc(b ? b.pos : f.from)}"></div>
       <div><label for="f-to">끝 <span class="uw">쪽</span></label><input id="f-to" type="number" inputmode="numeric" min="1" value="${esc(f.to)}"></div>
     </div>
     <div class="two">
@@ -102,7 +161,7 @@ function vForm() {
     <div class="two"><input id="f-n" type="number" inputmode="numeric" min="1" placeholder="예: 30">
       <select id="f-u" aria-label="기간 단위"><option value="d">일</option><option value="w">주</option><option value="m">월</option></select></div>
     <label>공부 요일</label>
-    <div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" id="f-d${i}" value="${i}" ${chk(i)}><span>${DOW[i]}</span></label>`).join('')}</div>
+    <div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" id="f-d${i}" ${f.days.includes(i) ? 'checked' : ''}><span>${DOW[i]}</span></label>`).join('')}</div>
     <label class="check"><input type="checkbox" id="f-fixed" ${f.fixed ? 'checked' : ''}>
       <span><b>마감 고정</b><br><span class="small">켜면 밀려도 끝나는 날은 그대로, 남은 날 분량이 늘어나요. 끄면 하루 분량은 그대로, 밀린 만큼 끝나는 날이 늘어나요.</span></span></label>
     <div class="preview" id="f-pre" aria-live="polite"></div>
@@ -137,48 +196,47 @@ function preview() {
   $('f-uwrap').style.display = f.unit === 'unit' ? '' : 'none';
   const pre = $('f-pre');
   if (err) { pre.textContent = '조건을 다 채우면 하루 분량을 계산해 드려요.'; return; }
-  const b = S.books.find(x => x.id === editId);
-  const tmp = { start: f.start, cur: b ? b.cur : null };
-  const from = P.planFrom(tmp, today);
+  const b = book(editId);
+  const from = P.planFrom({ start: f.start, cur: b ? b.cur : null }, today);
   const n = P.studyDays(from, f.end, f.days).length;
   const R = f.to - f.from + 1;
   if (!n) { pre.textContent = '그 기간에는 공부하는 날이 없어요. 끝나는 날이나 요일을 바꿔 주세요.'; return; }
   const s = P.split(R, n), lo = Math.min(...s), hi = Math.max(...s);
-  pre.innerHTML = `공부하는 날 <b>${n}일</b>, 하루 <b>${lo === hi ? lo : lo + '~' + hi}${word}</b>, 끝나는 날 <b>${P.md(f.end)}</b>`
-    + (hi === 0 ? '' : lo === 0 ? `<br><span class="small">분량이 날보다 적어서 쉬는 날이 섞여요.</span>` : '');
+  pre.innerHTML = `공부하는 날 <b>${n}일</b>, 하루 <b>${lo === hi ? lo : lo + '~' + hi}${word}</b>, 끝나는 날 <b>${dlabel(f.end)}</b>`
+    + (lo === 0 && hi > 0 ? `<br><span class="small">분량이 날보다 적어서 쉬는 날이 섞여요.</span>` : '');
 }
 
 function submit(e) {
   e.preventDefault();
   const { f, err } = readForm();
   if (err) { $('f-err').textContent = err; return; }
-  const b = S.books.find(x => x.id === editId);
+  const b = book(editId);
   if (b) {
     Object.assign(b, { name: f.name, unit: f.unit, to: f.to, pos: f.from, end: f.end, days: f.days, fixed: f.fixed, units: f.units, starts: f.starts });
     if (b.pos <= b.to) b.done = null;
     P.replan(b, today); P.sync(b, today);
-    toast('수정했어요. 오늘부터 다시 나눴어요.');
+    save(); toast('수정했어요. 오늘부터 다시 나눴어요.');
+    bookId = b.id; editId = null; go('book');
   } else {
     const nb = P.make(f, today); P.sync(nb, today); S.books.push(nb);
-    toast('계획을 만들었어요.');
+    save(); toast('계획을 만들었어요.');
+    editId = null; go('plan');
   }
-  save(); editId = null; go('plan');
 }
 
 function render() {
   $('date').textContent = (() => { const d = P.parse(today); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`; })();
-  ['prog', 'plan'].forEach(v => { const t = $('t-' + v); t.setAttribute('aria-current', view === v || (v === 'plan' && view === 'form') ? 'page' : 'false'); });
-  $('title').firstChild.textContent = { today: '오늘 공부', prog: '진도', plan: '계획', form: '계획' }[view];
-  const m = $('main');
-  m.innerHTML = view === 'prog' ? vProg() : view === 'plan' ? vPlan() : view === 'form' ? vForm() : vToday();
+  $('score').innerHTML = '';
+  ['prog', 'rec', 'plan'].forEach(v => $('t-' + v).setAttribute('aria-current', view === v || (v === 'plan' && view === 'form') ? 'page' : 'false'));
+  $('title').textContent = TITLES[view];
+  $('main').innerHTML = { prog: vProg, rec: vRec, plan: vPlan, form: vForm, book: vBook }[view]?.() ?? vToday();
   if (view === 'form') {
-    const b = S.books.find(x => x.id === editId);
-    $('f-unit').value = b ? b.unit : 'page';
+    $('f-unit').value = book(editId) ? book(editId).unit : 'page';
     $('form').addEventListener('submit', submit);
     $('form').addEventListener('input', preview);
     $('f-n').addEventListener('input', () => { const n = parseInt($('f-n').value); if (n > 0) { $('f-end').value = P.endOf($('f-start').value || today, n, $('f-u').value); preview(); } });
     $('f-u').addEventListener('change', () => $('f-n').dispatchEvent(new Event('input')));
-    $('f-cancel').addEventListener('click', () => { editId = null; go('plan'); });
+    $('f-cancel').addEventListener('click', () => { const id = editId; editId = null; if (id) { bookId = id; go('book'); } else go('plan'); });
     preview();
   }
   cheer();
@@ -195,36 +253,48 @@ function cheer() {
 
 function go(v) { view = v; delId = null; render(); scrollTo(0, 0); }
 
+async function backupOn() {
+  const tok = $('bk-tok').value, repo = $('bk-repo').value;
+  if (!tok.trim() || !repo.includes('/')) { $('bk-err').textContent = '저장소(아이디/이름)와 토큰을 모두 넣어 주세요.'; return; }
+  $('bk-err').textContent = '확인 중…';
+  try {
+    const remote = await BK.setup(tok, repo);
+    if (remote && Array.isArray(remote.books) && !S.books.length && !S.records.length) {
+      S = { books: remote.books, records: remote.records || [] }; syncAll(); toast('백업에서 기록을 되살렸어요.');
+    } else { BK.schedule(S); toast('자동 백업을 켰어요.'); }
+    render();
+  } catch (e) { $('bk-err').textContent = e.message; }
+}
+
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
-  const id = t.dataset;
-  if (t.dataset.v) { go(view === t.dataset.v || (t.dataset.v === 'plan' && view === 'form') ? 'today' : t.dataset.v); return; }
-  if (id.done) {
-    const b = S.books.find(x => x.id === id.done);
+  const d = t.dataset;
+  if (d.v) { go(view === d.v || (d.v === 'plan' && view === 'form') ? 'today' : d.v); return; }
+  if (d.done) {
+    const b = book(d.done);
     if (b.cur.done) { P.undo(b, today); toast('완료를 취소했어요.'); } else P.complete(b, today);
     save(); render(); return;
   }
-  if (id.edit) { editId = id.edit; go('form'); return; }
-  if (id.del) { delId = id.del; render(); return; }
-  if (id.delok) { S.books = S.books.filter(x => x.id !== id.delok); save(); delId = null; render(); toast('삭제했어요.'); return; }
+  if (d.book) { bookId = d.book; go('book'); return; }
+  if (d.edit) { editId = d.edit; go('form'); return; }
+  if (d.del) { delId = d.del; render(); return; }
+  if (d.delok) { S.books = S.books.filter(x => x.id !== d.delok); save(); delId = null; render(); toast('삭제했어요.'); return; }
+  if (t.id === 'title') { if (view !== 'today') go('today'); return; }
   if (t.id === 'add') { editId = null; go('form'); return; }
-  if (t.id === 'bk-copy') {
-    const txt = JSON.stringify(S);
-    navigator.clipboard.writeText(txt).then(() => toast('백업을 복사했어요.'), () => { $('bk-in').value = txt; $('bk-in').select(); toast('아래 칸의 글을 직접 복사해 주세요.'); });
-    return;
-  }
-  if (t.id === 'bk-load') {
-    try { const d = JSON.parse($('bk-in').value); if (!Array.isArray(d.books)) throw 0; S = d; syncAll(); render(); toast('백업으로 되돌렸어요.'); }
-    catch (_) { toast('백업 글이 올바르지 않아요.'); }
-  }
+  if (t.id === 'bk-on') { backupOn(); return; }
+  if (t.id === 'bk-off') { BK.off(); render(); toast('자동 백업을 껐어요.'); }
 });
-$('title').addEventListener('click', () => view !== 'today' && go('today'));
-$('title').style.cursor = 'pointer';
+BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
 load(); syncAll(); render();
+// 이 기기에 기록이 없고 백업이 켜져 있으면 자동으로 되살리기
+if (!S.books.length && !S.records.length && BK.on()) BK.pull().then(r => {
+  if (r && Array.isArray(r.books) && !S.books.length && !S.records.length) { S = { books: r.books, records: r.records || [] }; syncAll(); render(); toast('백업에서 기록을 되살렸어요.'); }
+}).catch(() => {});
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
-// 앱을 켜 둔 채 자정이 지나면 자동으로 다음 날로
-setInterval(() => { if (P.today() !== today) { syncAll(); if (view !== 'form') render(); } }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && P.today() !== today) { syncAll(); if (view !== 'form') render(); } });
+// 켜 둔 채 자정이 지나면 자동으로 다음 날로
+const tick = () => { if (P.today() !== today) { syncAll(); if (view !== 'form') render(); } };
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }

@@ -130,7 +130,7 @@
   // 예상 끝나는 날
   P.projectedEnd = (b, today) => {
     if (b.done) return b.done;
-    if (b.fixed) return b.end;
+    if (b.fixed) { const s = P.schedule(b, today); return s.length ? s[s.length - 1].date : b.end; }
     const left = Math.max(0, b.seq.length - b.k);
     if (!left) return null;
     let s = P.planFrom(b, today), cnt = 0;
@@ -163,6 +163,45 @@
     return rng + '쪽';
   };
   P.unitWord = b => (b.unit === 'count' ? '번' : '쪽');
+
+  // 앞으로의 전체 일정 [{date,a,b}] (오늘 이미 끝낸 분량 제외)
+  P.schedule = (b, today) => {
+    if (b.done) return [];
+    const R = P.remaining(b);
+    if (!R) return [];
+    const from = P.planFrom(b, today);
+    let sizes, dates;
+    if (b.fixed) {
+      dates = P.studyDays(from, b.end, b.days);
+      sizes = P.split(R, dates.length);
+    } else {
+      sizes = b.seq.slice(b.k);
+      dates = [];
+      for (let s = from, i = 0; dates.length < sizes.length && i < 3660; i++, s = P.add(s, 1)) if (b.days.includes(P.dow(s))) dates.push(s);
+    }
+    const out = []; let p = b.pos;
+    sizes.forEach((n, i) => { if (n > 0 && dates[i]) { out.push({ date: dates[i], a: p, b: p + n - 1 }); p += n; } });
+    return out;
+  };
+
+  // 완독 요약 기록 (계획 내용은 버리고 이것만 남김)
+  P.record = b => ({
+    id: b.id, name: b.name, unit: b.unit, amount: b.to - b.from + 1,
+    start: b.start, done: b.done, planEnd: b.end0,
+    planDays: P.diff(b.start, b.end0) + 1,
+    realDays: P.diff(b.start, b.done) + 1,
+    studyDays: new Set(b.log.map(x => x.date)).size
+  });
+
+  // 어제 이전에 끝난 책은 기록으로 옮기고 지움 (끝낸 당일에는 취소할 수 있게 남겨 둠)
+  P.archive = (S, today) => {
+    S.records = S.records || [];
+    S.books = S.books.filter(b => {
+      if (b.done && b.done < today) { S.records.push(P.record(b)); return false; }
+      return true;
+    });
+    return S;
+  };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = P;
   else root.Plan = P;

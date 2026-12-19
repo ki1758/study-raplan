@@ -123,4 +123,32 @@ t('진행 중 수정: 오늘부터 다시 나눔', () => {
   assert.strictEqual(P.projectedEnd(b, '2026-12-19'), '2027-02-17');
 });
 
+t('전체 일정은 남은 분량을 빠짐없이 덮음', () => {
+  for (const fixed of [false, true]) {
+    const b = mk({ fixed, days: [1, 3, 5] });
+    P.sync(b, '2026-12-21'); P.complete(b, '2026-12-21');
+    P.sync(b, '2026-12-23'); // 수 안 함
+    const s = P.schedule(b, '2026-12-23');
+    assert.strictEqual(s[0].a, b.pos);
+    assert.strictEqual(s[s.length - 1].b, b.to);
+    for (let i = 1; i < s.length; i++) assert.strictEqual(s[i].a, s[i - 1].b + 1);
+    s.forEach(x => assert.ok([1, 3, 5].includes(P.dow(x.date))));
+    assert.strictEqual(s[s.length - 1].date, P.projectedEnd(b, '2026-12-23'));
+  }
+});
+
+t('완독 다음 날 요약 기록만 남기고 삭제', () => {
+  const S = { books: [mk({ to: 6, end: '2026-12-20' })] };
+  const b = S.books[0];
+  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
+  P.sync(b, '2026-12-20'); P.complete(b, '2026-12-20');
+  P.archive(S, '2026-12-20');
+  assert.strictEqual(S.books.length, 1); // 당일은 남김
+  P.archive(S, '2026-12-21');
+  assert.strictEqual(S.books.length, 0);
+  assert.deepStrictEqual(Object.keys(S.records[0]).sort(), ['amount', 'done', 'id', 'name', 'planDays', 'planEnd', 'realDays', 'start', 'studyDays', 'unit']);
+  assert.strictEqual(S.records[0].studyDays, 2);
+  assert.strictEqual(S.records[0].realDays, 2);
+});
+
 console.log(n + ' tests passed');
