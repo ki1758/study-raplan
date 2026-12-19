@@ -303,16 +303,45 @@ function render() {
   cheer();
 }
 
+// 축하 화면 테마 다섯 가지 (매번 무작위)
+const THEMES = [
+  { icon: '🏆', title: '완독 축하해요!', stamp: '참<br>잘했어요', msg: '끝까지 다 풀었어요!',
+    bg: 'radial-gradient(circle at 50% 45%,#4b2f8f 0,#1d1442 55%,#0b0820 100%)', ray: 'rgba(255,214,90,.22)', bd: '#f5c542', card: 'linear-gradient(180deg,#fffdf5,#fff3d1)',
+    g1: '#ffd23f', g2: 'rgba(138,92,246,.8)', sub: '#7a5a12', tt: 'linear-gradient(90deg,#e0402f,#ff9f1c,#ffd23f,#2f9e6a,#2f6fd0,#8a5cf6,#e0402f)',
+    col: ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c', '#22c3e6', '#ffffff'], shapes: ['rect', 'rect', 'circle', 'strip', 'star', 'heart'] },
+  { icon: '👑', title: '최고예요, 왕관 받아요!', stamp: '최고', msg: '마지막 쪽까지 해냈어요!',
+    bg: 'radial-gradient(circle at 50% 40%,#1f7fb0 0,#0d3c6b 55%,#06182f 100%)', ray: 'rgba(130,230,255,.2)', bd: '#59d0f0', card: 'linear-gradient(180deg,#f5fdff,#dff4fb)',
+    g1: '#7fe3ff', g2: 'rgba(255,215,90,.75)', sub: '#145a78', tt: 'linear-gradient(90deg,#0e7fb8,#22c3e6,#ffd23f,#22c3e6,#0e7fb8)',
+    col: ['#ffd23f', '#ffe98a', '#22c3e6', '#7fe3ff', '#ffffff', '#2f6fd0', '#f5c542'], shapes: ['star', 'star', 'circle', 'rect', 'strip'] },
+  { icon: '🥇', title: '금메달 획득!', stamp: '1등', msg: '한 권을 완주했어요!',
+    bg: 'radial-gradient(circle at 50% 45%,#2f9e6a 0,#145a3c 55%,#07261a 100%)', ray: 'rgba(255,236,140,.2)', bd: '#e6b422', card: 'linear-gradient(180deg,#fbfff5,#eaf7d9)',
+    g1: '#ffe066', g2: 'rgba(47,158,106,.85)', sub: '#2c6a2a', tt: 'linear-gradient(90deg,#c88a00,#ffd23f,#fff2a8,#ffd23f,#c88a00)',
+    col: ['#ffd23f', '#e6b422', '#2f9e6a', '#9be15d', '#ffffff', '#ff9f1c'], shapes: ['circle', 'circle', 'rect', 'star', 'strip'] },
+  { icon: '🚀', title: '목표 달성!', stamp: '대단해', msg: '계획을 모두 끝냈어요!',
+    bg: 'linear-gradient(180deg,#ff7e5f 0,#d6457a 45%,#3a1c5c 100%)', ray: 'rgba(255,255,255,.16)', bd: '#ff8a3d', card: 'linear-gradient(180deg,#fffaf3,#ffe6d5)',
+    g1: '#ffb347', g2: 'rgba(255,80,120,.8)', sub: '#8a3b12', tt: 'linear-gradient(90deg,#ff5e3a,#ff9f1c,#ffd23f,#ff5e3a)',
+    col: ['#ff5e3a', '#ff9f1c', '#ffd23f', '#ff8fb1', '#ffffff', '#8a5cf6'], shapes: ['strip', 'strip', 'rect', 'star', 'circle'] },
+  { icon: '🎉', title: '파티 타임!', stamp: '멋져요', msg: '문제집 한 권을 다 끝냈어요!',
+    bg: 'radial-gradient(circle at 50% 45%,#ff8fc8 0,#b84fc4 55%,#4a1a6b 100%)', ray: 'rgba(255,255,255,.2)', bd: '#ff6fae', card: 'linear-gradient(180deg,#fff7fb,#ffe3f1)',
+    g1: '#ff9fd0', g2: 'rgba(120,220,255,.8)', sub: '#8a2a5c', tt: 'linear-gradient(90deg,#ff4f9a,#ff9fd0,#8a5cf6,#22c3e6,#ff4f9a)',
+    col: ['#ff4f9a', '#ff9fd0', '#8a5cf6', '#22c3e6', '#ffd23f', '#ffffff', '#9be15d'], shapes: ['heart', 'heart', 'circle', 'rect', 'star', 'strip'] }
+];
+// 한 줄에 들어가도록 글자 크기를 줄임
+function fitLine(el, max, min) {
+  let f = max; el.style.fontSize = f + 'px';
+  while (el.scrollWidth > el.clientWidth && f > min) el.style.fontSize = (--f) + 'px';
+}
+
 // 축하 파티: 입체로 뒤집히며 떨어지는 꽃가루 + 양쪽 아래 폭죽 대포 + 하늘에서 터지는 불꽃
-function confetti() {
+function confetti(th) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = $('confetti'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
   const W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const COL = ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c', '#22c3e6', '#ffffff'];
+  const COL = (th && th.col) || THEMES[0].col;
   const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
   const bits = [], sparks = [], rockets = [], timers0 = [];
-  const SHAPES = ['rect', 'rect', 'circle', 'strip', 'star', 'heart'];
+  const SHAPES = (th && th.shapes) || THEMES[0].shapes;
   const piece = (x, y, vx, vy) => bits.push({ x, y, vx, vy, s: R(5, 17), shape: pick(SHAPES), c: pick(COL),
     rz: R(0, 6.3), vrz: R(-.25, .25), fl: R(0, 6.3), vfl: R(.08, .3), sw: R(0, 6.3), vsw: R(.02, .08), z: R(.6, 1.25) });
   // 위에서 쏟아지는 꽃가루
@@ -385,10 +414,15 @@ function cheer() {
     return;
   }
   const rc = P.record(b);
-  $('cheer-n').textContent = `${b.name}${/문제집$/.test(b.name) ? "을" : " 문제집을"} 끝까지 다 풀었어요!`;
-  $('cheer-s').textContent = `${rc.realDays}일 동안 ${rc.studyDays}일 공부해서 ${rc.amount}${b.unit === 'count' ? '문제' : '쪽'}을 끝냈어요`;
-  $('cheer').classList.add('on');
-  confetti();
+  const th = THEMES[Math.random() * THEMES.length | 0], ch = $('cheer');
+  Object.entries({ cbg: th.bg, cray: th.ray, cbd: th.bd, ccard: th.card, cg1: th.g1, cg2: th.g2, csub: th.sub, ctitle: th.tt }).forEach(([k, v]) => ch.style.setProperty('--' + k, v));
+  $('cheer-i').textContent = th.icon; $('cheer-w').textContent = th.title; $('cheer-st').innerHTML = th.stamp;
+  $('cheer-n').textContent = `《${b.name}》`;
+  $('cheer-m').textContent = th.msg;
+  $('cheer-s').textContent = `${rc.realDays}일 동안 ${rc.studyDays}일 공부, ${rc.amount}${b.unit === 'count' ? '문제' : '쪽'} 완주`;
+  ch.classList.add('on');
+  fitLine($('cheer-w'), 36, 18); fitLine($('cheer-n'), 24, 13); fitLine($('cheer-m'), 22, 13); fitLine($('cheer-s'), 17, 11);
+  confetti(th);
   $('cheer-ok').focus();
   $('cheer-ok').onclick = () => { b.cheered = true; P.archive(S, today); save(); $('cheer').classList.remove('on'); bookId = null; go('rec'); toast('완료 기록에 담았어요.'); };
 }
