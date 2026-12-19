@@ -63,13 +63,19 @@ function endLine(b) {
   return `예상 완료일 <b>${dlabel(pe)}</b>${plus ? ` (처음 계획 ${dlabel(planLast(b))}, ${plus > 0 ? `<span class="late">+${plus}일</span>` : `${-plus}일 빠름`})` : ' (계획대로)'}`;
 }
 
+function todayTick(b) {
+  const c = b.cur;
+  if (!c || c.date !== today || c.zero) return '<span class="tday small">오늘 일정 없음</span>';
+  return `<span class="tday${c.done ? ' ok' : ''}">오늘 <b>${esc(P.label(b, c.a, c.b))}</b><button class="tick${c.done ? ' on' : ''}" data-done="${esc(b.id)}" aria-label="${esc(b.name)} 오늘 분량 ${c.done ? '완료 취소' : '완료'}"></button></span>`;
+}
+
 function vProg() {
   const on = S.books;
   return on.length ? on.map(b => {
     const p = progLine(b);
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
-      <div>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</div>
+      <div class="pline"><span>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</span>${todayTick(b)}</div>
       <div class="meta">${endLine(b)}</div></div>`;
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
@@ -316,8 +322,9 @@ document.addEventListener('click', e => {
   if (d.v) { go(view === d.v || (d.v === 'plan' && view === 'form') ? 'today' : d.v); return; }
   if (d.done) {
     const b = book(d.done);
-    if (b.cur.done) { P.undo(b, today); toast('완료를 취소했어요.'); } else P.complete(b, today);
-    save(); render(); return;
+    const y = scrollY;
+    if (b.cur.done) { P.undo(b, today); toast('완료를 취소했어요.'); } else { P.complete(b, today); if (view !== 'today') toast('오늘 분량을 완료했어요.'); }
+    save(); render(); scrollTo(0, y); return;
   }
   if (d.book) { bookId = d.book; selDate = null; go('book'); return; }
   if (d.day) { selDate = d.day; const y = scrollY; render(); scrollTo(0, y); return; }

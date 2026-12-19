@@ -103,6 +103,9 @@ table.prog td:first-child,table.prog th:first-child{width:56px;text-align:center
 .tick.on::after{content:"";position:absolute;left:8px;top:1px;width:8px;height:16px;border:solid var(--red);border-width:0 4px 4px 0;transform:rotate(45deg)}
 .tick.fixed{cursor:default;opacity:.6}
 tr.past td{color:var(--pencil)}
+.pline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tday{display:inline-flex;align-items:center;gap:8px}
+.tday.ok b{text-decoration:line-through;color:var(--pencil)}
 #cheer{position:fixed;inset:0;display:none;place-items:center;background:rgba(38,48,58,.75);z-index:9;padding:16px}
 #cheer.on{display:grid}
 #cheer>div{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:28px 24px;text-align:center;max-width:420px;width:100%}
@@ -133,8 +136,8 @@ tr.past td{color:var(--pencil)}
   <button class="btn" id="cheer-ok">좋아요</button>
 </div></div>
 <div id="toast" role="status"></div>
-<script src="plan.js"></script>
-<script src="backup.js"></script>
-<script src="app.js"></script>
+<script src="plan.js?v=4"></script>
+<script src="backup.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
