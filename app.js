@@ -22,9 +22,9 @@ function normPet() {
   if (!S.pet || typeof S.pet !== 'object') S.pet = { food: 0, water: 0, play: 0, snack: 0, next: 0, log: {} };
   if (!S.pet.log) S.pet.log = {};
   if (!(S.pet.love >= 0)) S.pet.love = 0;
+  if (!(S.pet.claimed >= 0)) S.pet.claimed = 0;
 }
 function syncAll() { today = P.today(); normPet();
-  if (S.pet.visit !== today) { S.pet.visit = today; S.pet.love++; } /* 하루에 한 번 접속하면 호감도 +1 */
   S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
 const book = id => S.books.find(x => x.id === id);
@@ -459,6 +459,9 @@ function cheer() {
 }
 
 // 고양이 돌보기 보상: 아이가 칸을 완료할 때마다 밥→물→놀기→간식 순서로 하나씩, 완료를 취소하면 되돌림
+// 시크릿 보상: 누적 호감도가 이만큼 되면 열린다. 10은 쓰다듬기, 그다음부터는 고양이 꾸미기 아이템
+const SECRETS = [{ at: 10, k: '', name: '쓰다듬기' }, { at: 25, k: 'tag', name: '이름표' }, { at: 50, k: 'socks', name: '양말' }, { at: 80, k: 'hat', name: '털모자' },
+  { at: 100, k: 'bow', name: '나비넥타이' }, { at: 120, k: 'glasses', name: '선글라스' }, { at: 150, k: 'cape', name: '망토' }, { at: 180, k: 'crown', name: '왕관' }, { at: 200, k: 'wings', name: '천사 날개' }];
 const PETK = ['food', 'water', 'play', 'snack'], PETN = { food: '밥주기', water: '물주기', play: '놀아주기', snack: '간식주기' };
 const ckey = (b, c) => b.id + ':' + JSON.stringify(c.r);
 function reward(b, fn) {
@@ -473,6 +476,10 @@ function reward(b, fn) {
 window.Pet = {
   counts: () => ({ food: S.pet.food, water: S.pet.water, play: S.pet.play, snack: S.pet.snack }),
   love: () => S.pet.love | 0,
+  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(Boolean),
+  secret: () => { const x = SECRETS[S.pet.claimed]; return x ? { need: x.at, name: x.name, ready: S.pet.love >= x.at } : { done: true }; },
+  claim: () => { const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; save(); return true; },
+  lastGift: () => Pet.gift || '',
   use: k => { if (!(S.pet[k] > 0)) return false; S.pet[k]--; save(); return true; }
 };
 
@@ -558,7 +565,7 @@ document.addEventListener('click', e => {
 addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
-load(); syncAll(); render();
+load(); normPet(); S.pet.love++; /* 앱을 켤 때마다 호감도 +1 */ syncAll(); render();
 // 이 기기에 기록이 없고 백업이 켜져 있으면 자동으로 되살리기
 if (!S.books.length && !S.records.length && BK.on()) BK.pull().then(r => {
   if (r && Array.isArray(r.books) && !S.books.length && !S.records.length) { S = { books: r.books, records: r.records || [] }; syncAll(); render(); toast('백업에서 기록을 되살렸어요.'); }

@@ -142,11 +142,11 @@ if (renderer) {
     }
   }
   // 다리 (어깨·엉덩이 관절에서 회전)
-  const legs = [];
+  const legs = [], paws = [];
   for (const [x, z, front] of [[-0.17, 0.3, 1], [0.17, 0.3, 1], [-0.17, -0.3, 0], [0.17, -0.3, 0]]) {
     const hip = new THREE.Group(); hip.position.set(x, -0.12, z); body.add(hip);
     const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 4, 10), front ? orange : orange); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
-    const paw = sph(0.08, white, 1, 0.7, 1.2); paw.position.set(0, -0.33, 0.03); hip.add(paw);
+    const paw = sph(0.08, white, 1, 0.7, 1.2); paw.position.set(0, -0.33, 0.03); hip.add(paw); paws.push(paw);
     legs.push({ hip, front });
   }
   // 꼬리 (마디가 이어진 사슬)
@@ -161,6 +161,49 @@ if (renderer) {
   const zs = [0, 1, 2].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex, transparent: true })); s.scale.setScalar(0.18 + i * 0.05); s.visible = false; scene.add(s); return s; });
   const heart = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.font = '48px sans-serif'; g.fillText('❤', 6, 50); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true })); s.scale.setScalar(0.25); s.visible = false; scene.add(s); return s; })();
 
+
+  // ---- 시크릿 아이템 (호감도 보상): 이름표·양말·모자·나비넥타이·망토·선글라스·왕관·날개 ----
+  const acc = {};
+  { const red = M('#e0402f'), gold = new THREE.MeshStandardMaterial({ color: '#f5c542', metalness: 0.6, roughness: 0.3 });
+    const g = new THREE.Group(); // 이름표: 빨간 목걸이 + 금색 발바닥 이름표
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 24), red); collar.rotation.x = Math.PI / 2 - 0.55; g.add(collar);
+    const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), gold); tag.rotation.x = Math.PI / 2 - 0.3; tag.position.set(0, -0.12, 0.2); g.add(tag);
+    g.position.set(0, 0.2, 0.4); body.add(g); acc.tag = g;
+    const sockMat = M('#7ec8f0'); acc.socks = { visible: false, set on(v) { paws.forEach(p => p.material = v ? sockMat : white); } };
+    const hat = new THREE.Group(); // 모자: 파란 털모자 + 방울
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 20), M('#2f6fd0')); cone.position.y = 0.17; hat.add(cone);
+    const rimH = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.04, 8, 20), M('#ffffff')); rimH.rotation.x = Math.PI / 2; hat.add(rimH);
+    const pom = sph(0.06, M('#ffffff')); pom.position.y = 0.36; hat.add(pom);
+    hat.position.set(0.02, 0.27, -0.02); hat.rotation.z = -0.25; head.add(hat); acc.hat = hat;
+    const bow = new THREE.Group(); // 나비넥타이
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.14, 4), M('#ff5d8f')); w.rotation.z = s * Math.PI / 2; w.position.x = s * 0.07; bow.add(w); }
+    bow.add(sph(0.035, M('#d6336c'))); bow.position.set(0, 0.08, 0.66); body.add(bow); acc.bow = bow;
+    const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 0.75, 20, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshToonMaterial({ color: '#c92a2a', side: THREE.DoubleSide }));
+    cape.rotation.x = Math.PI / 2 - 0.15; cape.position.set(0, 0.1, -0.05); body.add(cape); acc.cape = cape; // 망토
+    const sg = new THREE.Group(); const lens = new THREE.MeshBasicMaterial({ color: '#111' });
+    for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), lens); l.rotation.x = Math.PI / 2; l.position.x = s * 0.12; sg.add(l); }
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.02), lens); sg.add(bar);
+    sg.position.set(0, 0.06, 0.3); head.add(sg); acc.glasses = sg; // 선글라스
+    const crown = new THREE.Group(); // 왕관
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 20, 1, true), gold); crown.add(band);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const sp = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 6), gold); sp.position.set(Math.cos(a) * 0.15, 0.09, Math.sin(a) * 0.15); crown.add(sp);
+      const gem = sph(0.02, M(i % 2 ? '#e0402f' : '#2f6fd0')); gem.position.set(Math.cos(a) * 0.155, 0, Math.sin(a) * 0.155); crown.add(gem); }
+    crown.position.set(0, 0.3, -0.02); head.add(crown); acc.crown = crown;
+    const wings = new THREE.Group(); // 날개
+    const wm = new THREE.MeshStandardMaterial({ color: '#fff7d6', emissive: '#ffd23f', emissiveIntensity: 0.35, roughness: 0.6 });
+    for (const s of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s * 0.18, 0.25, -0.05); const w = sph(0.3, wm, 1.2, 0.35, 0.7); w.position.set(s * 0.3, 0.12, 0); w.rotation.z = s * 0.5; piv.add(w); wings.add(piv); }
+    body.add(wings); acc.wings = wings;
+    for (const k of ['tag', 'hat', 'bow', 'cape', 'glasses', 'crown', 'wings']) acc[k].visible = false;
+    shadowy(g); shadowy(hat); shadowy(crown); shadowy(wings);
+  }
+  let worn = '';
+  function wear() {
+    const it = (window.Pet && window.Pet.items()) || [], key = it.join(',');
+    if (key === worn) return; worn = key;
+    for (const k of ['tag', 'bow', 'cape', 'glasses', 'wings']) acc[k].visible = it.includes(k);
+    acc.crown.visible = it.includes('crown'); acc.hat.visible = it.includes('hat') && !it.includes('crown'); // 왕관을 받으면 모자 대신 왕관
+    acc.socks.on = it.includes('socks');
+  }
   cat.scale.setScalar(1.55);
 
   // ---- 자세(파라미터를 목표값으로 부드럽게 옮김) ----
@@ -177,6 +220,7 @@ if (renderer) {
     loaf: pose({ bodyY: 0.27, headPitch: 0.12, front: -1.45, hind: 1.45, tailUp: -0.5, eye: 0.55 }),
     yawn: pose({ bodyY: 0.55, pitch: -0.65, headPitch: -0.15, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 0.08, mouth: 1 }),
     groom: pose({ bodyY: 0.55, pitch: -0.65, headPitch: 0.95, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 0.35 }),
+    purr: pose({ bodyY: 0.55, pitch: -0.65, headPitch: 0.3, front: 0.6, hind: -1.3, tailUp: 0.9, eye: 0.08 }),
     eat: pose({ bodyY: 0.42, pitch: 0.3, headPitch: 0.75, front: -0.25, hind: 0.35, tailUp: 0.9, eye: 0.45 })
   };
 
@@ -231,17 +275,29 @@ if (renderer) {
       { m: 'perch', dur: 2600, say: '여기가 제일 높다옹!', heart: 1 },
       { m: 'hop', to: V(tw.x + 1.4, tw.z + 1.3), h: 0.5, dur: 900 },
       { m: 'pose', p: 'sit', dur: 1200, say: '재밌었다냥!' }]; },
+    pet: () => [
+      { m: 'goto', to: V(0, 0.9), speed: 1.2, say: '쓰다듬어 주는 거야옹?' },
+      { m: 'face', ang: 0 },
+      { m: 'pose', p: 'purr', dur: 4200, say: '골골골~ 너무 좋아옹', heart: 1 },
+      { m: 'pose', p: 'sit', dur: 2200, say: null, heart: 1, gift: 1 }],
     snack: () => { churu.visible = true; churu.scale.setScalar(2); const c = churu.position; return [
       { m: 'goto', to: V(c.x, c.z - 1.2), speed: 2.6, say: '츄르다!! 츄르 좋아옹!' },
       { m: 'face', ang: 0 },
       { m: 'eat', dur: 4800, say: '츄릅츄릅 최고야옹~', heart: 1, tick: t => churu.scale.set(2 * Math.max(0.05, 1 - t * 0.9), 2, 2), end: () => { churu.visible = false; } },
       { m: 'pose', p: 'sit', dur: 1600, say: '또 주세옹!', heart: 1 }]; }
   };
-  let heartOn = 0;
+  let heartOn = 0, heartAt = 0;
+  function puff() { // 분홍 하트가 머리 위로 퐁퐁
+    head.getWorldPosition(tmp); tmp.project(cam);
+    const h = document.createElement('i'); h.className = 'puff'; h.textContent = '♥';
+    h.style.left = ((tmp.x + 1) / 2 * box.clientWidth + (Math.random() * 50 - 25)) + 'px'; h.style.top = ((1 - tmp.y) / 2 * box.clientHeight - 20) + 'px';
+    box.appendChild(h); setTimeout(() => h.remove(), 1300);
+  }
   function startStep(now) {
     const s = act.steps[act.i]; act.t0 = now;
     if (!s) { act = null; mode = 'sit'; until = now + 2500; cat.position.y = 0; return; }
     if (s.say) say(s.say);
+    if (s.gift) { const nm = window.Pet && window.Pet.lastGift(); say(nm ? `${nm} 받았다옹! 고마워옹!` : '고마워옹! 사랑해옹~'); }
     if (s.m === 'hop') s.from = cat.position.clone();
     heartOn = s.heart ? 1 : 0;
   }
@@ -288,7 +344,12 @@ if (renderer) {
     }
     bubble.textContent = line;
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-    bubble.style.display = 'block'; sayUntil = performance.now() + 3200;
+    bubble.style.display = 'block'; sayUntil = performance.now() + 3200; fitBubble();
+  }
+  function fitBubble(maxW) { // 말풍선 글자는 한 줄로: 자리가 모자라면 글자를 줄인다
+    if (!box) return; const lim = maxW || box.clientWidth - 16; let f = 18;
+    bubble.style.fontSize = f + 'px';
+    while (bubble.offsetWidth > lim && f > 10) { f -= 1; bubble.style.fontSize = f + 'px'; }
   }
   function talk(now) {
     if (act) return;
@@ -299,16 +360,21 @@ if (renderer) {
   const ITEMS = [['food', '🍚', '밥주기'], ['water', '💧', '물주기'], ['play', '🧶', '놀아주기'], ['snack', '🍡', '간식주기']];
   const menu = document.createElement('div'); menu.className = 'petmenu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
   menu.innerHTML = '<p class="pm-t">무엇을 해 줄까요?</p>' + ITEMS.map(([k, ic, nm]) => `<button type="button" role="menuitem" data-pet="${k}"><span class="pm-i">${ic}</span>${nm}<b>0</b></button>`).join('')
+    + '<button type="button" role="menuitem" class="pm-sec" data-pet="secret"><span class="pm-i">🎁</span><span class="pm-sl">시크릿 보상</span><b>🔒</b></button>'
     + '<p class="pm-h">학습지를 완료하면 하나씩 늘어나요</p>';
   let menuTimer = 0;
   function openMenu() {
     const c = (window.Pet && window.Pet.counts()) || {};
-    menu.querySelectorAll('button').forEach(b => { const n = c[b.dataset.pet] | 0; b.querySelector('b').textContent = n; b.disabled = n <= 0 || !!act; });
+    menu.querySelectorAll('button:not(.pm-sec)').forEach(b => { const n = c[b.dataset.pet] | 0; b.querySelector('b').textContent = n; b.disabled = n <= 0 || !!act; });
+    const sec = (window.Pet && window.Pet.secret()) || { done: true }, sb = menu.querySelector('.pm-sec');
+    sb.querySelector('.pm-sl').textContent = sec.done ? '시크릿 보상 다 모았어요' : sec.ready ? `시크릿 보상: ${sec.name}` : `시크릿 보상 (호감도 ${sec.need})`;
+    sb.querySelector('b').textContent = sec.ready ? 'OPEN' : '🔒'; sb.disabled = !sec.ready || !!act;
     menu.hidden = false; clearTimeout(menuTimer); menuTimer = setTimeout(() => menu.hidden = true, 8000);
   }
   menu.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     e.stopPropagation();
+    if (b.dataset.pet === 'secret') { if (window.Pet && window.Pet.claim()) { menu.hidden = true; startCare('pet'); } return; }
     if (window.Pet && window.Pet.use(b.dataset.pet)) { menu.hidden = true; startCare(b.dataset.pet); }
   });
   document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== cv) menu.hidden = true; });
@@ -337,6 +403,7 @@ if (renderer) {
     if (e.pointerType !== 'mouse') return;
     inRoom = false; onCat = false; cv.style.cursor = 'default';
     if (mode === 'talk') until = 0;
+    bubble.style.display = 'none'; sayUntil = 0;
   });
   cv.addEventListener('pointerdown', e => {
     if (hitCat(e)) { if (e.pointerType !== 'mouse') talk(performance.now()); openMenu(); wake(); }
@@ -404,7 +471,9 @@ if (renderer) {
     body.scale.set(1, 1 - P.curl * 0.12, 1 - P.curl * 0.18);
     head.rotation.x = P.headPitch + eatBob + (mode === 'sit' ? Math.sin(now / 900) * 0.05 : 0) + (mode === 'groom' ? Math.sin(now / 160) * 0.12 : 0) + (speed ? Math.sin(phase * 2) * 0.04 : 0);
     head.rotation.y = P.curl * 0.9 + (mode === 'sit' && !act ? Math.sin(now / 1700) * 0.35 : 0) + (mode === 'groom' ? -0.35 : 0);
-    head.rotation.z = mode === 'talk' ? Math.sin(now / 500) * 0.08 + 0.1 : 0;
+    const purring = act && (act.steps[act.i] || {}).p === 'purr';
+    head.rotation.z = mode === 'talk' ? Math.sin(now / 500) * 0.08 + 0.1 : purring ? Math.sin(now / 300) * 0.25 : 0;
+    if (acc.wings.visible) acc.wings.children.forEach((w, i) => w.rotation.y = (i ? -1 : 1) * (0.2 + Math.sin(now / 180) * 0.25));
     head.position.set(P.curl * -0.12, 0.28 - P.curl * 0.12, 0.48 - P.curl * 0.05);
     mouth.visible = P.mouth > 0.05; mouth.scale.set(1, 0.2 + P.mouth * 1.1 * (0.85 + Math.sin(now / 200) * 0.15), 0.6);
     legs.forEach((l, i) => {
@@ -428,14 +497,15 @@ if (renderer) {
       const tt = ((now / 1600) + i / 3) % 1;
       z.position.set(cat.position.x + 0.3 + tt * 0.4, 0.9 + tt * 0.9, cat.position.z); z.material.opacity = 1 - tt;
     });
-    heart.visible = (mode === 'play' && jumpT > 0.3 && jumpT < 0.9) || (heartOn && Math.sin(now / 250) > -0.3);
+    heart.visible = false; wear();
+    if (heartOn && box && now > heartAt) { heartAt = now + 280; puff(); }
     heart.position.set(cat.position.x, cat.position.y + rig.position.y * 1.25 + 1.1 + (heartOn ? Math.sin(now / 400) * 0.1 : 0), cat.position.z);
     renderer.render(scene, cam);
     if (box) { // 호감도: 머리 위 하트
       head.getWorldPosition(tmp); tmp.y += 0.62; tmp.project(cam);
       const lx = (tmp.x + 1) / 2 * box.clientWidth, ly = (1 - tmp.y) / 2 * box.clientHeight;
-      const lv = (window.Pet && window.Pet.love()) | 0, txt = '❤ ' + lv;
-      if (love.textContent !== txt) love.textContent = txt;
+      const lv = (window.Pet && window.Pet.love()) | 0, txt = String(lv);
+      if (love.dataset.v !== txt) { love.dataset.v = txt; love.innerHTML = '<small>호감도</small><span>❤ ' + txt + '</span>'; }
       const bubbleOn = bubble.style.display === 'block';
       love.style.display = bubbleOn ? 'none' : 'block';
       love.style.left = Math.max(24, Math.min(box.clientWidth - 24, lx)) + 'px'; love.style.top = Math.max(26, ly) + 'px';
@@ -447,10 +517,10 @@ if (renderer) {
       let cls = 'up', L = hx, Tp = ty;
       if (ty - bH < 4) {
         const gap = 62, avR = bw - hx - gap - 6, avL = hx - gap - 6, right = avR >= avL;
-        bubble.style.maxWidth = Math.max(100, Math.min(240, (right ? avR : avL) - 26)) + 'px';
+        fitBubble(Math.max(90, (right ? avR : avL) - 10));
         cls = right ? 'side-r' : 'side-l'; L = right ? hx + gap : hx - gap;
         Tp = Math.max(bubble.offsetHeight / 2 + 4, Math.min(bh - bubble.offsetHeight / 2 - 4, hy));
-      } else { bubble.style.maxWidth = ''; L = Math.max(bW / 2 + 4, Math.min(bw - bW / 2 - 4, hx)); }
+      } else { L = Math.max(bW / 2 + 4, Math.min(bw - bW / 2 - 4, hx)); }
       if (bubble.dataset.side !== cls) { bubble.dataset.side = cls; }
       bubble.style.left = L + 'px'; bubble.style.top = Tp + 'px';
     }

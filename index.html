@@ -241,7 +241,16 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 #pin-bw[hidden]{display:none}
 .petmenu{position:absolute;left:8px;top:8px;z-index:3;background:#fffdf5;border:2.5px solid var(--ink);border-radius:12px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px;box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:calc(100% - 16px)}
 .petmenu[hidden]{display:none}
-.love{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:2;font:700 17px Gaegu,sans-serif;color:#d6336c;background:#fff;border:2px solid #f08cab;border-radius:14px;padding:0 8px 0 6px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.love{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:2;text-align:center;line-height:1;white-space:nowrap}
+.love small{display:block;font:700 12px Gaegu,sans-serif;color:#b8461a;text-shadow:0 0 3px #fff,0 0 3px #fff;margin-bottom:1px}
+.love span{display:inline-block;font:700 16px Gaegu,sans-serif;color:#d6336c;background:#fff;border:2px solid #f08cab;border-radius:12px;padding:1px 8px 0 6px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.bubble{white-space:nowrap;max-width:none!important}
+.petmenu button{white-space:nowrap}
+.petmenu .pm-sec{grid-column:1/-1;background:linear-gradient(90deg,#fff3c4,#ffe0ec)}
+.petmenu .pm-sec b{background:#8a5cf6}
+.puff{position:absolute;z-index:2;color:#ff5d8f;font:normal 22px sans-serif;pointer-events:none;animation:puff 1.3s ease-out forwards;text-shadow:0 0 4px #fff}
+@keyframes puff{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(-50%,-60px) scale(1.3);opacity:0}}
+@media(max-width:520px){.petmenu button{font-size:14px;padding:2px 6px;min-height:34px}.petmenu .pm-i{font-size:15px}}
 .chk.got{cursor:default}
 .petmenu .pm-t,.petmenu .pm-h{grid-column:1/-1;margin:0;font:700 15px Gaegu,sans-serif;text-align:center}
 .petmenu .pm-h{font-size:12px;color:var(--pencil)}
@@ -294,9 +303,9 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=20"></script>
-<script src="backup.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<script type="module" src="room3d.js?v=20"></script>
+<script src="plan.js?v=21"></script>
+<script src="backup.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script type="module" src="room3d.js?v=21"></script>
 </body>
 </html>
