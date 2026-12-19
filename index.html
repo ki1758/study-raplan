@@ -233,6 +233,21 @@ details.parent:not([open]){padding:4px 10px;margin-top:20px}
 details.parent:not([open]) summary{font-size:15px;min-height:28px}
 @media(max-width:520px){.chk:has(.paw),.chk .paw{width:60px;height:60px}#score{font-size:18px}.btn.big{font-size:22px;min-height:80px;width:100%}}
 .note .btns{justify-content:center;margin-top:10px}
+.meta .ln{display:block;white-space:nowrap}
+.day{cursor:default}
+.ecount{align-self:center;margin-left:8px}
+.tick.lock{opacity:.55;cursor:not-allowed}
+#pin input{font-size:24px;letter-spacing:10px;text-align:center;max-width:200px;margin:8px auto 0;display:block}
+#pin-bw[hidden]{display:none}
+.petmenu{position:absolute;left:8px;top:8px;z-index:3;background:#fffdf5;border:2.5px solid var(--ink);border-radius:12px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px;box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:calc(100% - 16px)}
+.petmenu[hidden]{display:none}
+.petmenu .pm-t,.petmenu .pm-h{grid-column:1/-1;margin:0;font:700 15px Gaegu,sans-serif;text-align:center}
+.petmenu .pm-h{font-size:12px;color:var(--pencil)}
+.petmenu button{font:700 16px Gaegu,sans-serif;display:flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:3px 8px;min-height:38px;cursor:pointer;color:var(--ink)}
+.petmenu button b{margin-left:auto;background:#e0402f;color:#fff;border-radius:10px;padding:0 7px;font-size:14px}
+.petmenu button:disabled{opacity:.4;cursor:not-allowed}
+.petmenu button:disabled b{background:#999}
+.petmenu .pm-i{font-size:18px}
 </style>
 </head>
 <body>
@@ -262,6 +277,14 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
   <p id="cheer-s"></p>
   <button class="btn" id="cheer-ok">좋아요</button>
 </div></div>
+<div id="pin" class="modal" role="dialog" aria-modal="true" aria-labelledby="pin-t"><div>
+  <p class="big" id="pin-t">비밀번호를 넣어 주세요</p>
+  <p id="pin-s" class="small"></p>
+  <input id="pin-a" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비밀번호 4자리" placeholder="● ● ● ●">
+  <div id="pin-bw"><input id="pin-b" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비밀번호 한 번 더" placeholder="한 번 더"></div>
+  <div class="err" id="pin-err" role="alert"></div>
+  <div class="btns center"><button class="btn" id="pin-ok">확인</button><button class="btn ghost" id="pin-no">취소</button></div>
+</div></div>
 <div id="ask" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ask-t"><div>
   <p class="big" id="ask-t">정말로 모든 일정을 완료하셨나요?</p>
   <p id="ask-n" class="small"></p>
@@ -269,9 +292,9 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=18"></script>
-<script src="backup.js?v=18"></script>
-<script src="app.js?v=18"></script>
-<script type="module" src="room3d.js?v=18"></script>
+<script src="plan.js?v=19"></script>
+<script src="backup.js?v=19"></script>
+<script src="app.js?v=19"></script>
+<script type="module" src="room3d.js?v=19"></script>
 </body>
 </html>

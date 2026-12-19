@@ -13,7 +13,7 @@ if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const cv = renderer.domElement;
-  cv.setAttribute('aria-label', '고양이가 노는 3D 방. 고양이를 누르면 말을 걸어요');
+  cv.setAttribute('aria-label', '고양이가 노는 3D 방. 고양이를 누르면 돌보기 메뉴가 나와요');
   cv.style.display = 'block'; cv.style.width = '100%'; cv.style.height = '100%';
 
   const scene = new THREE.Scene();
@@ -65,6 +65,53 @@ if (renderer) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.8 + i * 0.144, 0.01, 0.2 + s * 1.37); scene.add(f);
   }
 
+  // ---- 가구: 밥그릇·물그릇(앞 오른쪽), 캣타워(뒤 왼쪽), 캣휠(뒤 오른쪽) ----
+  const T = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 });
+  const shadowy = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
+  const bowl = (x, z, col) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z);
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.2, 28, 1, true), T(col)); outer.position.y = 0.1; g.add(outer);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.035, 8, 28), T(col)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.2; g.add(rim);
+    const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.31, 24), T('#e8e2d6')); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.02; g.add(bottom);
+    scene.add(shadowy(g)); return g;
+  };
+  const foodBowl = bowl(1.55, 1.75, '#2f6fd0'), waterBowl = bowl(2.5, 1.75, '#2f9e6a');
+  const kibble = new THREE.Group(); foodBowl.add(kibble);
+  const kMat = [T('#a0632e'), T('#7b4a22'), T('#c27a3a')];
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.05 + (i % 6) * 0.045; const k = new THREE.Mesh(new THREE.DodecahedronGeometry(0.055), kMat[i % 3]); k.position.set(Math.cos(a) * r, 0.1 + (i % 3) * 0.035, Math.sin(a) * r); kibble.add(k); }
+  kibble.visible = false;
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.14, 28), new THREE.MeshStandardMaterial({ color: '#6ec6f0', transparent: true, opacity: 0.85, roughness: 0.1 }));
+  water.position.y = 0.09; waterBowl.add(water); water.visible = false;
+  // 캣타워
+  const tower = new THREE.Group(); tower.position.set(-3.3, 0, -1.6); scene.add(tower);
+  const sisal = T('#d8b98a'), plush = T('#8a6bb8'), plushL = T('#a68bd0');
+  const post = (x, z, h) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, h, 14), sisal); p.position.set(x, h / 2, z); tower.add(p); };
+  const plat = (x, y, z, w, d) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), plush); p.position.set(x, y, z); tower.add(p); return p; };
+  plat(0, 0.06, 0, 1.6, 1.1);
+  post(-0.45, 0, 1.85); post(0.45, 0, 1.0);
+  const P1 = { x: 0.45, y: 1.06, z: 0.05 }, P2 = { x: -0.35, y: 1.91, z: 0.05 };
+  plat(P1.x, 1.0, 0.05, 1.15, 1.0); plat(P2.x, 1.85, 0.05, 1.2, 1.0);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), T('#ff8fb1')); ball.position.set(0.3, 0.6, 0.5); tower.add(ball);
+  const string = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.4), T('#555')); string.position.set(0.3, 0.8, 0.5); tower.add(string);
+  shadowy(tower);
+  // 캣휠 (고양이가 안에서 달리면 바퀴가 돈다)
+  const wheelBase = new THREE.Group(); wheelBase.position.set(3.35, 0, -1.6); scene.add(wheelBase);
+  const WR = 1.15, WY = 1.3;
+  const wheel = new THREE.Group(); wheel.position.y = WY; wheelBase.add(wheel);
+  const wood = T('#e7c08a');
+  for (const zz of [-0.55, 0.55]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(WR, 0.06, 10, 48), wood); ring.position.z = zz; wheel.add(ring);
+    for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, WR * 2, 0.05), wood); s.rotation.z = i * Math.PI / 6; s.position.z = zz; wheel.add(s); } }
+  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; const s = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 1.1), T(i % 2 ? '#d9a86a' : '#e7c08a')); s.position.set(Math.cos(a) * (WR - 0.02), Math.sin(a) * (WR - 0.02), 0); s.rotation.z = a; wheel.add(s); }
+  for (const zz of [-0.7, 0.7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, WY + 0.1, 0.12), T('#b98a55')); leg.position.set(0, (WY + 0.1) / 2, zz); wheelBase.add(leg);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.16), T('#b98a55')); foot.position.set(0, 0.05, zz); wheelBase.add(foot); }
+  shadowy(wheelBase);
+  // 츄르
+  const churu = new THREE.Group(); churu.position.set(0.55, 0.05, 1.75); churu.rotation.y = 0.5; scene.add(churu);
+  { const pack = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 0.16), T('#ffffff')); churu.add(pack);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.165), T('#e0402f')); band.position.x = -0.18; churu.add(band);
+    const paste = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), T('#d98a4a')); paste.scale.set(1.4, 0.5, 1); paste.position.set(0.42, 0.02, 0); churu.add(paste); }
+  shadowy(churu); churu.visible = false;
+
   // ---- 고양이 ----
   const M = c => new THREE.MeshToonMaterial({ color: c });
   const orange = M('#f2a541'), dark = M('#cf7a2c'), white = M('#fff8ee'), pink = M('#ff9fb0'), black = new THREE.MeshBasicMaterial({ color: '#1e1a17' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -81,6 +128,7 @@ if (renderer) {
   const cheekL = sph(0.12, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.08, -0.1, 0.22); head.add(cheekL);
   const cheekR = cheekL.clone(); cheekR.position.x = 0.08; head.add(cheekR);
   const nose = sph(0.035, pink, 1.2, 0.8, 0.8); nose.position.set(0, -0.03, 0.3); head.add(nose);
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshBasicMaterial({ color: '#8a2a3a' })); mouth.position.set(0, -0.13, 0.25); mouth.visible = false; head.add(mouth);
   const eyes = [];
   for (const s of [-1, 1]) {
     const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.25); head.add(eye);
@@ -116,33 +164,107 @@ if (renderer) {
   cat.scale.setScalar(1.55);
 
   // ---- 자세(파라미터를 목표값으로 부드럽게 옮김) ----
-  const P = { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0 };
+  const P = { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0, side: 0, mouth: 0 };
+  const base0 = { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0, side: 0, mouth: 0 };
+  const pose = o => Object.assign({}, base0, o);
   const POSE = {
-    stand: { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0 },
-    sit: { bodyY: 0.55, pitch: -0.65, headPitch: 0.55, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 1, curl: 0, crouch: 0 },
-    sleep: { bodyY: 0.24, pitch: 0, headPitch: 0.35, front: -1.35, hind: 1.35, tailUp: -0.6, eye: 0.08, curl: 1, crouch: 0 },
-    crouch: { bodyY: 0.36, pitch: 0.12, headPitch: -0.2, front: -0.6, hind: 0.9, tailUp: 0.4, eye: 1.2, curl: 0, crouch: 1 }
+    stand: pose({}),
+    sit: pose({ bodyY: 0.55, pitch: -0.65, headPitch: 0.55, front: 0.6, hind: -1.3, tailUp: -0.2 }),
+    sleep: pose({ bodyY: 0.24, headPitch: 0.35, front: -1.35, hind: 1.35, tailUp: -0.6, eye: 0.08, curl: 1 }),
+    crouch: pose({ bodyY: 0.36, pitch: 0.12, headPitch: -0.2, front: -0.6, hind: 0.9, tailUp: 0.4, eye: 1.2, crouch: 1 }),
+    lie: pose({ bodyY: 0.3, headPitch: 0.2, front: -0.25, hind: 0.25, tailUp: -0.4, eye: 0.55, side: 1.35 }),
+    roll: pose({ bodyY: 0.36, headPitch: 0.2, front: -0.9, hind: 0.9, tailUp: 0, eye: 1 }),
+    loaf: pose({ bodyY: 0.27, headPitch: 0.12, front: -1.45, hind: 1.45, tailUp: -0.5, eye: 0.55 }),
+    yawn: pose({ bodyY: 0.55, pitch: -0.65, headPitch: -0.15, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 0.08, mouth: 1 }),
+    groom: pose({ bodyY: 0.55, pitch: -0.65, headPitch: 0.95, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 0.35 }),
+    eat: pose({ bodyY: 0.42, pitch: 0.3, headPitch: 0.75, front: -0.25, hind: 0.35, tailUp: 0.9, eye: 0.45 })
   };
 
-  let W = 360, mode = 'sit', until = 0, target = new THREE.Vector3(), jumpT = -1, spin = 0, phase = 0, blinkAt = 0;
+  let W = 360, mode = 'sit', until = 0, target = new THREE.Vector3(), jumpT = -1, spin = 0, flip = 0, phase = 0, blinkAt = 0, modeT0 = 0, rollA = 0;
   const bounds = () => ({ x: Math.min(2.4, 0.8 * (W / H)), zMin: -0.9, zMax: 1.3 });
   const pick = () => { const b = bounds(); target.set((Math.random() * 2 - 1) * b.x, 0, b.zMin + Math.random() * (b.zMax - b.zMin)); };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
+  // 혼자 놀기: 앉기·걷기·뛰기·사냥놀이·잠·눕기·구르기·점프·식빵 자세·덤블링·하품·그루밍
+  const MODES = [['sit', 12], ['walk', 16], ['run', 9], ['play', 9], ['sleep', 6], ['lie', 8], ['roll', 7], ['jump', 7], ['loaf', 7], ['flip', 6], ['yawn', 6], ['groom', 7]];
+  const MSUM = MODES.reduce((a, m) => a + m[1], 0);
+  let lastMode = '';
   function think(now) {
-    const r = Math.random();
-    jumpT = -1; spin = 0;
-    if (r < 0.22) { mode = 'sit'; until = now + rnd(3000, 5500); }
-    else if (r < 0.48) { mode = 'walk'; pick(); until = now + 14000; }
-    else if (r < 0.64) { mode = 'run'; pick(); until = now + 9000; }
-    else if (r < 0.84) { mode = 'play'; until = now + rnd(4500, 7000); jumpT = -1; spin = Math.random() < 0.5 ? 1 : 0; }
-    else { mode = 'sleep'; until = now + rnd(5000, 8000); }
+    let m; do { let r = Math.random() * MSUM; m = MODES.find(x => (r -= x[1]) < 0)[0]; } while (m === lastMode);
+    lastMode = m; mode = m; modeT0 = now; jumpT = -1; spin = 0; flip = 0; rollA = 0;
+    if (m === 'sit') until = now + rnd(3000, 5000);
+    else if (m === 'walk') { pick(); until = now + 14000; }
+    else if (m === 'run') { pick(); until = now + 9000; }
+    else if (m === 'play') { until = now + rnd(4500, 6500); spin = Math.random() < 0.5 ? 1 : 0; }
+    else if (m === 'sleep') until = now + rnd(5000, 8000);
+    else if (m === 'lie') until = now + rnd(4000, 6000);
+    else if (m === 'roll') until = now + 2600;
+    else if (m === 'jump') until = now + 3600;
+    else if (m === 'loaf') until = now + rnd(4000, 6000);
+    else if (m === 'flip') until = now + 3000;
+    else if (m === 'yawn') until = now + 2600;
+    else if (m === 'groom') until = now + rnd(3500, 5000);
+  }
+
+  // ---- 돌보기 동작 (밥·물·놀기·간식) ----
+  const V = (x, z, y = 0) => new THREE.Vector3(x, y, z);
+  const wp = (o, dx, dz, dy = 0) => { const v = new THREE.Vector3(); o.getWorldPosition(v); return V(v.x + dx, v.z + dz, dy); };
+  let act = null; // { steps:[...], i, t0 }
+  const CARE = {
+    food: () => { kibble.visible = true; kibble.scale.setScalar(1); return [
+      { m: 'goto', to: wp(foodBowl, 0, -0.95), speed: 2.2, say: '밥이다옹!' },
+      { m: 'face', ang: 0 },
+      { m: 'eat', dur: 5200, say: '냠냠냠 맛있다옹~', tick: t => { kibble.scale.setScalar(Math.max(0.05, 1 - t)); kibble.children.forEach((k, i) => k.visible = i / kibble.children.length > t); }, end: () => { kibble.visible = false; } },
+      { m: 'pose', p: 'sit', dur: 1500, say: '잘 먹었다냥!', heart: 1 }]; },
+    water: () => { water.visible = true; water.scale.set(1, 1, 1); water.position.y = 0.09; return [
+      { m: 'goto', to: wp(waterBowl, 0, -0.95), speed: 0.9, say: '목말랐어옹' },
+      { m: 'face', ang: 0 },
+      { m: 'drink', dur: 5000, say: '할짝할짝 시원하다옹~', tick: t => { const s = Math.max(0.05, 1 - t); water.scale.y = s; water.position.y = 0.02 + 0.07 * s; }, end: () => { water.visible = false; } },
+      { m: 'pose', p: 'sit', dur: 1500, say: '기분 좋다냥', heart: 1 }]; },
+    play: () => { const wb = wheelBase.position, tw = tower.position; return [
+      { m: 'goto', to: V(wb.x - 1.6, wb.z + 0.2), speed: 2.4, say: '놀아준다고? 신난다옹!' },
+      { m: 'hop', to: V(wb.x - 0.1, wb.z, WY - WR + 0.08), h: 0.5, dur: 600 },
+      { m: 'wheel', dur: 4200, say: '다다다다닥!' },
+      { m: 'hop', to: V(wb.x - 1.7, wb.z + 0.5), h: 0.6, dur: 650 },
+      { m: 'goto', to: V(tw.x + P1.x + 1.1, tw.z + 0.6), speed: 2.4 },
+      { m: 'hop', to: V(tw.x + P1.x, tw.z + P1.z, P1.y), h: 0.7, dur: 700 },
+      { m: 'perch', dur: 2600, say: '여기가 제일 높다옹!', heart: 1 },
+      { m: 'hop', to: V(tw.x + 1.4, tw.z + 1.3), h: 0.5, dur: 900 },
+      { m: 'pose', p: 'sit', dur: 1200, say: '재밌었다냥!' }]; },
+    snack: () => { churu.visible = true; churu.scale.setScalar(1); const c = churu.position; return [
+      { m: 'goto', to: V(c.x, c.z - 1.0), speed: 2.6, say: '츄르다!! 츄르 좋아옹!' },
+      { m: 'face', ang: 0 },
+      { m: 'eat', dur: 4800, say: '츄릅츄릅 최고야옹~', heart: 1, tick: t => churu.scale.set(Math.max(0.05, 1 - t * 0.9), 1, 1), end: () => { churu.visible = false; } },
+      { m: 'pose', p: 'sit', dur: 1600, say: '또 주세옹!', heart: 1 }]; }
+  };
+  let heartOn = 0;
+  function startStep(now) {
+    const s = act.steps[act.i]; act.t0 = now;
+    if (!s) { act = null; mode = 'sit'; until = now + 2500; cat.position.y = 0; return; }
+    if (s.say) say(s.say);
+    if (s.m === 'hop') s.from = cat.position.clone();
+    heartOn = s.heart ? 1 : 0;
+  }
+  function startCare(kind) {
+    const f = CARE[kind]; if (!f) return;
+    if (act) { const s = act.steps[act.i]; s && s.end && s.end(); }
+    act = { steps: f(), i: 0, t0: 0 }; mode = 'care'; jumpT = -1; spin = 0; flip = 0; rollA = 0;
+    startStep(performance.now()); wake();
+  }
+  const turnTo = (ang, dt, r = 7) => { let da = ang - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); cat.rotation.y += da * Math.min(1, dt * r); return Math.abs(da); };
+  function walkTo(to, sp, dt) {
+    const d = to.clone().sub(cat.position); d.y = 0;
+    if (d.length() < 0.06) return true;
+    const da = turnTo(Math.atan2(d.x, d.z), dt, 6);
+    const mv = Math.min(d.length(), sp * dt * (da < 1.2 ? 1 : 0.3));
+    cat.position.x += Math.sin(cat.rotation.y) * mv; cat.position.z += Math.cos(cat.rotation.y) * mv;
+    return false;
   }
 
   const lerp = (a, b, t) => a + (b - a) * t;
   let last = 0, raf = 0, box = null;
 
-  // ---- 고양이가 말 걸기: 누르면 멈추고 정면을 보며 말풍선 ----
+  // ---- 고양이가 말 걸기 ----
   const LINES = [
     '빨리 공부하고 놀아주세요!', '오늘 학습지 다 하면 같이 놀자옹~', '한 쪽만 더 풀어 볼까냥?', '집중! 다 끝내면 꾹꾹이 해줄게옹',
     '공부하는 모습 멋져옹!', '조금만 더 힘내! 거의 다 왔다냥', '틀려도 괜찮아, 다시 풀면 돼옹', '숙제 다 하면 츄르 주세요옹~',
@@ -153,32 +275,54 @@ if (renderer) {
     '오늘 학습지 다 끝냈다옹! 최고야!', '도장 받았네? 정말 멋져냥!', '이제 같이 놀자옹~ 꾹꾹이 해줄게', '오늘도 해냈다냥! 내일도 기대할게',
     '수고했어옹, 츄르로 축하하자!', '다 끝낸 친구는 쉬어도 돼냥', '내가 다 봤다옹, 오늘 정말 열심히 했어', '푹 쉬고 내일 또 만나자냥'
   ];
-  let lastLine = -1;
+  let lastLine = -1, sayUntil = 0;
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.setAttribute('role', 'status');
-  const say = () => {
-    const left = window.todayLeft | 0, total = window.todayTotal | 0;
-    let line;
-    if (total > 0 && left === 0) { let i; do i = Math.random() * DONE_LINES.length | 0; while (i + 100 === lastLine && DONE_LINES.length > 1); lastLine = i + 100; line = DONE_LINES[i]; }
-    else if (left > 0 && lastLine !== -2 && Math.random() < 0.3) { line = `오늘 남은 학습지가 ${left}개야옹. 같이 힘내자!`; lastLine = -2; }
-    else { let i; do i = Math.random() * LINES.length | 0; while (i === lastLine && LINES.length > 1); lastLine = i; line = LINES[i]; }
+  function say(text) {
+    let line = text;
+    if (!line) {
+      const left = window.todayLeft | 0, total = window.todayTotal | 0;
+      if (total > 0 && left === 0) { let i; do i = Math.random() * DONE_LINES.length | 0; while (i + 100 === lastLine && DONE_LINES.length > 1); lastLine = i + 100; line = DONE_LINES[i]; }
+      else if (left > 0 && lastLine !== -2 && Math.random() < 0.3) { line = `오늘 남은 학습지가 ${left}개야옹. 같이 힘내자!`; lastLine = -2; }
+      else { let i; do i = Math.random() * LINES.length | 0; while (i === lastLine && LINES.length > 1); lastLine = i; line = LINES[i]; }
+    }
     bubble.textContent = line;
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-    bubble.style.display = 'block';
-  };
-  function talk(now) {
-    mode = 'talk'; until = now + 6500; jumpT = -1; spin = 0; say();
+    bubble.style.display = 'block'; sayUntil = performance.now() + 3200;
   }
+  function talk(now) {
+    if (act) return;
+    mode = 'talk'; until = now + 6500; jumpT = -1; spin = 0; flip = 0; rollA = 0; say(); sayUntil = until;
+  }
+
+  // ---- 고양이 메뉴: 밥주기·물주기·놀아주기·간식주기 (진도 확인하면 개수가 늘어남) ----
+  const ITEMS = [['food', '🍚', '밥주기'], ['water', '💧', '물주기'], ['play', '🧶', '놀아주기'], ['snack', '🍡', '간식주기']];
+  const menu = document.createElement('div'); menu.className = 'petmenu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
+  menu.innerHTML = '<p class="pm-t">무엇을 해 줄까요?</p>' + ITEMS.map(([k, ic, nm]) => `<button type="button" role="menuitem" data-pet="${k}"><span class="pm-i">${ic}</span>${nm}<b>0</b></button>`).join('')
+    + '<p class="pm-h">학습지를 완료하면 하나씩 늘어나요</p>';
+  let menuTimer = 0;
+  function openMenu() {
+    const c = (window.Pet && window.Pet.counts()) || {};
+    menu.querySelectorAll('button').forEach(b => { const n = c[b.dataset.pet] | 0; b.querySelector('b').textContent = n; b.disabled = n <= 0 || !!act; });
+    menu.hidden = false; clearTimeout(menuTimer); menuTimer = setTimeout(() => menu.hidden = true, 8000);
+  }
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    e.stopPropagation();
+    if (window.Pet && window.Pet.use(b.dataset.pet)) { menu.hidden = true; startCare(b.dataset.pet); }
+  });
+  document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && e.target !== cv) menu.hidden = true; });
+
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
   const hitCat = e => {
     const r = cv.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
     if (ray.intersectObject(cat, true).length) return true;
-    head.getWorldPosition(tmp); tmp.project(cam); // 작은 화면에선 머리 근처만 눌러도 됨
+    head.getWorldPosition(tmp); tmp.project(cam);
     const hx = (tmp.x + 1) / 2 * r.width, hy = (1 - tmp.y) / 2 * r.height;
     return Math.hypot(e.clientX - r.left - hx, e.clientY - r.top - hy) < 46;
   };
-  // 마우스: 고양이를 건드리면(올리면) 말하고, 방 밖으로 나가면 다시 혼자 논다. 터치 화면은 눌러서.
+  // 마우스: 고양이에 올리면 말하고, 누르면 메뉴. 방 밖으로 나가면 다시 혼자 논다. 터치 화면은 누르면 말+메뉴.
   let onCat = false, inRoom = false;
   const wake = () => { if (!raf && cv.isConnected) { last = 0; raf = requestAnimationFrame(frame); } };
   cv.addEventListener('pointermove', e => {
@@ -193,84 +337,100 @@ if (renderer) {
     inRoom = false; onCat = false; cv.style.cursor = 'default';
     if (mode === 'talk') until = 0;
   });
-  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && hitCat(e)) { talk(performance.now()); wake(); } });
+  cv.addEventListener('pointerdown', e => {
+    if (hitCat(e)) { if (e.pointerType !== 'mouse') talk(performance.now()); openMenu(); wake(); }
+    else menu.hidden = true;
+  });
 
   function frame(now) {
     raf = 0;
     if (!cv.isConnected || document.hidden) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    if (mode === 'talk' && inRoom) until = Math.max(until, now + 500); // 마우스가 방 안에 있으면 계속 대화
-    if (now > until) { bubble.style.display = 'none'; think(now); }
-    let speed = 0, want = POSE.stand;
-    if (mode === 'sit') want = POSE.sit;
-    else if (mode === 'talk') {
-      want = POSE.sit;
-      const face = Math.atan2(cam.position.x - cat.position.x, cam.position.z - cat.position.z);
-      let da = face - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
-      cat.rotation.y += da * Math.min(1, dt * 7);
+    if (mode === 'talk' && inRoom) until = Math.max(until, now + 500);
+    if (!act && now > until) { think(now); }
+    if (now > sayUntil && mode !== 'talk') bubble.style.display = 'none';
+    let speed = 0, want = POSE.stand, runLook = false, wheelSpin = 0, eatBob = 0;
+    const t = (now - modeT0) / 1000;
+    if (act) {
+      const s = act.steps[act.i], st = (now - act.t0);
+      let done = false;
+      if (s.m === 'goto') { speed = s.speed; runLook = s.speed > 1.5; done = walkTo(s.to, s.speed, dt); }
+      else if (s.m === 'face') { want = POSE.stand; done = turnTo(s.ang, dt, 8) < 0.05 || st > 900; }
+      else if (s.m === 'eat' || s.m === 'drink') { want = POSE.eat; const k = Math.min(1, st / s.dur); s.tick && s.tick(k); eatBob = s.m === 'eat' ? Math.sin(now / 90) * 0.12 : Math.sin(now / 160) * 0.08; done = k >= 1; if (done && s.end) s.end(); }
+      else if (s.m === 'pose') { want = POSE[s.p]; done = st > s.dur; }
+      else if (s.m === 'hop') { const k = Math.min(1, st / s.dur); want = POSE.crouch;
+        cat.position.x = lerp(s.from.x, s.to.x, k); cat.position.z = lerp(s.from.z, s.to.z, k); cat.position.y = lerp(s.from.y, s.to.y, k) + Math.sin(k * Math.PI) * s.h;
+        const d = s.to.clone().sub(s.from); if (Math.hypot(d.x, d.z) > 0.05) turnTo(Math.atan2(d.x, d.z), dt, 10); done = k >= 1; }
+      else if (s.m === 'wheel') { want = POSE.stand; speed = 2.4; runLook = true; turnTo(-Math.PI / 2, dt, 10); wheelSpin = 1; done = st > s.dur; }
+      else if (s.m === 'perch') { want = POSE.sit; turnTo(0.3, dt, 4); done = st > s.dur; }
+      if (done) { act.i++; startStep(now); }
     }
+    else if (mode === 'sit') want = POSE.sit;
+    else if (mode === 'talk') { want = POSE.sit; turnTo(Math.atan2(cam.position.x - cat.position.x, cam.position.z - cat.position.z), dt, 7); }
     else if (mode === 'sleep') want = POSE.sleep;
+    else if (mode === 'lie') want = POSE.lie;
+    else if (mode === 'loaf') want = POSE.loaf;
+    else if (mode === 'yawn') want = t < 1.9 ? POSE.yawn : POSE.sit;
+    else if (mode === 'groom') want = POSE.groom;
+    else if (mode === 'roll') { want = POSE.roll; const k = Math.min(1, Math.max(0, (t - 0.4) / 1.8)); rollA = k * Math.PI * 4; if (k > 0 && k < 1) { cat.position.x += Math.cos(cat.rotation.y) * dt * 0.9; cat.position.z -= Math.sin(cat.rotation.y) * dt * 0.9; } }
+    else if (mode === 'jump' || mode === 'flip') {
+      flip = mode === 'flip' ? 1 : 0;
+      if (jumpT < 0) { want = POSE.crouch; if (t > (mode === 'flip' ? 0.7 : 0.45) && Math.random() < dt * 4) jumpT = 0; }
+      else { jumpT += dt * (mode === 'flip' ? 1.15 : 1.7); if (jumpT >= 1) { jumpT = -1; modeT0 = now - (mode === 'flip' ? 0 : 0.3) * 1000; if (mode === 'flip') until = Math.min(until, now + 600); } }
+    }
     else if (mode === 'walk' || mode === 'run') {
-      speed = mode === 'run' ? 2.2 : 0.75;
-      const d = target.clone().sub(cat.position); d.y = 0;
-      if (d.length() < 0.1) until = 0;
-      else {
-        const ang = Math.atan2(d.x, d.z);
-        let da = ang - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
-        cat.rotation.y += da * Math.min(1, dt * 6);
-        const mv = Math.min(d.length(), speed * dt * (Math.abs(da) < 1.2 ? 1 : 0.3));
-        cat.position.x += Math.sin(cat.rotation.y) * mv; cat.position.z += Math.cos(cat.rotation.y) * mv;
-      }
+      speed = mode === 'run' ? 2.2 : 0.75; runLook = mode === 'run';
+      if (walkTo(target, speed, dt)) until = 0;
     } else if (mode === 'play') {
-      if (spin) { cat.rotation.y += dt * 5.5; speed = 1.6; } // 꼬리 잡기 빙글빙글
+      if (spin) { cat.rotation.y += dt * 5.5; speed = 1.6; }
       else {
-        if (jumpT < 0) { want = POSE.crouch; if (Math.random() < dt * 1.2) jumpT = 0; } // 웅크렸다가
-        else { jumpT += dt * 1.6; speed = 0; if (jumpT >= 1) { jumpT = -1; cat.rotation.y += rnd(-2, 2); } } // 폴짝
+        if (jumpT < 0) { want = POSE.crouch; if (Math.random() < dt * 1.2) jumpT = 0; }
+        else { jumpT += dt * 1.6; if (jumpT >= 1) { jumpT = -1; cat.rotation.y += rnd(-2, 2); } }
       }
     }
-    // 바깥으로 나가지 않게
-    const b = bounds(); cat.position.x = Math.max(-b.x, Math.min(b.x, cat.position.x)); cat.position.z = Math.max(b.zMin, Math.min(b.zMax, cat.position.z));
+    if (!act) { const b = bounds(); cat.position.x = Math.max(-b.x, Math.min(b.x, cat.position.x)); cat.position.z = Math.max(b.zMin, Math.min(b.zMax, cat.position.z)); cat.position.y = 0; }
+    if (wheelSpin) wheel.rotation.z += dt * 4.2;
     const k = Math.min(1, dt * 5);
     for (const key in P) P[key] = lerp(P[key], want[key], k);
-    phase += dt * (speed ? (mode === 'run' ? 13 : mode === 'play' ? 11 : 7) : 0);
+    phase += dt * (speed ? (runLook ? 13 : mode === 'play' ? 11 : 7) : 0);
     // 몸 배치
     const jump = jumpT >= 0 ? Math.sin(jumpT * Math.PI) : 0;
-    rig.position.y = P.bodyY + jump * 0.9 + (speed ? Math.abs(Math.sin(phase)) * (mode === 'run' ? 0.08 : 0.03) : 0);
-    rig.position.z = jumpT >= 0 ? jumpT * 0.6 : 0;
-    if (jumpT >= 1 || jumpT < 0) { /* 착지 후 위치 반영 */ }
-    rig.rotation.x = P.pitch + (jumpT >= 0 ? -Math.cos(jumpT * Math.PI) * 0.35 : 0);
-    rig.rotation.z = P.curl * 0.15;
+    const jh = mode === 'flip' ? 1.25 : mode === 'jump' ? 1.0 : 0.9;
+    rig.position.y = P.bodyY + jump * jh + (speed ? Math.abs(Math.sin(phase)) * (runLook ? 0.08 : 0.03) : 0);
+    rig.position.z = jumpT >= 0 && mode === 'play' ? jumpT * 0.6 : 0;
+    rig.rotation.x = P.pitch + (jumpT >= 0 ? (flip ? -jumpT * Math.PI * 2 : -Math.cos(jumpT * Math.PI) * 0.35) : 0);
+    rig.rotation.z = P.curl * 0.15 + P.side + rollA;
     body.scale.set(1, 1 - P.curl * 0.12, 1 - P.curl * 0.18);
-    head.rotation.x = P.headPitch + (mode === 'sit' ? Math.sin(now / 900) * 0.05 : 0) + (speed ? Math.sin(phase * 2) * 0.04 : 0);
-    head.rotation.y = P.curl * 0.9 + (mode === 'sit' ? Math.sin(now / 1700) * 0.35 : 0);
+    head.rotation.x = P.headPitch + eatBob + (mode === 'sit' ? Math.sin(now / 900) * 0.05 : 0) + (mode === 'groom' ? Math.sin(now / 160) * 0.12 : 0) + (speed ? Math.sin(phase * 2) * 0.04 : 0);
+    head.rotation.y = P.curl * 0.9 + (mode === 'sit' && !act ? Math.sin(now / 1700) * 0.35 : 0) + (mode === 'groom' ? -0.35 : 0);
     head.rotation.z = mode === 'talk' ? Math.sin(now / 500) * 0.08 + 0.1 : 0;
     head.position.set(P.curl * -0.12, 0.28 - P.curl * 0.12, 0.48 - P.curl * 0.05);
+    mouth.visible = P.mouth > 0.05; mouth.scale.set(1, 0.2 + P.mouth * 1.1 * (0.85 + Math.sin(now / 200) * 0.15), 0.6);
     legs.forEach((l, i) => {
       const base = l.front ? P.front : P.hind;
-      const sw = speed ? Math.sin(phase + (i === 0 || i === 3 ? 0 : Math.PI)) * (mode === 'run' ? 0.9 : 0.5) : 0;
+      const sw = speed ? Math.sin(phase + (i === 0 || i === 3 ? 0 : Math.PI)) * (runLook ? 0.9 : 0.5) : 0;
       const air = jumpT >= 0 ? (l.front ? -0.9 : 0.9) * jump : 0;
-      l.hip.rotation.x = base + sw + air;
+      const lick = mode === 'groom' && i === 0 ? -1.1 + Math.sin(now / 160) * 0.15 : 0;
+      l.hip.rotation.x = base + sw + air + lick;
     });
-    // 꼬리: 서 있을 땐 위로 살랑, 앉으면 바닥에 감기, 잘 땐 몸에 둘러 감기
     tail.forEach((s, i) => {
-      const wag = Math.sin(now / (mode === 'play' ? 120 : 380) + i * 0.6) * (mode === 'sleep' ? 0.05 : 0.22);
+      const happy = act && (act.steps[act.i] || {}).m !== 'goto';
+      const wag = Math.sin(now / (mode === 'play' || happy ? 120 : 380) + i * 0.6) * (mode === 'sleep' ? 0.05 : 0.22);
       s.rotation.x = i === 0 ? -0.9 * P.tailUp - 0.5 - (1 - P.tailUp) * 0.6 : (P.tailUp > 0.3 ? -0.18 : 0.12) + (i > 3 ? 0.25 * P.tailUp : 0);
       s.rotation.z = wag + P.curl * 0.35;
     });
-    // 눈 깜빡임
     if (now > blinkAt) blinkAt = now + rnd(2200, 5000);
     const blink = blinkAt - now < 120 ? 0.1 : 1;
     eyes.forEach(e => e.scale.y = Math.max(0.06, P.eye * blink));
-    // Zzz / 하트
     zs.forEach((z, i) => {
       z.visible = mode === 'sleep' && P.curl > 0.6;
-      const t = ((now / 1600) + i / 3) % 1;
-      z.position.set(cat.position.x + 0.3 + t * 0.4, 0.9 + t * 0.9, cat.position.z); z.material.opacity = 1 - t;
+      const tt = ((now / 1600) + i / 3) % 1;
+      z.position.set(cat.position.x + 0.3 + tt * 0.4, 0.9 + tt * 0.9, cat.position.z); z.material.opacity = 1 - tt;
     });
-    heart.visible = mode === 'play' && jumpT > 0.3 && jumpT < 0.9;
-    heart.position.set(cat.position.x, rig.position.y * 1.25 + 1.1, cat.position.z);
+    heart.visible = (mode === 'play' && jumpT > 0.3 && jumpT < 0.9) || (heartOn && Math.sin(now / 250) > -0.3);
+    heart.position.set(cat.position.x, cat.position.y + rig.position.y * 1.25 + 1.1 + (heartOn ? Math.sin(now / 400) * 0.1 : 0), cat.position.z);
     renderer.render(scene, cam);
-    if (bubble.style.display === 'block' && box) { // 말풍선: 머리 위, 자리가 없으면 얼굴 옆
+    if (bubble.style.display === 'block' && box) {
       head.getWorldPosition(tmp); const hc = tmp.clone().project(cam); tmp.y += 0.5; tmp.project(cam);
       const bw = box.clientWidth, bh = box.clientHeight, bH = bubble.offsetHeight, bW = bubble.offsetWidth;
       const hx = (hc.x + 1) / 2 * bw, hy = (1 - hc.y) / 2 * bh, ty = (1 - tmp.y) / 2 * bh;
@@ -298,16 +458,16 @@ if (renderer) {
 
   function mount(el) {
     box = el;
-    if (cv.parentNode !== el) { el.appendChild(cv); el.appendChild(bubble); }
+    if (cv.parentNode !== el) { el.appendChild(cv); el.appendChild(bubble); el.appendChild(menu); }
     resize();
-    if (!until) { cat.position.set(0, 0, 0.3); think(performance.now()); }
+    if (!until && !act) { cat.position.set(0, 0, 0.3); think(performance.now()); }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mode = 'sit'; for (const key in P) P[key] = POSE.sit[key]; renderer.render(scene, cam); return; }
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && box && cv.isConnected && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
   addEventListener('resize', () => { if (box && cv.isConnected) resize(); });
 
-  window.Room = { mount };
+  window.Room = { mount, care: k => startCare(k) };
   const el = document.getElementById('roomBox');
   if (el) mount(el);
 }
