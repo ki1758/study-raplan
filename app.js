@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const TITLES = { today: '오늘의 학습지', prog: '진도', rec: '나의 완료 기록', plan: '계획', form: '계획', book: '문제집 상세' };
 
-let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, delId = null, today = P.today();
+let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, today = P.today();
 
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { storeOk = false; }
@@ -74,15 +74,55 @@ function vProg() {
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
 
+function calMonths(from, to) {
+  const out = []; let d = P.parse(from); d.setDate(1);
+  const end = P.parse(to);
+  while (d <= end && out.length < 24) { out.push([d.getFullYear(), d.getMonth()]); d.setMonth(d.getMonth() + 1); }
+  return out;
+}
+
 function vBook() {
   const b = book(bookId);
   if (!b) return '<p class="note">문제집을 찾을 수 없어요.</p>';
   const p = progLine(b), sch = P.schedule(b, today);
-  const doneToday = b.cur && b.cur.date === today && b.cur.done ? [{ date: today, a: b.cur.a, b: b.cur.b, ok: true }] : [];
-  const past = b.log.filter(x => x.date !== today).slice(-7).map(x => ({ ...x, ok: true }));
-  const rows = [...past, ...doneToday, ...sch].map(x => `<tr class="${x.date === today ? 'today' : ''}">
-      <td>${dlabel(x.date)}${x.date === today ? ' 오늘' : ''}</td><td>${esc(P.label(b, x.a, x.b))}</td><td class="${x.ok ? 'ok' : ''}">${x.ok ? '완료' : ''}</td></tr>`).join('');
-  return `<h2>${esc(b.name)}</h2>${warnBox().includes(`data-book="${esc(b.id)}"`) ? `<p class="alert">${P.warn(b, today) === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
+  const acts = (b.acts || []).filter(x => x.date === today);
+  const todayDone = acts.flatMap(x => x.chunks);
+  const pastLog = b.log.filter(x => x.date !== today);
+  // 날짜별 정보 (달력용)
+  const byDate = {};
+  const put = (d, o) => (byDate[d] = byDate[d] || []).push(o);
+  pastLog.forEach(x => put(x.date, { kind: 'done', a: x.a, b: x.b }));
+  todayDone.forEach(x => put(today, { kind: 'done', a: x.a, b: x.b, undo: true }));
+  sch.forEach((x, i) => put(x.date, { kind: 'plan', a: x.a, b: x.b, i }));
+  const first = [b.start, ...b.log.map(x => x.date)].sort()[0];
+  const last = [today, ...(sch.length ? [sch[sch.length - 1].date] : [])].sort().pop();
+  if (!selDate || selDate < first || selDate > last) selDate = byDate[today] ? today : (sch[0] ? sch[0].date : today);
+
+  const cal = calMonths(first, last).map(([y, m]) => {
+    const lead = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+    let cells = '<span></span>'.repeat(lead);
+    for (let d = 1; d <= n; d++) {
+      const ds = P.fmt(new Date(y, m, d)), it = byDate[ds] || [];
+      const done = it.filter(x => x.kind === 'done'), plan = it.find(x => x.kind === 'plan');
+      const txt = plan ? (plan.a === plan.b ? plan.a : plan.a + '~' + plan.b) : done.length ? (done[0].a + '~' + done[done.length - 1].b) : '';
+      cells += `<button class="day${ds === today ? ' now' : ''}${ds === selDate ? ' sel' : ''}${done.length ? ' ok' : ''}${plan ? ' has' : ''}" data-day="${ds}" aria-label="${m + 1}월 ${d}일${done.length ? ' 완료' : plan ? ' 공부 있음' : ''}"><b>${d}</b>${txt !== '' ? `<i>${String(txt).replace('~', '~<br>')}</i>` : ''}</button>`;
+    }
+    return `<div class="cal"><h3>${y}년 ${m + 1}월</h3><div class="grid">${DOW.map(w => `<span class="w">${w}</span>`).join('')}${cells}</div></div>`;
+  }).join('');
+
+  const sel = byDate[selDate] || [];
+  const selBox = `<div class="box selbox"><h3>${dlabel(selDate)}${selDate === today ? ' 오늘' : ''}</h3>${sel.length ? sel.map(x => x.kind === 'done'
+      ? `<div class="srow"><span>${esc(P.label(b, x.a, x.b))} <span class="okt">완료</span></span>${x.undo ? `<button class="btn ghost" data-untick="${x.a}">완료 취소</button>` : ''}</div>`
+      : `<div class="srow"><span>${esc(P.label(b, x.a, x.b))}</span><button class="btn" data-tick="${x.i}">완료</button></div>${x.i > 0 ? `<p class="small">누르면 그 앞 일정 ${x.i}칸도 함께 오늘 완료돼요.</p>` : ''}`).join('')
+    : '<p class="small">이 날은 공부 일정이 없어요.</p>'}</div>`;
+
+  const rows = [
+    ...pastLog.slice(-5).map(x => `<tr class="past"><td><span class="tick on fixed" aria-hidden="true"></span></td><td>${dlabel(x.date)}</td><td>${esc(P.label(b, x.a, x.b))}</td></tr>`),
+    ...todayDone.map(x => `<tr class="today"><td><button class="tick on" data-untick="${x.a}" aria-label="${esc(P.label(b, x.a, x.b))} 완료 취소"></button></td><td>${dlabel(today)} 완료</td><td>${esc(P.label(b, x.a, x.b))}</td></tr>`),
+    ...sch.map((x, i) => `<tr class="${x.date === today ? 'today' : ''}"><td><button class="tick" data-tick="${i}" aria-label="${esc(P.label(b, x.a, x.b))} 완료"></button></td><td>${dlabel(x.date)}${x.date === today ? ' 오늘' : ''}</td><td>${esc(P.label(b, x.a, x.b))}</td></tr>`)
+  ].join('');
+  const w = P.warn(b, today);
+  return `<h2>${esc(b.name)}</h2>${w ? `<p class="alert">${w === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
     <div class="box">
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <dl class="kv">
@@ -91,14 +131,17 @@ function vBook() {
         <dt>공부 요일</dt><dd>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·')}</dd>
         <dt>방식</dt><dd>${b.fixed ? '마감 고정 (' + dlabel(b.end) + '까지)' : '마감 자유'}</dd>
         <dt>시작일</dt><dd>${dlabel(b.start)}</dd>
-        <dt>예상 완료일</dt><dd>${endLine(b).replace('예상 완료일 ', '') || '-'}</dd>
+        <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + ' (내일 완료 기록으로 옮겨져요)' : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
         <dt>남은 공부일</dt><dd>${sch.length}일</dd>
       </dl>
       <div class="btns"><button class="btn" data-edit="${esc(b.id)}">계획 수정</button></div>
     </div>
-    <h2>전체 일정</h2>
-    ${rows ? `<div class="scroll"><table><thead><tr><th>날짜</th><th>분량</th><th>확인</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}
-    ${past.length ? '<p class="small">지난 기록은 최근 7일만 보여요.</p>' : ''}`;
+    <h2>달력</h2>
+    <p class="small">날짜를 누르면 그날 분량을 완료하거나 취소할 수 있어요. 미리 끝낸 뒤 일정도 눌러서 완료하면 돼요.</p>
+    ${cal}${selBox}
+    <h2>전체 진도표</h2>
+    <p class="small">네모를 누르면 그 칸까지 오늘 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요.</p>
+    ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
 }
 
 function vRec() {
@@ -276,7 +319,10 @@ document.addEventListener('click', e => {
     if (b.cur.done) { P.undo(b, today); toast('완료를 취소했어요.'); } else P.complete(b, today);
     save(); render(); return;
   }
-  if (d.book) { bookId = d.book; go('book'); return; }
+  if (d.book) { bookId = d.book; selDate = null; go('book'); return; }
+  if (d.day) { selDate = d.day; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.tick !== undefined) { const b = book(bookId), y = scrollY; P.completeThrough(b, today, +d.tick); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : '오늘 완료로 표시했어요.'); return; }
+  if (d.untick !== undefined) { const b = book(bookId), y = scrollY; P.undoFrom(b, today, +d.untick); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }
   if (d.del) { delId = d.del; render(); return; }
   if (d.delok) { S.books = S.books.filter(x => x.id !== d.delok); save(); delId = null; render(); toast('삭제했어요.'); return; }

@@ -151,4 +151,32 @@ t('완독 다음 날 요약 기록만 남기고 삭제', () => {
   assert.strictEqual(S.records[0].realDays, 2);
 });
 
+t('뒤 일정 체크하면 오늘 완료, 다 체크한 날이 완독일', () => {
+  for (const fixed of [false, true]) {
+    const b = mk({ to: 28, end: P.endOf('2026-12-19', 7, 'd'), fixed }); // 하루 4쪽, 7일
+    P.sync(b, '2026-12-19');
+    const s = P.schedule(b, '2026-12-19');
+    assert.strictEqual(s.length, 7);
+    P.completeThrough(b, '2026-12-19', 2); // 오늘+이틀치
+    assert.strictEqual(b.pos, 13); assert.strictEqual(b.cur.done, true);
+    // 계획은 그대로: 내일은 13쪽부터, 끝나는 날이 사흘 당겨짐 대신 뒤 칸이 비어 일찍 끝남
+    assert.strictEqual(P.schedule(b, '2026-12-19')[0].a, 13);
+    assert.strictEqual(P.projectedEnd(b, '2026-12-19'), '2026-12-23');
+    P.undoFrom(b, '2026-12-19', 9); // 셋째 칸(9~12)만 취소
+    assert.strictEqual(b.pos, 9); assert.strictEqual(b.cur.done, true);
+    P.undoFrom(b, '2026-12-19', 1); // 오늘 칸까지 전부 취소
+    assert.strictEqual(b.pos, 1); assert.strictEqual(b.cur.done, false);
+    P.complete(b, '2026-12-19');
+    const left = P.schedule(b, '2026-12-19').length;
+    P.completeThrough(b, '2026-12-19', left - 1);
+    assert.strictEqual(b.done, '2026-12-19');
+    P.undoFrom(b, '2026-12-19', 28);
+    assert.strictEqual(b.done, null); assert.strictEqual(b.pos, 5);
+    // 다음 날: 미리 한 것 덕에 마감 고정도 재분배 없이 그대로
+    P.completeThrough(b, '2026-12-19', 1);
+    P.sync(b, '2026-12-20');
+    assert.strictEqual(b.cur.a, 13); assert.strictEqual(b.cur.b, 16);
+  }
+});
+
 console.log(n + ' tests passed');

@@ -48,15 +48,15 @@
     return f < b.start ? b.start : f;
   };
 
-  // 새로 등록하거나 수정했을 때: 남은 분량을 새 조건으로 다시 나눔
-  P.replan = (b, today) => {
+  // 남은 분량을 오늘부터 공부 요일에 다시 나눔. keepBase: 경고 기준(처음 하루 분량) 유지
+  P.replan = (b, today, keepBase) => {
     if (b.cur && b.cur.date === today && !b.cur.done) b.cur = null;
     const from = P.planFrom(b, today);
     const n = P.studyDays(from, b.end, b.days).length;
     const R = P.remaining(b);
     b.seq = n ? P.split(R, n) : [];
     b.k = 0;
-    b.base = Math.max(1, ...b.seq, 1);
+    if (!keepBase) b.base = Math.max(1, ...b.seq);
     return b;
   };
 
@@ -67,55 +67,78 @@
       name: f.name, unit: f.unit, from: f.from, to: f.to, pos: f.from,
       units: f.units || 0, starts: f.starts || null,
       start: f.start, end: f.end, end0: f.end, days: f.days, fixed: !!f.fixed,
-      cur: null, log: [], done: null, cheered: false, created: today
+      cur: null, log: [], acts: [], done: null, cheered: false, created: today
     };
     return P.replan(b, today);
   };
 
   // 하루가 바뀌었을 때 오늘 분량 정하기. 어제 못 한 분량은 자동으로 뒤로 밀림.
+  // 마감 자유: 못 한 날은 순서가 그대로 하루씩 밀림. 마감 고정: 남은 날이 모자라면 남은 날에 다시 나눔.
+  // 미리 더 한 분량은 계획을 바꾸지 않음 → 뒤쪽 일정이 비면서 일찍 끝남.
   P.sync = (b, today) => {
     if (b.done) return b;
     if (b.cur && b.cur.date === today) return b;
-    b.cur = null; // 지난 날 미완료 → 밀림 (pos, k 그대로)
-    if (today < b.start || !b.days.includes(P.dow(today))) return b;
+    b.cur = null;
+    b.acts = [];
+    if (today < b.start) return b;
     const R = P.remaining(b);
     if (R <= 0) return b;
-    let size;
     if (b.fixed) {
-      const n = P.studyDays(today, b.end, b.days).length;
-      if (!n) return b; // 마감 지남: 부모님이 새 마감을 정할 때까지 표시 안 함
-      size = P.split(R, n)[0];
-    } else {
-      size = b.k < b.seq.length ? b.seq[b.k] : b.base;
+      const avail = P.studyDays(today, b.end, b.days).length;
+      if (avail < b.seq.length - b.k) P.replan(b, today, true);
+      if (!avail) return b; // 마감 지남: 부모님이 새 마감을 정할 때까지 표시 안 함
     }
+    if (!b.days.includes(P.dow(today))) return b;
+    let size = b.k < b.seq.length ? b.seq[b.k] : b.base;
     size = Math.min(size, R);
     b.cur = { date: today, a: b.pos, b: b.pos + size - 1, done: false };
-    if (size === 0) { b.cur.done = true; b.cur.zero = true; if (!b.fixed) b.k++; }
+    if (size === 0) { b.cur.done = true; b.cur.zero = true; b.k++; }
     return b;
   };
 
-  P.complete = (b, today) => {
-    const c = b.cur;
-    if (!c || c.date !== today || c.done) return b;
-    c.done = true;
-    b.pos = c.b + 1;
-    if (!b.fixed) b.k++;
-    b.log.push({ date: today, a: c.a, b: c.b });
+  const snap = b => ({ pos: b.pos, k: b.k, curDone: b.cur ? b.cur.done : null, logLen: b.log.length });
+
+  // 일정표의 i번째 칸까지 오늘 완료 (i=0이 다음 할 분량). 앞 칸들도 함께 완료됨.
+  P.completeThrough = (b, today, i) => {
+    const s = P.schedule(b, today);
+    if (b.done || i < 0 || i >= s.length) return b;
+    const before = snap(b), a = b.pos, z = s[i].b;
+    const hasCur = b.cur && b.cur.date === today && !b.cur.done;
+    if (hasCur) b.cur.done = true;
+    b.k += s[i].ci + 1;
+    b.pos = z + 1;
+    b.log.push({ date: today, a, b: z });
+    (b.acts = b.acts || []).push({ date: today, a, z, snap: before, chunks: s.slice(0, i + 1).map(x => ({ date: x.date, a: x.a, b: x.b })) });
     if (b.pos > b.to) b.done = today;
     return b;
   };
 
-  P.undo = (b, today) => {
+  // 오늘 화면의 완료 = 일정표 첫 칸 완료
+  P.complete = (b, today) => {
     const c = b.cur;
-    if (!c || c.date !== today || !c.done || c.zero) return b;
-    c.done = false;
-    b.pos = c.a;
-    if (!b.fixed) b.k--;
-    const i = b.log.findIndex(x => x.date === today && x.a === c.a);
-    if (i >= 0) b.log.splice(i, 1);
+    if (!c || c.date !== today || c.done) return b;
+    return P.completeThrough(b, today, 0);
+  };
+
+  // 오늘 완료한 것 중 page가 들어 있는 완료부터 되돌림 (오늘 것만)
+  P.undoFrom = (b, today, page) => {
+    const acts = (b.acts || []).filter(x => x.date === today);
+    const i = acts.findIndex(x => page >= x.a && page <= x.z);
+    if (i < 0) return b;
+    const s = acts[i].snap;
+    b.pos = s.pos; b.k = s.k;
+    if (b.cur && b.cur.date === today && s.curDone !== null) b.cur.done = s.curDone;
+    b.log.length = s.logLen;
+    b.acts = acts.slice(0, i);
     b.done = null; b.cheered = false;
+    // 묶음 중간 칸을 취소했으면 그 앞 칸들은 다시 완료로
+    if (page > acts[i].a) {
+      const j = P.schedule(b, today).findIndex(x => x.b === page - 1);
+      if (j >= 0) P.completeThrough(b, today, j);
+    }
     return b;
   };
+  P.undo = (b, today) => (b.cur && b.cur.done && !b.cur.zero ? P.undoFrom(b, today, b.cur.a) : b);
 
   // 마감 고정 경고: 'over'(마감 지남) / 'heavy'(하루 분량이 처음의 2배 초과) / null
   P.warn = (b, today) => {
@@ -124,20 +147,16 @@
     if (!R) return null;
     const n = P.studyDays(P.planFrom(b, today), b.end, b.days).length;
     if (!n) return 'over';
-    return Math.max(...P.split(R, n)) > 2 * b.base ? 'heavy' : null;
+    const left = b.seq.slice(b.k);
+    const sizes = left.length > n || !left.length ? P.split(R, n) : left;
+    return Math.max(...sizes) > 2 * b.base ? 'heavy' : null;
   };
 
   // 예상 끝나는 날
   P.projectedEnd = (b, today) => {
     if (b.done) return b.done;
-    if (b.fixed) { const s = P.schedule(b, today); return s.length ? s[s.length - 1].date : b.end; }
-    const left = Math.max(0, b.seq.length - b.k);
-    if (!left) return null;
-    let s = P.planFrom(b, today), cnt = 0;
-    for (let i = 0; i < 3660; i++, s = P.add(s, 1)) {
-      if (b.days.includes(P.dow(s)) && ++cnt === left) return s;
-    }
-    return null;
+    const s = P.schedule(b, today);
+    return s.length ? s[s.length - 1].date : null;
   };
 
   // 단원 시작 쪽 목록 (입력 없으면 고르게)
@@ -170,17 +189,13 @@
     const R = P.remaining(b);
     if (!R) return [];
     const from = P.planFrom(b, today);
-    let sizes, dates;
-    if (b.fixed) {
-      dates = P.studyDays(from, b.end, b.days);
-      sizes = P.split(R, dates.length);
-    } else {
-      sizes = b.seq.slice(b.k);
-      dates = [];
-      for (let s = from, i = 0; dates.length < sizes.length && i < 3660; i++, s = P.add(s, 1)) if (b.days.includes(P.dow(s))) dates.push(s);
-    }
+    const sizes = b.seq.slice(b.k), dates = [];
+    for (let s = from, i = 0; dates.length < sizes.length && i < 3660; i++, s = P.add(s, 1)) if (b.days.includes(P.dow(s))) dates.push(s);
+    // 남은 칸보다 분량이 많으면(수정 직후 등) 마지막 칸에 몰아 표시
+    const tot = sizes.reduce((x, y) => x + y, 0);
+    if (sizes.length && tot < R) sizes[sizes.length - 1] += R - tot;
     const out = []; let p = b.pos;
-    sizes.forEach((n, i) => { if (n > 0 && dates[i]) { out.push({ date: dates[i], a: p, b: p + n - 1 }); p += n; } });
+    sizes.forEach((n, i) => { if (n > 0 && dates[i]) { out.push({ date: dates[i], a: p, b: p + n - 1, ci: i }); p += n; } });
     return out;
   };
 

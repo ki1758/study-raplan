@@ -83,6 +83,26 @@ input,select,textarea{font:16px "Gowun Dodum",sans-serif;padding:9px 11px;border
 .rec .box{position:relative;margin:0}
 .rec .box .stamp{position:absolute;right:10px;top:8px;width:58px;height:58px;font-size:14px}
 .rec h3{padding-right:64px}
+.cal{margin:10px 0}.cal h3{font:700 22px Gaegu,sans-serif;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.grid .w{text-align:center;font:700 16px Gaegu,sans-serif;color:var(--pencil)}
+.day{all:unset;box-sizing:border-box;min-height:54px;border:1.5px solid var(--line);border-radius:6px;background:#fff;padding:3px;display:flex;flex-direction:column;cursor:pointer;position:relative}
+.day b{font-size:14px;font-weight:400;color:var(--pencil)}
+.day i{font:700 15px/1.1 Gaegu,sans-serif;font-style:normal;color:var(--ink);overflow-wrap:anywhere}
+.day.has{border-color:var(--blue)}
+.day.ok{background:#fff0ee;border-color:var(--red)}.day.ok i{color:var(--red)}
+.day.ok::after{content:"";position:absolute;right:3px;bottom:3px;width:14px;height:14px;border:2px solid var(--red);border-radius:50%}
+.day.now b{background:var(--hi);color:var(--ink);font-weight:700;padding:0 3px;border-radius:3px;align-self:flex-start}
+.day.sel{outline:3px solid var(--ink);outline-offset:1px}
+.day:focus-visible{outline:3px solid var(--blue)}
+.selbox .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:18px;flex-wrap:wrap}
+.okt{color:var(--red);font:700 18px Gaegu,sans-serif;margin-left:6px}
+table.prog td:first-child,table.prog th:first-child{width:56px;text-align:center}
+.tick{width:30px;height:30px;border:2.5px solid var(--ink);border-radius:5px;background:#fff;cursor:pointer;display:inline-block;vertical-align:middle;position:relative;padding:0}
+.tick.on{border-color:var(--red)}
+.tick.on::after{content:"";position:absolute;left:8px;top:1px;width:8px;height:16px;border:solid var(--red);border-width:0 4px 4px 0;transform:rotate(45deg)}
+.tick.fixed{cursor:default;opacity:.6}
+tr.past td{color:var(--pencil)}
 #cheer{position:fixed;inset:0;display:none;place-items:center;background:rgba(38,48,58,.75);z-index:9;padding:16px}
 #cheer.on{display:grid}
 #cheer>div{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:28px 24px;text-align:center;max-width:420px;width:100%}
