@@ -1,0 +1,238 @@
+// 첫 화면 위쪽의 3D 방: 빈 공간에 카펫 하나, 고양이 한 마리가 알아서 앉고·걷고·뛰고·놀고·잔다.
+import * as THREE from './vendor/three.module.min.js?v=1';
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+} catch (e) { renderer = null; }
+
+if (renderer) {
+  const H = 240;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const cv = renderer.domElement;
+  cv.setAttribute('aria-label', '고양이가 노는 3D 방');
+  cv.style.display = 'block'; cv.style.width = '100%'; cv.style.height = '100%';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f6ead6');
+  const cam = new THREE.PerspectiveCamera(38, 2, 0.1, 100);
+
+  // 빛
+  scene.add(new THREE.HemisphereLight('#fff6e8', '#b98a5c', 1.6));
+  const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+  sun.position.set(2.5, 6, 4); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 20 });
+  sun.shadow.radius = 4; sun.shadow.bias = -0.0005;
+  scene.add(sun);
+
+  // 방: 마루 바닥 + 뒷벽 + 옆벽 (그 외에는 비워 둠)
+  const woodTex = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+    for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#d7a46d' : '#cf9a62'; g.fillRect(0, i * 32, 256, 32); g.fillStyle = '#b07b45'; g.fillRect(0, i * 32 + 31, 256, 1); g.fillRect(((i * 97) % 256), i * 32, 1, 32); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const wallMat = new THREE.MeshStandardMaterial({ color: '#f3e4c8', roughness: 1 });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), wallMat); back.position.set(0, 3, -2.6); back.receiveShadow = true; scene.add(back);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(14, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: '#e2cba3' })); base.position.set(0, 0.09, -2.57); scene.add(base);
+
+  // 카펫 (둥근 모서리 + 테두리 무늬 + 술)
+  const rugTex = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');
+    g.fillStyle = '#b8323a'; g.fillRect(0, 0, 512, 320);
+    g.fillStyle = '#d9483b'; g.fillRect(18, 18, 476, 284);
+    g.strokeStyle = '#f3c74f'; g.lineWidth = 6; g.strokeRect(34, 34, 444, 252);
+    g.lineWidth = 3; g.strokeRect(48, 48, 416, 224);
+    g.fillStyle = '#f3c74f';
+    for (let x = 90; x < 440; x += 55) { g.save(); g.translate(x, 160); g.rotate(Math.PI / 4); g.fillRect(-14, -14, 28, 28); g.fillStyle = '#9e2a2b'; g.fillRect(-6, -6, 12, 12); g.fillStyle = '#f3c74f'; g.restore(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  })();
+  const rugShape = new THREE.Shape(); { const w = 4.2, d = 2.6, r = 0.35, x = -w / 2, y = -d / 2;
+    rugShape.moveTo(x + r, y); rugShape.lineTo(x + w - r, y); rugShape.quadraticCurveTo(x + w, y, x + w, y + r); rugShape.lineTo(x + w, y + d - r);
+    rugShape.quadraticCurveTo(x + w, y + d, x + w - r, y + d); rugShape.lineTo(x + r, y + d); rugShape.quadraticCurveTo(x, y + d, x, y + d - r);
+    rugShape.lineTo(x, y + r); rugShape.quadraticCurveTo(x, y, x + r, y); }
+  const rugGeo = new THREE.ExtrudeGeometry(rugShape, { depth: 0.04, bevelEnabled: false });
+  { const p = rugGeo.attributes.position, uv = rugGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 2.1) / 4.2, (p.getY(i) + 1.3) / 2.6); }
+  const rug = new THREE.Mesh(rugGeo, new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+  rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.001, 0.2); rug.receiveShadow = true; scene.add(rug);
+  const fringeMat = new THREE.MeshStandardMaterial({ color: '#f6e7c8' });
+  for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.8 + i * 0.144, 0.01, 0.2 + s * 1.37); scene.add(f);
+  }
+
+  // ---- 고양이 ----
+  const M = c => new THREE.MeshToonMaterial({ color: c });
+  const orange = M('#f2a541'), dark = M('#cf7a2c'), white = M('#fff8ee'), pink = M('#ff9fb0'), black = new THREE.MeshBasicMaterial({ color: '#1e1a17' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
+  const cat = new THREE.Group(); scene.add(cat);
+  const rig = new THREE.Group(); cat.add(rig);           // 몸 전체 (점프·기울기)
+  const body = new THREE.Group(); rig.add(body);
+  const torso = sph(0.36, orange, 0.95, 0.85, 1.35); body.add(torso);
+  const belly = sph(0.3, white, 0.8, 0.7, 1.1); belly.position.set(0, -0.08, 0.08); body.add(belly);
+  // 머리
+  const head = new THREE.Group(); head.position.set(0, 0.28, 0.48); body.add(head);
+  head.add(sph(0.3, orange, 1.05, 0.92, 0.95));
+  for (const x of [-0.07, 0, 0.07]) { const m = sph(0.03, dark, 0.7, 1.6, 0.5); m.position.set(x, 0.2, 0.18); m.rotation.x = -0.6; head.add(m); } // 이마 줄무늬
+  const cheekL = sph(0.12, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.08, -0.1, 0.22); head.add(cheekL);
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.08; head.add(cheekR);
+  const nose = sph(0.035, pink, 1.2, 0.8, 0.8); nose.position.set(0, -0.03, 0.3); head.add(nose);
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.25); head.add(eye);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), black); ball.scale.set(0.9, 1.15, 0.6); eye.add(ball);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), shine); hl.position.set(0.015, 0.025, 0.03); eye.add(hl);
+    eyes.push(eye);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 4), orange); ear.position.set(s * 0.17, 0.25, -0.02); ear.rotation.set(-0.1, Math.PI / 4, s * -0.35); ear.castShadow = true; head.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 4), pink); inner.position.set(s * 0.165, 0.235, 0.03); inner.rotation.copy(ear.rotation); head.add(inner);
+    for (const a of [-0.12, 0.08]) { // 수염
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22), black); w.rotation.z = Math.PI / 2 + a * s; w.position.set(s * 0.22, -0.06 + a * 0.2, 0.22); head.add(w);
+    }
+  }
+  // 다리 (어깨·엉덩이 관절에서 회전)
+  const legs = [];
+  for (const [x, z, front] of [[-0.17, 0.3, 1], [0.17, 0.3, 1], [-0.17, -0.3, 0], [0.17, -0.3, 0]]) {
+    const hip = new THREE.Group(); hip.position.set(x, -0.12, z); body.add(hip);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 4, 10), front ? orange : orange); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
+    const paw = sph(0.08, white, 1, 0.7, 1.2); paw.position.set(0, -0.33, 0.03); hip.add(paw);
+    legs.push({ hip, front });
+  }
+  // 꼬리 (마디가 이어진 사슬)
+  const tail = []; let parent = body;
+  for (let i = 0; i < 7; i++) {
+    const seg = new THREE.Group(); seg.position.set(0, i ? 0.1 : 0.05, i ? 0 : -0.45); parent.add(seg);
+    const m = sph(0.068 - i * 0.003, i >= 5 ? dark : orange, 1, 1.7, 1); m.position.y = 0.06; seg.add(m);
+    tail.push(seg); parent = seg;
+  }
+  // 잠잘 때 Zzz
+  const zTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.font = 'bold 48px sans-serif'; g.fillStyle = '#2f6fd0'; g.fillText('z', 14, 48); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const zs = [0, 1, 2].map(i => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zTex, transparent: true })); s.scale.setScalar(0.18 + i * 0.05); s.visible = false; scene.add(s); return s; });
+  const heart = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); g.font = '48px sans-serif'; g.fillText('❤', 6, 50); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true })); s.scale.setScalar(0.25); s.visible = false; scene.add(s); return s; })();
+
+  cat.scale.setScalar(1.55);
+
+  // ---- 자세(파라미터를 목표값으로 부드럽게 옮김) ----
+  const P = { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0 };
+  const POSE = {
+    stand: { bodyY: 0.5, pitch: 0, headPitch: 0, front: 0, hind: 0, tailUp: 1, eye: 1, curl: 0, crouch: 0 },
+    sit: { bodyY: 0.55, pitch: -0.65, headPitch: 0.55, front: 0.6, hind: -1.3, tailUp: -0.2, eye: 1, curl: 0, crouch: 0 },
+    sleep: { bodyY: 0.24, pitch: 0, headPitch: 0.35, front: -1.35, hind: 1.35, tailUp: -0.6, eye: 0.08, curl: 1, crouch: 0 },
+    crouch: { bodyY: 0.36, pitch: 0.12, headPitch: -0.2, front: -0.6, hind: 0.9, tailUp: 0.4, eye: 1.2, curl: 0, crouch: 1 }
+  };
+
+  let W = 360, mode = 'sit', until = 0, target = new THREE.Vector3(), jumpT = -1, spin = 0, phase = 0, blinkAt = 0;
+  const bounds = () => ({ x: Math.min(2.4, 0.8 * (W / H)), zMin: -1.4, zMax: 1.3 });
+  const pick = () => { const b = bounds(); target.set((Math.random() * 2 - 1) * b.x, 0, b.zMin + Math.random() * (b.zMax - b.zMin)); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function think(now) {
+    const r = Math.random();
+    jumpT = -1; spin = 0;
+    if (r < 0.22) { mode = 'sit'; until = now + rnd(3000, 5500); }
+    else if (r < 0.48) { mode = 'walk'; pick(); until = now + 14000; }
+    else if (r < 0.64) { mode = 'run'; pick(); until = now + 9000; }
+    else if (r < 0.84) { mode = 'play'; until = now + rnd(4500, 7000); jumpT = -1; spin = Math.random() < 0.5 ? 1 : 0; }
+    else { mode = 'sleep'; until = now + rnd(5000, 8000); }
+  }
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  let last = 0, raf = 0, box = null;
+
+  function frame(now) {
+    raf = 0;
+    if (!cv.isConnected || document.hidden) return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    if (now > until) think(now);
+    let speed = 0, want = POSE.stand;
+    if (mode === 'sit') want = POSE.sit;
+    else if (mode === 'sleep') want = POSE.sleep;
+    else if (mode === 'walk' || mode === 'run') {
+      speed = mode === 'run' ? 2.2 : 0.75;
+      const d = target.clone().sub(cat.position); d.y = 0;
+      if (d.length() < 0.1) until = 0;
+      else {
+        const ang = Math.atan2(d.x, d.z);
+        let da = ang - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
+        cat.rotation.y += da * Math.min(1, dt * 6);
+        const mv = Math.min(d.length(), speed * dt * (Math.abs(da) < 1.2 ? 1 : 0.3));
+        cat.position.x += Math.sin(cat.rotation.y) * mv; cat.position.z += Math.cos(cat.rotation.y) * mv;
+      }
+    } else if (mode === 'play') {
+      if (spin) { cat.rotation.y += dt * 5.5; speed = 1.6; } // 꼬리 잡기 빙글빙글
+      else {
+        if (jumpT < 0) { want = POSE.crouch; if (Math.random() < dt * 1.2) jumpT = 0; } // 웅크렸다가
+        else { jumpT += dt * 1.6; speed = 0; if (jumpT >= 1) { jumpT = -1; cat.rotation.y += rnd(-2, 2); } } // 폴짝
+      }
+    }
+    // 바깥으로 나가지 않게
+    const b = bounds(); cat.position.x = Math.max(-b.x, Math.min(b.x, cat.position.x)); cat.position.z = Math.max(b.zMin, Math.min(b.zMax, cat.position.z));
+    const k = Math.min(1, dt * 5);
+    for (const key in P) P[key] = lerp(P[key], want[key], k);
+    phase += dt * (speed ? (mode === 'run' ? 13 : mode === 'play' ? 11 : 7) : 0);
+    // 몸 배치
+    const jump = jumpT >= 0 ? Math.sin(jumpT * Math.PI) : 0;
+    rig.position.y = P.bodyY + jump * 0.9 + (speed ? Math.abs(Math.sin(phase)) * (mode === 'run' ? 0.08 : 0.03) : 0);
+    rig.position.z = jumpT >= 0 ? jumpT * 0.6 : 0;
+    if (jumpT >= 1 || jumpT < 0) { /* 착지 후 위치 반영 */ }
+    rig.rotation.x = P.pitch + (jumpT >= 0 ? -Math.cos(jumpT * Math.PI) * 0.35 : 0);
+    rig.rotation.z = P.curl * 0.15;
+    body.scale.set(1, 1 - P.curl * 0.12, 1 - P.curl * 0.18);
+    head.rotation.x = P.headPitch + (mode === 'sit' ? Math.sin(now / 900) * 0.05 : 0) + (speed ? Math.sin(phase * 2) * 0.04 : 0);
+    head.rotation.y = P.curl * 0.9 + (mode === 'sit' ? Math.sin(now / 1700) * 0.35 : 0);
+    head.position.set(P.curl * -0.12, 0.28 - P.curl * 0.12, 0.48 - P.curl * 0.05);
+    legs.forEach((l, i) => {
+      const base = l.front ? P.front : P.hind;
+      const sw = speed ? Math.sin(phase + (i === 0 || i === 3 ? 0 : Math.PI)) * (mode === 'run' ? 0.9 : 0.5) : 0;
+      const air = jumpT >= 0 ? (l.front ? -0.9 : 0.9) * jump : 0;
+      l.hip.rotation.x = base + sw + air;
+    });
+    // 꼬리: 서 있을 땐 위로 살랑, 앉으면 바닥에 감기, 잘 땐 몸에 둘러 감기
+    tail.forEach((s, i) => {
+      const wag = Math.sin(now / (mode === 'play' ? 120 : 380) + i * 0.6) * (mode === 'sleep' ? 0.05 : 0.22);
+      s.rotation.x = i === 0 ? -0.9 * P.tailUp - 0.5 - (1 - P.tailUp) * 0.6 : (P.tailUp > 0.3 ? -0.18 : 0.12) + (i > 3 ? 0.25 * P.tailUp : 0);
+      s.rotation.z = wag + P.curl * 0.35;
+    });
+    // 눈 깜빡임
+    if (now > blinkAt) blinkAt = now + rnd(2200, 5000);
+    const blink = blinkAt - now < 120 ? 0.1 : 1;
+    eyes.forEach(e => e.scale.y = Math.max(0.06, P.eye * blink));
+    // Zzz / 하트
+    zs.forEach((z, i) => {
+      z.visible = mode === 'sleep' && P.curl > 0.6;
+      const t = ((now / 1600) + i / 3) % 1;
+      z.position.set(cat.position.x + 0.3 + t * 0.4, 0.9 + t * 0.9, cat.position.z); z.material.opacity = 1 - t;
+    });
+    heart.visible = mode === 'play' && jumpT > 0.3 && jumpT < 0.9;
+    heart.position.set(cat.position.x, rig.position.y * 1.25 + 1.1, cat.position.z);
+    renderer.render(scene, cam);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    if (!box) return;
+    W = box.clientWidth || 360; const h = box.clientHeight || H;
+    renderer.setSize(W, h, false);
+    cam.aspect = W / h;
+    cam.position.set(0, 3.2, 6.4); cam.lookAt(0, 0.35, -0.1);
+    cam.fov = W / h < 1.4 ? 48 : 38; cam.updateProjectionMatrix();
+  }
+
+  function mount(el) {
+    box = el;
+    if (cv.parentNode !== el) el.appendChild(cv);
+    resize();
+    if (!until) { cat.position.set(0, 0, 0.3); think(performance.now()); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mode = 'sit'; for (const key in P) P[key] = POSE.sit[key]; renderer.render(scene, cam); return; }
+    if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && box && cv.isConnected && !raf) { last = 0; raf = requestAnimationFrame(frame); } });
+  addEventListener('resize', () => { if (box && cv.isConnected) resize(); });
+
+  window.Room = { mount };
+  const el = document.getElementById('roomBox');
+  if (el) mount(el);
+}

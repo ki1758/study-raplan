@@ -50,7 +50,7 @@ function vToday() {
     : `<div class="note"><big>아직 계획이 없어요</big>오른쪽 위 <b>계획</b>에서 문제집을 올려 주세요.</div>`;
   else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
   return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox()
-    + '<div class="room"><canvas id="room" aria-label="고양이와 아이가 노는 방"></canvas></div>'
+    + '<div class="room" id="roomBox"></div>'
     + `<div class="qlist" id="qlist">${rows}${note}</div>`;
 }
 
@@ -304,15 +304,15 @@ function render() {
     $('f-cancel').addEventListener('click', () => { const id = editId; editId = null; if (id) { bookId = id; go('book'); } else go('plan'); });
     preview();
   }
-  if (view === 'today') { const r = $('room'); if (r && root_Room()) Room.mount(r); sizeList(); }
+  if (view === 'today') { const r = $('roomBox'); if (r && root_Room()) Room.mount(r); sizeList(); }
   cheer();
 }
-const root_Room = () => typeof Room !== 'undefined';
+const root_Room = () => !!window.Room;
 function sizeList() {
   const q = $('qlist'); if (!q) return;
   q.style.maxHeight = Math.max(180, innerHeight - q.getBoundingClientRect().top - scrollY * 0 - 14) + 'px';
 }
-addEventListener('resize', () => { if (view === 'today') { const r = $('room'); if (r && root_Room()) Room.mount(r); sizeList(); } });
+addEventListener('resize', () => { if (view === 'today') { const r = $('roomBox'); if (r && root_Room()) Room.mount(r); sizeList(); } });
 
 // 축하 화면 테마 다섯 가지 (매번 무작위)
 const THEMES = [
