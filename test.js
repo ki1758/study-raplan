@@ -133,13 +133,18 @@ t('원하는 날 분량만 먼저 완료 (월요일에 목요일 것만)', () =>
     assert.strictEqual(b.chunks[thu.ci].done, MON);
     const s2 = P.schedule(b, MON).filter(x => !x.done);
     assert.deepStrictEqual(s2.map(x => P.labelR(b, x.r)), ['1~4쪽', '5~8쪽', '9~12쪽', '17~20쪽']);
-    assert.deepStrictEqual(s2.map(x => x.date), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']);
-    assert.strictEqual(P.projectedEnd(b, MON), '2026-12-24');
+    // 목요일 칸은 비워 두고 나머지 계획 날짜는 그대로
+    assert.deepStrictEqual(s2.map(x => x.date), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-25']);
+    assert.strictEqual(b.chunks[thu.ci].plan, '2026-12-24');
     P.untick(b, MON, thu.ci);
-    assert.strictEqual(P.projectedEnd(b, MON), '2026-12-25');
+    assert.strictEqual(b.chunks[thu.ci].plan, undefined);
+    assert.deepStrictEqual(P.schedule(b, MON).map(x => x.date), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']);
     P.tick(b, MON, thu.ci);
     P.sync(b, '2026-12-22');
-    assert.strictEqual(lab(b, '2026-12-22'), '1~4쪽'); // 월요일 못 한 것이 화요일로
+    const tue = P.schedule(b, '2026-12-22');
+    assert.ok(!tue.some(x => x.date === '2026-12-24')); // 앞당겨 끝낸 목요일은 계속 비움
+    if (!fixed) assert.strictEqual(lab(b, '2026-12-22'), '1~4쪽'); // 월요일 못 한 것이 화요일로
+    else { assert.ok(lab(b, '2026-12-22').startsWith('1~')); assert.strictEqual(tue[tue.length - 1].date, '2026-12-25'); }
     assert.ok(b.chunks.some(c => c.done === MON && c.r[0][0] === 13));
   }
 });

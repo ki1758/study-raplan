@@ -62,6 +62,10 @@
     return f < b.start ? b.start : f;
   };
 
+  // 앞당겨 끝낸 칸이 원래 차지하던 날(아직 안 지난 날)은 비워 둠 → 다른 칸의 계획 날짜가 그대로 유지됨
+  P.reserved = (b, from) => new Set(b.chunks.filter(c => c.done && c.plan && c.plan > c.done && c.plan >= from).map(c => c.plan));
+  const freeDays = (b, from, to) => { const r = P.reserved(b, from); return P.studyDays(from, to, b.days).filter(d => !r.has(d)); };
+
   // 안 한 쪽들을 n칸으로 다시 나눔 (끝낸 칸과 오늘 칸은 그대로)
   const resplit = (b, n, skip) => {
     const curChunk = skip != null ? b.chunks[skip] : null;
@@ -79,7 +83,7 @@
   // 남은 분량을 새 조건으로 다시 나눔. keepBase: 경고 기준(처음 하루 분량) 유지
   P.replan = (b, today, keepBase) => {
     if (b.cur && b.cur.date === today && b.chunks[b.cur.ci] && !b.chunks[b.cur.ci].done) b.cur = null;
-    const n = P.studyDays(P.planFrom(b, today), b.end, b.days).length;
+    const n = freeDays(b, P.planFrom(b, today), b.end).length;
     resplit(b, n, b.cur && b.cur.date === today ? b.cur.ci : null);
     if (!keepBase) b.base = Math.max(1, ...P.undone(b).map(c => c.n));
     return b;
@@ -124,11 +128,11 @@
     b.cur = null;
     if (today < b.start || !P.remaining(b)) return b;
     if (b.fixed) {
-      const avail = P.studyDays(today, b.end, b.days).length;
+      const avail = freeDays(b, today, b.end).length;
       if (avail < P.undone(b).length) P.replan(b, today, true);
       if (!avail) return b; // 마감 지남: 부모님이 새 마감을 정할 때까지 표시 안 함
     }
-    if (!b.days.includes(P.dow(today))) return b;
+    if (!b.days.includes(P.dow(today)) || P.reserved(b, today).has(today)) return b;
     const ci = b.chunks.findIndex(c => !c.done);
     if (ci < 0) return b;
     b.cur = { date: today, ci };
@@ -143,8 +147,9 @@
     if (b.cur && b.cur.date === today) { curCi = b.cur.ci; const c = b.chunks[curCi]; if (c && c.n) out.push({ date: today, ci: curCi, r: c.r, n: c.n, done: c.done }); }
     const rest = b.chunks.map((c, ci) => ({ c, ci })).filter(x => !x.c.done && x.ci !== curCi);
     let d = P.planFrom(b, today), i = 0, guard = 0;
+    const rsv = P.reserved(b, d);
     while (i < rest.length && guard++ < 3660) {
-      if (b.days.includes(P.dow(d))) { const { c, ci } = rest[i++]; if (c.n) out.push({ date: d, ci, r: c.r, n: c.n, done: null }); }
+      if (b.days.includes(P.dow(d)) && !rsv.has(d)) { const { c, ci } = rest[i++]; if (c.n) out.push({ date: d, ci, r: c.r, n: c.n, done: null }); }
       d = P.add(d, 1);
     }
     return out;
@@ -154,6 +159,8 @@
   P.tick = (b, today, ci) => {
     const c = b.chunks[ci];
     if (!c || c.done || !c.n) return b;
+    const sc = P.schedule(b, today).find(x => x.ci === ci && !x.done);
+    c.plan = sc ? sc.date : today; // 완료하기 전 계획돼 있던 날짜 (진도표에 지운 줄로 보여줌)
     c.done = today;
     b.lastTick = ci;
     if (!P.remaining(b)) b.done = today;
@@ -162,7 +169,7 @@
   P.untick = (b, today, ci) => {
     const c = b.chunks[ci];
     if (!c || c.done !== today || !c.n) return b;
-    c.done = null; b.done = null; b.cheered = false; b.confirmed = false;
+    c.done = null; delete c.plan; b.done = null; b.cheered = false; b.confirmed = false;
     return b;
   };
   P.curChunk = (b, today) => (b.cur && b.cur.date === today ? b.chunks[b.cur.ci] : null);
@@ -195,7 +202,7 @@
   P.warn = (b, today) => {
     if (!b.fixed || b.done) return null;
     if (!P.remaining(b)) return null;
-    const n = P.studyDays(P.planFrom(b, today), b.end, b.days).length;
+    const n = freeDays(b, P.planFrom(b, today), b.end).length;
     const cc = P.curChunk(b, today);
     const rest = P.undone(b).filter(c => c !== cc && c.n);
     if (!rest.length) return null;

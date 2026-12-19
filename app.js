@@ -130,7 +130,8 @@ function vBook() {
     const lab = esc(P.labelR(b, c.r));
     if (c.done) {
       const can = c.done === today;
-      return `<tr class="${can ? 'today' : 'past'}"><td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><span class="dash">-</span> <b class="okd">${dlabel(c.done)} 완료</b></td><td>${lab}</td></tr>`;
+      const pd = c.plan || c.done;
+      return `<tr class="${can ? 'today' : 'past'}"><td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} 완료</b></td><td><s class="was">${lab}</s></td></tr>`;
     }
     const d = planAt[c.ci];
     return `<tr class="${d === today ? 'today' : ''}"><td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
