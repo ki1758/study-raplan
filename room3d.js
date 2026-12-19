@@ -65,69 +65,47 @@ if (renderer) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.8 + i * 0.144, 0.01, 0.2 + s * 1.37); scene.add(f);
   }
 
-  // ---- 고양이 (갈색 고등어 태비, 흰 가슴·발, 연두빛 눈) ----
-  const BASE = '#8a7a66', STRIPE = '#2f2822';
-  const tex = draw => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); draw(g, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const fur = (g, w, h) => { g.fillStyle = BASE; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(60,50,40,.18)' : 'rgba(200,185,160,.18)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 5); } };
-  const bands = (g, w, h, n, amp) => { g.fillStyle = STRIPE; for (let i = 0; i < n; i++) { const y0 = (i + 0.5) * h / n; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / 18 + i) * amp); for (let x = w; x >= 0; x -= 8) g.lineTo(x, y0 + 7 + Math.sin(x / 15 + i * 2) * amp); g.fill(); } };
-  // 몸통: 등뼈를 따라 둥근 줄무늬 + 등줄기
-  const bodyTex = tex((g, w, h) => { fur(g, w, h); bands(g, w, h, 9, 4); g.fillStyle = STRIPE; g.fillRect(w * 0.75 - 9, 0, 18, h); });
-  const legTex = tex((g, w, h) => { fur(g, w, h); bands(g, w, h, 5, 2); });
-  // 머리: 이마의 M자 줄무늬와 볼 줄무늬
-  const headTex = tex((g, w, h) => {
-    fur(g, w, h); g.strokeStyle = STRIPE; g.lineCap = 'round';
-    const cx = w * 0.25; g.lineWidth = 6;
-    [[-24, 30, -16, 78], [-8, 22, -4, 74], [8, 22, 4, 74], [24, 30, 16, 78]].forEach(([x1, y1, x2, y2]) => { g.beginPath(); g.moveTo(cx + x1, y1); g.lineTo(cx + x2, y2); g.stroke(); });
-    g.lineWidth = 5; for (const sgn of [-1, 1]) for (const y of [118, 134]) { g.beginPath(); g.moveTo(cx + sgn * 58, y); g.quadraticCurveTo(cx + sgn * 80, y + 6, cx + sgn * 100, y - 4); g.stroke(); }
-    g.lineWidth = 9; for (let x = 0; x < w; x += 32) { if (Math.abs(x - cx) < 40) continue; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 6, 70); g.stroke(); }
-  });
-  const T = (opt) => new THREE.MeshToonMaterial(opt);
-  const furM = T({ map: bodyTex }), headM = T({ map: headTex }), legM = T({ map: legTex }), baseM = T({ color: BASE }), darkM = T({ color: STRIPE });
-  const white = T({ color: '#fbf8f2' }), nosePink = T({ color: '#c98a7d' }), earIn = T({ color: '#d9aaa0' });
-  const black = new THREE.MeshBasicMaterial({ color: '#141210' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' }), iris = new THREE.MeshBasicMaterial({ color: '#a9b55a' }), irisRim = new THREE.MeshBasicMaterial({ color: '#5d6b2c' });
-  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
+  // ---- 고양이 ----
+  const M = c => new THREE.MeshToonMaterial({ color: c });
+  const orange = M('#f2a541'), dark = M('#cf7a2c'), white = M('#fff8ee'), pink = M('#ff9fb0'), black = new THREE.MeshBasicMaterial({ color: '#1e1a17' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
   const cat = new THREE.Group(); scene.add(cat);
   const rig = new THREE.Group(); cat.add(rig);           // 몸 전체 (점프·기울기)
   const body = new THREE.Group(); rig.add(body);
-  const torsoGeo = new THREE.SphereGeometry(0.36, 32, 24); torsoGeo.rotateX(Math.PI / 2);
-  const torso = new THREE.Mesh(torsoGeo, furM); torso.scale.set(0.95, 0.85, 1.35); torso.castShadow = true; body.add(torso);
-  const belly = sph(0.3, white, 0.78, 0.68, 1.1); belly.position.set(0, -0.1, 0.08); body.add(belly);
-  const bib = sph(0.2, white, 1, 1.2, 0.7); bib.position.set(0, 0.02, 0.38); body.add(bib);  // 흰 가슴
+  const torso = sph(0.36, orange, 0.95, 0.85, 1.35); body.add(torso);
+  const belly = sph(0.3, white, 0.8, 0.7, 1.1); belly.position.set(0, -0.08, 0.08); body.add(belly);
   // 머리
-  const head = new THREE.Group(); head.position.set(0, 0.3, 0.5); body.add(head);
-  const headGeo = new THREE.SphereGeometry(0.3, 32, 24); const skull = new THREE.Mesh(headGeo, headM); skull.scale.set(1.08, 0.92, 0.95); skull.castShadow = true; head.add(skull);
-  const cheekL = sph(0.11, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.075, -0.11, 0.22); head.add(cheekL);
-  const cheekR = cheekL.clone(); cheekR.position.x = 0.075; head.add(cheekR);
-  const chin = sph(0.07, white, 1.2, 0.7, 0.9); chin.position.set(0, -0.17, 0.18); head.add(chin);
-  const nose = sph(0.04, nosePink, 1.3, 0.8, 0.8); nose.position.set(0, -0.04, 0.29); head.add(nose);
+  const head = new THREE.Group(); head.position.set(0, 0.28, 0.48); body.add(head);
+  head.add(sph(0.3, orange, 1.05, 0.92, 0.95));
+  for (const x of [-0.07, 0, 0.07]) { const m = sph(0.03, dark, 0.7, 1.6, 0.5); m.position.set(x, 0.2, 0.18); m.rotation.x = -0.6; head.add(m); } // 이마 줄무늬
+  const cheekL = sph(0.12, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.08, -0.1, 0.22); head.add(cheekL);
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.08; head.add(cheekR);
+  const nose = sph(0.035, pink, 1.2, 0.8, 0.8); nose.position.set(0, -0.03, 0.3); head.add(nose);
   const eyes = [];
   for (const s of [-1, 1]) {
-    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.245); eye.rotation.y = s * 0.28; head.add(eye);
-    const rim = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), irisRim); rim.scale.set(1, 1, 0.4); eye.add(rim);
-    const ir = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14), iris); ir.scale.set(1, 1, 0.45); ir.position.z = 0.005; eye.add(ir);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 12), black); pupil.scale.set(1, 1.05, 0.5); pupil.position.z = 0.012; eye.add(pupil);
-    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), shine); hl.position.set(0.022, 0.026, 0.035); eye.add(hl);
+    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.25); head.add(eye);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), black); ball.scale.set(0.9, 1.15, 0.6); eye.add(ball);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), shine); hl.position.set(0.015, 0.025, 0.03); eye.add(hl);
     eyes.push(eye);
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 4), baseM); ear.position.set(s * 0.17, 0.25, -0.03); ear.rotation.set(-0.1, Math.PI / 4, s * -0.35); ear.castShadow = true; head.add(ear);
-    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.13, 4), earIn); inner.position.set(s * 0.162, 0.232, 0.025); inner.rotation.copy(ear.rotation); head.add(inner);
-    const wm = new THREE.MeshBasicMaterial({ color: '#f4f1ea' });
-    for (const a of [-0.14, 0, 0.12]) { // 흰 수염
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.3), wm); w.rotation.z = Math.PI / 2 + a * s; w.position.set(s * 0.24, -0.07 + a * 0.25, 0.2); head.add(w);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 4), orange); ear.position.set(s * 0.17, 0.25, -0.02); ear.rotation.set(-0.1, Math.PI / 4, s * -0.35); ear.castShadow = true; head.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 4), pink); inner.position.set(s * 0.165, 0.235, 0.03); inner.rotation.copy(ear.rotation); head.add(inner);
+    for (const a of [-0.12, 0.08]) { // 수염
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22), black); w.rotation.z = Math.PI / 2 + a * s; w.position.set(s * 0.22, -0.06 + a * 0.2, 0.22); head.add(w);
     }
   }
-  // 다리 (어깨·엉덩이 관절에서 회전), 흰 발
+  // 다리 (어깨·엉덩이 관절에서 회전)
   const legs = [];
   for (const [x, z, front] of [[-0.17, 0.3, 1], [0.17, 0.3, 1], [-0.17, -0.3, 0], [0.17, -0.3, 0]]) {
     const hip = new THREE.Group(); hip.position.set(x, -0.12, z); body.add(hip);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.22, 4, 12), legM); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
-    const paw = sph(0.085, white, 1, 0.7, 1.25); paw.position.set(0, -0.33, 0.03); hip.add(paw);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 4, 10), front ? orange : orange); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
+    const paw = sph(0.08, white, 1, 0.7, 1.2); paw.position.set(0, -0.33, 0.03); hip.add(paw);
     legs.push({ hip, front });
   }
-  // 꼬리: 줄무늬 고리 + 진한 끝
+  // 꼬리 (마디가 이어진 사슬)
   const tail = []; let parent = body;
-  for (let i = 0; i < 9; i++) {
-    const seg = new THREE.Group(); seg.position.set(0, i ? 0.08 : 0.05, i ? 0 : -0.45); parent.add(seg);
-    const m = sph(0.07 - i * 0.003, i >= 7 || i % 2 ? darkM : baseM, 1, 1.45, 1); m.position.y = 0.05; seg.add(m);
+  for (let i = 0; i < 7; i++) {
+    const seg = new THREE.Group(); seg.position.set(0, i ? 0.1 : 0.05, i ? 0 : -0.45); parent.add(seg);
+    const m = sph(0.068 - i * 0.003, i >= 5 ? dark : orange, 1, 1.7, 1); m.position.y = 0.06; seg.add(m);
     tail.push(seg); parent = seg;
   }
   // 잠잘 때 Zzz
@@ -195,13 +173,28 @@ if (renderer) {
     const hx = (tmp.x + 1) / 2 * r.width, hy = (1 - tmp.y) / 2 * r.height;
     return Math.hypot(e.clientX - r.left - hx, e.clientY - r.top - hy) < 46;
   };
-  cv.addEventListener('pointerdown', e => { if (hitCat(e)) { talk(performance.now()); if (!raf) { last = 0; raf = requestAnimationFrame(frame); } } });
-  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cv.style.cursor = hitCat(e) ? 'pointer' : 'default'; });
+  // 마우스: 고양이를 건드리면(올리면) 말하고, 방 밖으로 나가면 다시 혼자 논다. 터치 화면은 눌러서.
+  let onCat = false, inRoom = false;
+  const wake = () => { if (!raf && cv.isConnected) { last = 0; raf = requestAnimationFrame(frame); } };
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    inRoom = true;
+    const h = hitCat(e); cv.style.cursor = h ? 'pointer' : 'default';
+    if (h && !onCat) { talk(performance.now()); wake(); }
+    onCat = h;
+  });
+  cv.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'mouse') return;
+    inRoom = false; onCat = false; cv.style.cursor = 'default';
+    if (mode === 'talk') until = 0;
+  });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && hitCat(e)) { talk(performance.now()); wake(); } });
 
   function frame(now) {
     raf = 0;
     if (!cv.isConnected || document.hidden) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    if (mode === 'talk' && inRoom) until = Math.max(until, now + 500); // 마우스가 방 안에 있으면 계속 대화
     if (now > until) { bubble.style.display = 'none'; think(now); }
     let speed = 0, want = POSE.stand;
     if (mode === 'sit') want = POSE.sit;
