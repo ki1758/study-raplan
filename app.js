@@ -12,14 +12,20 @@ function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { storeOk = false; }
   if (!Array.isArray(S.books)) S.books = [];
   if (!Array.isArray(S.records)) S.records = [];
-  if (!S.pet || typeof S.pet !== 'object') S.pet = { food: 0, water: 0, play: 0, snack: 0, next: 0, log: {} };
-  if (!S.pet.log) S.pet.log = {};
+
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); storeOk = true; } catch (e) { storeOk = false; }
   BK.schedule(S);
 }
-function syncAll() { today = P.today(); S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
+function normPet() {
+  if (!S.pet || typeof S.pet !== 'object') S.pet = { food: 0, water: 0, play: 0, snack: 0, next: 0, log: {} };
+  if (!S.pet.log) S.pet.log = {};
+  if (!(S.pet.love >= 0)) S.pet.love = 0;
+}
+function syncAll() { today = P.today(); normPet();
+  if (S.pet.visit !== today) { S.pet.visit = today; S.pet.love++; } /* 하루에 한 번 접속하면 호감도 +1 */
+  S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
 const book = id => S.books.find(x => x.id === id);
 const dlabel = s => { const d = P.parse(s); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}(${DOW[d.getDay()]})`; };
@@ -44,7 +50,7 @@ function vToday() {
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
       <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : `<button class="pwait" data-book="${esc(b.id)}" title="문제집 상세의 진도표에서 부모님이 확인해요">부모님이 확인 중이에요 ›</button>`) : ''}</div>
-      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
+      <button class="chk${c.done && S.pet.log[ckey(b, c)] ? ' got' : ''}" data-done="${esc(b.id)}"${c.done && S.pet.log[ckey(b, c)] ? ' disabled' : ''} aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
     </div>`;
   }).join('');
   let note = '';
@@ -142,7 +148,7 @@ function vBook() {
     const lab = esc(P.labelR(b, c.r));
     const pcell = c.pc ? `<td class="pcol"><button class="tick ptick on lock" disabled aria-label="${lab} 부모님 확인 완료"></button></td>` : c.done ? `<td class="pcol"><button class="tick ptick" data-pc="${c.ci}" aria-label="${lab} 학부모 확인"></button></td>` : '<td class="pcol"><span class="tick off" aria-hidden="true"></span></td>';
     if (c.done) {
-      const can = c.done === today && !c.pc;
+      const can = c.done === today && !c.pc && !S.pet.log[ckey(b, c)];
       const pd = c.plan || c.done;
       return `<tr class="${can ? 'today' : 'past'}">${pcell}<td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} ${c.plan && c.done < c.plan ? '미리 완료 ★' : '완료'}</b></td><td><s class="was">${lab}</s></td></tr>`;
     }
@@ -466,6 +472,7 @@ function reward(b, fn) {
 }
 window.Pet = {
   counts: () => ({ food: S.pet.food, water: S.pet.water, play: S.pet.play, snack: S.pet.snack }),
+  love: () => S.pet.love | 0,
   use: k => { if (!(S.pet[k] > 0)) return false; S.pet[k]--; save(); return true; }
 };
 
@@ -522,6 +529,7 @@ document.addEventListener('click', e => {
     const y = scrollY;
     const cc = P.curChunk(b, today);
     if (cc.done && cc.pc) { toast('부모님이 확인한 칸은 취소할 수 없어요.'); return; }
+    if (cc.done && S.pet.log[ckey(b, cc)]) { toast('보상을 받은 칸은 취소할 수 없어요.'); return; }
     const was = !!cc.done;
     const g = reward(b, () => { if (was) P.undo(b, today); else P.complete(b, today); });
     if (was) toast('완료를 취소했어요.'); else toast(g ? `${PETN[g]} 하나가 생겼어요! 고양이를 눌러 보세요.` : '오늘 분량을 완료했어요.');
@@ -531,7 +539,7 @@ document.addEventListener('click', e => {
   if (d.day) { selDate = d.day; calYM = null; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.cal) { calYM = d.cal; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.tick !== undefined) { const b = book(bookId), y = scrollY; const g = reward(b, () => P.tick(b, today, +d.tick)); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : g ? `오늘 완료! ${PETN[g]} 하나가 생겼어요.` : '오늘 완료로 표시했어요.'); return; }
-  if (d.untick !== undefined) { const b = book(bookId), y = scrollY; if (b.chunks[+d.untick].pc) return; reward(b, () => P.untick(b, today, +d.untick)); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
+  if (d.untick !== undefined) { const b = book(bookId), y = scrollY; if (b.chunks[+d.untick].pc || S.pet.log[ckey(b, b.chunks[+d.untick])]) return; reward(b, () => P.untick(b, today, +d.untick)); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
   if (d.pc !== undefined && book(bookId).chunks[+d.pc].pc) return;
   if (d.pc !== undefined) { const b = book(bookId), y = scrollY; P.pcheck(b, +d.pc, today); save(); render(); scrollTo(0, y); if (!b.cheered && b.done && P.parentDone(b)) return; toast(b.chunks[+d.pc].pc ? '부모님 확인 완료' : '부모님 확인을 취소했어요.'); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }

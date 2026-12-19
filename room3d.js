@@ -106,7 +106,7 @@ if (renderer) {
     const foot = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.16), T('#b98a55')); foot.position.set(0, 0.05, zz); wheelBase.add(foot); }
   shadowy(wheelBase);
   // 츄르
-  const churu = new THREE.Group(); churu.position.set(0.55, 0.05, 1.75); churu.rotation.y = 0.5; scene.add(churu);
+  const churu = new THREE.Group(); churu.position.set(0.3, 0.1, 1.85); churu.rotation.y = 0.5; churu.scale.setScalar(2); scene.add(churu);
   { const pack = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 0.16), T('#ffffff')); churu.add(pack);
     const band = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.165), T('#e0402f')); band.position.x = -0.18; churu.add(band);
     const paste = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), T('#d98a4a')); paste.scale.set(1.4, 0.5, 1); paste.position.set(0.42, 0.02, 0); churu.add(paste); }
@@ -231,10 +231,10 @@ if (renderer) {
       { m: 'perch', dur: 2600, say: '여기가 제일 높다옹!', heart: 1 },
       { m: 'hop', to: V(tw.x + 1.4, tw.z + 1.3), h: 0.5, dur: 900 },
       { m: 'pose', p: 'sit', dur: 1200, say: '재밌었다냥!' }]; },
-    snack: () => { churu.visible = true; churu.scale.setScalar(1); const c = churu.position; return [
-      { m: 'goto', to: V(c.x, c.z - 1.0), speed: 2.6, say: '츄르다!! 츄르 좋아옹!' },
+    snack: () => { churu.visible = true; churu.scale.setScalar(2); const c = churu.position; return [
+      { m: 'goto', to: V(c.x, c.z - 1.2), speed: 2.6, say: '츄르다!! 츄르 좋아옹!' },
       { m: 'face', ang: 0 },
-      { m: 'eat', dur: 4800, say: '츄릅츄릅 최고야옹~', heart: 1, tick: t => churu.scale.set(Math.max(0.05, 1 - t * 0.9), 1, 1), end: () => { churu.visible = false; } },
+      { m: 'eat', dur: 4800, say: '츄릅츄릅 최고야옹~', heart: 1, tick: t => churu.scale.set(2 * Math.max(0.05, 1 - t * 0.9), 2, 2), end: () => { churu.visible = false; } },
       { m: 'pose', p: 'sit', dur: 1600, say: '또 주세옹!', heart: 1 }]; }
   };
   let heartOn = 0;
@@ -277,6 +277,7 @@ if (renderer) {
   ];
   let lastLine = -1, sayUntil = 0;
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.setAttribute('role', 'status');
+  const love = document.createElement('div'); love.className = 'love'; love.title = '호감도: 하루에 한 번 들어오면 1씩 올라요';
   function say(text) {
     let line = text;
     if (!line) {
@@ -430,6 +431,15 @@ if (renderer) {
     heart.visible = (mode === 'play' && jumpT > 0.3 && jumpT < 0.9) || (heartOn && Math.sin(now / 250) > -0.3);
     heart.position.set(cat.position.x, cat.position.y + rig.position.y * 1.25 + 1.1 + (heartOn ? Math.sin(now / 400) * 0.1 : 0), cat.position.z);
     renderer.render(scene, cam);
+    if (box) { // 호감도: 머리 위 하트
+      head.getWorldPosition(tmp); tmp.y += 0.62; tmp.project(cam);
+      const lx = (tmp.x + 1) / 2 * box.clientWidth, ly = (1 - tmp.y) / 2 * box.clientHeight;
+      const lv = (window.Pet && window.Pet.love()) | 0, txt = '❤ ' + lv;
+      if (love.textContent !== txt) love.textContent = txt;
+      const bubbleOn = bubble.style.display === 'block';
+      love.style.display = bubbleOn ? 'none' : 'block';
+      love.style.left = Math.max(24, Math.min(box.clientWidth - 24, lx)) + 'px'; love.style.top = Math.max(26, ly) + 'px';
+    }
     if (bubble.style.display === 'block' && box) {
       head.getWorldPosition(tmp); const hc = tmp.clone().project(cam); tmp.y += 0.5; tmp.project(cam);
       const bw = box.clientWidth, bh = box.clientHeight, bH = bubble.offsetHeight, bW = bubble.offsetWidth;
@@ -458,7 +468,7 @@ if (renderer) {
 
   function mount(el) {
     box = el;
-    if (cv.parentNode !== el) { el.appendChild(cv); el.appendChild(bubble); el.appendChild(menu); }
+    if (cv.parentNode !== el) { el.appendChild(cv); el.appendChild(bubble); el.appendChild(menu); el.appendChild(love); }
     resize();
     if (!until && !act) { cat.position.set(0, 0, 0.3); think(performance.now()); }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mode = 'sit'; for (const key in P) P[key] = POSE.sit[key]; renderer.render(scene, cam); return; }

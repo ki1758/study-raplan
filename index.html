@@ -142,7 +142,7 @@ tr.past td{color:var(--pencil)}
 .delbar{position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;display:none;z-index:8;max-width:90vw}
 @media(max-width:520px){.sheet{padding-left:40px;background:linear-gradient(90deg,transparent 28px,var(--margin) 28px,var(--margin) 30px,transparent 30px),repeating-linear-gradient(var(--paper) 0 35px,var(--rule) 35px 36px)}h1{font-size:28px}.q .no{width:24px}}
-.room{position:relative;height:240px;margin:6px 0 12px;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#f6ead6;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
+.room{position:relative;height:360px;margin:6px 0 12px;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#f6ead6;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
 .room canvas{display:block;width:100%;height:100%}
 .qlist{overflow-y:auto;padding-right:6px;scrollbar-width:auto;scrollbar-color:var(--ink) transparent}
 .qlist::-webkit-scrollbar{width:10px}.qlist::-webkit-scrollbar-thumb{background:var(--ink);border-radius:6px}.qlist::-webkit-scrollbar-track{background:rgba(0,0,0,.06);border-radius:6px}
@@ -200,7 +200,7 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
   nav{flex-wrap:nowrap;gap:4px}
   nav button{font-size:15px;padding:2px 7px;min-height:40px}
   .sub{font-size:16px;gap:4px 12px}
-  .room{height:180px}
+  .room{height:270px}
   .q .nm{font-size:22px}
   #qlist .q{gap:8px;padding:10px 8px 10px 10px}
   .q .no{width:24px;font-size:22px}
@@ -241,6 +241,8 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 #pin-bw[hidden]{display:none}
 .petmenu{position:absolute;left:8px;top:8px;z-index:3;background:#fffdf5;border:2.5px solid var(--ink);border-radius:12px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px;box-shadow:3px 3px 0 rgba(0,0,0,.18);max-width:calc(100% - 16px)}
 .petmenu[hidden]{display:none}
+.love{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:2;font:700 17px Gaegu,sans-serif;color:#d6336c;background:#fff;border:2px solid #f08cab;border-radius:14px;padding:0 8px 0 6px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.chk.got{cursor:default}
 .petmenu .pm-t,.petmenu .pm-h{grid-column:1/-1;margin:0;font:700 15px Gaegu,sans-serif;text-align:center}
 .petmenu .pm-h{font-size:12px;color:var(--pencil)}
 .petmenu button{font:700 16px Gaegu,sans-serif;display:flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:3px 8px;min-height:38px;cursor:pointer;color:var(--ink)}
@@ -292,9 +294,9 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=19"></script>
-<script src="backup.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script type="module" src="room3d.js?v=19"></script>
+<script src="plan.js?v=20"></script>
+<script src="backup.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script type="module" src="room3d.js?v=20"></script>
 </body>
 </html>
