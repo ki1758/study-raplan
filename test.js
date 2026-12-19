@@ -164,6 +164,17 @@ t('마지막 칸까지 다 체크한 날이 완독일', () => {
   assert.strictEqual(S.records[0].realDays, 2);
 });
 
+t('완독 확인(축하)하면 그날 바로 완료 기록으로', () => {
+  const b = P.make({ name: 'y', unit: 'page', from: 1, to: 4, start: D0, end: P.add(D0, 1), days: ALL, fixed: false }, D0);
+  P.sync(b, D0);
+  P.schedule(b, D0).forEach(x => P.tick(b, D0, x.ci));
+  const S = { books: [b] };
+  P.archive(S, D0); assert.strictEqual(S.books.length, 1);
+  b.cheered = true; P.archive(S, D0);
+  assert.strictEqual(S.books.length, 0);
+  assert.strictEqual(S.records[0].done, D0);
+});
+
 t('진행 중 수정: 다음에 할 쪽·끝 쪽 바꾸고 다시 나눔', () => {
   const b = mk();
   P.sync(b, D0); P.complete(b, D0);

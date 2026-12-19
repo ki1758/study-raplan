@@ -20,7 +20,8 @@ function save() {
 function syncAll() { today = P.today(); S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
 const book = id => S.books.find(x => x.id === id);
-const dlabel = s => { const d = P.parse(s); return `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const dlabel = s => { const d = P.parse(s); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}(${DOW[d.getDay()]})`; };
+const clock = () => { const n = new Date(), h = n.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}`; };
 const planLast = b => { const s = P.studyDays(b.start, b.end0, b.days); return s.length ? s[s.length - 1] : b.end0; };
 const nameBtn = (b, cls = 'nm') => `<button class="${cls}" data-book="${esc(b.id)}">${esc(b.name)}</button>`;
 
@@ -70,7 +71,7 @@ function todayTick(b) {
 }
 
 function vProg() {
-  const on = S.books;
+  const on = S.books.filter(b => !b.done);
   return on.length ? on.map(b => {
     const p = progLine(b);
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
@@ -136,7 +137,7 @@ function vBook() {
         <dt>공부 요일</dt><dd>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·')}</dd>
         <dt>방식</dt><dd>${b.fixed ? '마감 고정 (' + dlabel(b.end) + '까지)' : '마감 자유'}</dd>
         <dt>시작일</dt><dd>${dlabel(b.start)}</dd>
-        <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + ' (내일 완료 기록으로 옮겨져요)' : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
+        <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + ' (완독을 확인하면 완료 기록으로 옮겨져요)' : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
         <dt>남은 공부일</dt><dd>${plan.length}일</dd>
       </dl>
       <div class="btns"><button class="btn" data-edit="${esc(b.id)}">계획 수정</button></div>
@@ -271,7 +272,8 @@ function submit(e) {
 }
 
 function render() {
-  $('date').textContent = (() => { const d = P.parse(today); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`; })();
+  $('date').textContent = (() => { const d = P.parse(today); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`; })();
+  $('clock').textContent = clock();
   $('score').innerHTML = '';
   ['prog', 'rec', 'plan'].forEach(v => $('t-' + v).setAttribute('aria-current', view === v || (v === 'plan' && view === 'form') ? 'page' : 'false'));
   $('title').textContent = TITLES[view];
@@ -288,15 +290,69 @@ function render() {
   cheer();
 }
 
+// 축하 파티: 입체로 뒤집히며 떨어지는 꽃가루 + 양쪽 아래 폭죽 대포 + 하늘에서 터지는 불꽃
 function confetti() {
-  const box = $('confetti'), colors = ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c'];
-  let h = '';
-  for (let i = 0; i < 140; i++) {
-    const dur = 2.6 + Math.random() * 2.2, delay = Math.random() * 1.6;
-    h += `<i class="${i % 3 ? '' : 'c'}" style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};--dx:${Math.round(Math.random() * 160 - 80)}px;--rot:${Math.round(Math.random() * 900 - 450)}deg;animation-duration:${dur.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s"></i>`;
-  }
-  box.innerHTML = h;
-  clearTimeout(confetti.t); confetti.t = setTimeout(() => box.innerHTML = '', 5200);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('confetti'), ctx = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const COL = ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c', '#22c3e6', '#ffffff'];
+  const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+  const bits = [], sparks = [], rockets = [];
+  const SHAPES = ['rect', 'rect', 'circle', 'strip', 'star', 'heart'];
+  const piece = (x, y, vx, vy) => bits.push({ x, y, vx, vy, s: R(5, 17), shape: pick(SHAPES), c: pick(COL),
+    rz: R(0, 6.3), vrz: R(-.25, .25), fl: R(0, 6.3), vfl: R(.08, .3), sw: R(0, 6.3), vsw: R(.02, .08), z: R(.6, 1.25) });
+  // 위에서 쏟아지는 꽃가루
+  for (let i = 0; i < 170; i++) piece(R(0, W), R(-H * .9, -20), R(-1, 1), R(1, 3));
+  // 양쪽 아래 대포
+  const cannon = side => { for (let i = 0; i < 70; i++) { const a = side ? R(-2.4, -1.75) : R(-1.4, -.75), v = R(11, 21); piece(side ? W + 5 : -5, H * .92, Math.cos(a) * v, Math.sin(a) * v); } };
+  cannon(0); cannon(1); setTimeout(() => { cannon(0); cannon(1); }, 900);
+  // 불꽃놀이
+  const launch = () => rockets.push({ x: R(W * .15, W * .85), y: H + 10, vy: -R(H / 55, H / 42), ty: R(H * .12, H * .42), c: pick(COL.slice(0, 8)) });
+  const timers = [0, 350, 800, 1200, 1700, 2100, 2600, 3000, 3500, 4100].map(t => setTimeout(launch, t));
+  const boom = r => {
+    const n = 70 + (Math.random() * 40 | 0), c2 = pick(COL), ring = Math.random() < .35;
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(-.05, .05), v = ring ? 4.2 : R(1, 5.2);
+      sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: R(55, 85), age: 0, c: i % 3 ? r.c : c2, tw: Math.random() < .4 }); }
+    for (let i = 0; i < 12; i++) piece(r.x, r.y, R(-4, 4), R(-5, 1));
+  };
+  const star = (sz) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? sz * .45 : sz, a = i * .628 - 1.571; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
+  const heart = (sz) => { ctx.beginPath(); ctx.moveTo(0, sz * .35); ctx.bezierCurveTo(sz, -sz * .3, sz * .5, -sz, 0, -sz * .4); ctx.bezierCurveTo(-sz * .5, -sz, -sz, -sz * .3, 0, sz * .35); ctx.fill(); };
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
+  const t0 = performance.now(), END = 8000;
+  cancelAnimationFrame(confetti.raf); confetti.timers && confetti.timers.forEach(clearTimeout); confetti.timers = timers;
+  const frame = now => {
+    const el = now - t0; ctx.clearRect(0, 0, W, H);
+    // 로켓
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += r.vy; r.vy *= .985;
+      ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.arc(r.x, r.y, 2.5, 0, 6.3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,210,63,.5)'; ctx.fillRect(r.x - 1, r.y, 2, 18);
+      if (r.y <= r.ty || r.vy > -1.5) { boom(r); rockets.splice(i, 1); } }
+    // 불꽃 조각 (빛나게)
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.px = p.x; p.py = p.y; p.vx *= .965; p.vy = p.vy * .965 + .07; p.x += p.vx; p.y += p.vy; p.age++;
+      const al = 1 - p.age / p.life; if (al <= 0) { sparks.splice(i, 1); continue; }
+      if (p.tw && Math.random() < .3) continue;
+      ctx.globalAlpha = al; ctx.strokeStyle = p.c; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(p.px - p.vx * 2, p.py - p.vy * 2); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    // 꽃가루 (앞뒤로 뒤집히는 입체 효과: 면이 돌아가며 납작해지고 뒷면은 어둡게)
+    for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i];
+      b.vx *= .985; b.vy = Math.min(b.vy * .985 + .16 * b.z, 3.2 * b.z); b.sw += b.vsw;
+      b.x += b.vx + Math.sin(b.sw) * 1.1; b.y += b.vy; b.rz += b.vrz; b.fl += b.vfl;
+      if (b.y > H + 30) { bits.splice(i, 1); continue; }
+      const f = Math.cos(b.fl), sz = b.s * b.z;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rz); ctx.scale(1, Math.max(.08, Math.abs(f)));
+      ctx.fillStyle = shade(b.c, f > 0 ? 1 : .62); ctx.globalAlpha = el > END - 1200 ? Math.max(0, (END - el) / 1200) : 1;
+      if (b.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, sz / 2, 0, 6.3); ctx.fill(); }
+      else if (b.shape === 'strip') ctx.fillRect(-sz * .15, -sz, sz * .3, sz * 2);
+      else if (b.shape === 'star') star(sz * .6);
+      else if (b.shape === 'heart') heart(sz * .6);
+      else ctx.fillRect(-sz / 2, -sz * .35, sz, sz * .7);
+      ctx.restore(); }
+    if (el < END && (bits.length || sparks.length || rockets.length || el < 4200)) confetti.raf = requestAnimationFrame(frame);
+    else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+  };
+  confetti.raf = requestAnimationFrame(frame);
 }
 
 // 마지막 칸까지 완료되면: 먼저 확인 → 예: 축하+꽃가루 / 아니오: 마지막으로 누른 칸 취소
@@ -319,7 +375,7 @@ function cheer() {
   $('cheer').classList.add('on');
   confetti();
   $('cheer-ok').focus();
-  $('cheer-ok').onclick = () => { b.cheered = true; save(); $('cheer').classList.remove('on'); cheer(); };
+  $('cheer-ok').onclick = () => { b.cheered = true; P.archive(S, today); save(); $('cheer').classList.remove('on'); bookId = null; go('rec'); toast('완료 기록에 담았어요.'); };
 }
 
 function go(v) { view = v; delId = null; render(); scrollTo(0, 0); }
@@ -371,5 +427,6 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 // 켜 둔 채 자정이 지나면 자동으로 다음 날로
 const tick = () => { if (P.today() !== today) { syncAll(); if (view !== 'form') render(); } };
 setInterval(tick, 30000);
+setInterval(() => { const e = $('clock'); if (e) e.textContent = clock(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 }
