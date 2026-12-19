@@ -13,7 +13,7 @@ if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const cv = renderer.domElement;
-  cv.setAttribute('aria-label', '고양이가 노는 3D 방');
+  cv.setAttribute('aria-label', '고양이가 노는 3D 방. 고양이를 누르면 말을 걸어요');
   cv.style.display = 'block'; cv.style.width = '100%'; cv.style.height = '100%';
 
   const scene = new THREE.Scene();
@@ -65,47 +65,69 @@ if (renderer) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.8 + i * 0.144, 0.01, 0.2 + s * 1.37); scene.add(f);
   }
 
-  // ---- 고양이 ----
-  const M = c => new THREE.MeshToonMaterial({ color: c });
-  const orange = M('#f2a541'), dark = M('#cf7a2c'), white = M('#fff8ee'), pink = M('#ff9fb0'), black = new THREE.MeshBasicMaterial({ color: '#1e1a17' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
+  // ---- 고양이 (갈색 고등어 태비, 흰 가슴·발, 연두빛 눈) ----
+  const BASE = '#8a7a66', STRIPE = '#2f2822';
+  const tex = draw => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); draw(g, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const fur = (g, w, h) => { g.fillStyle = BASE; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(60,50,40,.18)' : 'rgba(200,185,160,.18)'; g.fillRect(Math.random() * w, Math.random() * h, 2, 5); } };
+  const bands = (g, w, h, n, amp) => { g.fillStyle = STRIPE; for (let i = 0; i < n; i++) { const y0 = (i + 0.5) * h / n; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x / 18 + i) * amp); for (let x = w; x >= 0; x -= 8) g.lineTo(x, y0 + 7 + Math.sin(x / 15 + i * 2) * amp); g.fill(); } };
+  // 몸통: 등뼈를 따라 둥근 줄무늬 + 등줄기
+  const bodyTex = tex((g, w, h) => { fur(g, w, h); bands(g, w, h, 9, 4); g.fillStyle = STRIPE; g.fillRect(w * 0.75 - 9, 0, 18, h); });
+  const legTex = tex((g, w, h) => { fur(g, w, h); bands(g, w, h, 5, 2); });
+  // 머리: 이마의 M자 줄무늬와 볼 줄무늬
+  const headTex = tex((g, w, h) => {
+    fur(g, w, h); g.strokeStyle = STRIPE; g.lineCap = 'round';
+    const cx = w * 0.25; g.lineWidth = 6;
+    [[-24, 30, -16, 78], [-8, 22, -4, 74], [8, 22, 4, 74], [24, 30, 16, 78]].forEach(([x1, y1, x2, y2]) => { g.beginPath(); g.moveTo(cx + x1, y1); g.lineTo(cx + x2, y2); g.stroke(); });
+    g.lineWidth = 5; for (const sgn of [-1, 1]) for (const y of [118, 134]) { g.beginPath(); g.moveTo(cx + sgn * 58, y); g.quadraticCurveTo(cx + sgn * 80, y + 6, cx + sgn * 100, y - 4); g.stroke(); }
+    g.lineWidth = 9; for (let x = 0; x < w; x += 32) { if (Math.abs(x - cx) < 40) continue; g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 6, 70); g.stroke(); }
+  });
+  const T = (opt) => new THREE.MeshToonMaterial(opt);
+  const furM = T({ map: bodyTex }), headM = T({ map: headTex }), legM = T({ map: legTex }), baseM = T({ color: BASE }), darkM = T({ color: STRIPE });
+  const white = T({ color: '#fbf8f2' }), nosePink = T({ color: '#c98a7d' }), earIn = T({ color: '#d9aaa0' });
+  const black = new THREE.MeshBasicMaterial({ color: '#141210' }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' }), iris = new THREE.MeshBasicMaterial({ color: '#a9b55a' }), irisRim = new THREE.MeshBasicMaterial({ color: '#5d6b2c' });
+  const sph = (r, m, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
   const cat = new THREE.Group(); scene.add(cat);
   const rig = new THREE.Group(); cat.add(rig);           // 몸 전체 (점프·기울기)
   const body = new THREE.Group(); rig.add(body);
-  const torso = sph(0.36, orange, 0.95, 0.85, 1.35); body.add(torso);
-  const belly = sph(0.3, white, 0.8, 0.7, 1.1); belly.position.set(0, -0.08, 0.08); body.add(belly);
+  const torsoGeo = new THREE.SphereGeometry(0.36, 32, 24); torsoGeo.rotateX(Math.PI / 2);
+  const torso = new THREE.Mesh(torsoGeo, furM); torso.scale.set(0.95, 0.85, 1.35); torso.castShadow = true; body.add(torso);
+  const belly = sph(0.3, white, 0.78, 0.68, 1.1); belly.position.set(0, -0.1, 0.08); body.add(belly);
+  const bib = sph(0.2, white, 1, 1.2, 0.7); bib.position.set(0, 0.02, 0.38); body.add(bib);  // 흰 가슴
   // 머리
-  const head = new THREE.Group(); head.position.set(0, 0.28, 0.48); body.add(head);
-  head.add(sph(0.3, orange, 1.05, 0.92, 0.95));
-  for (const x of [-0.07, 0, 0.07]) { const m = sph(0.03, dark, 0.7, 1.6, 0.5); m.position.set(x, 0.2, 0.18); m.rotation.x = -0.6; head.add(m); } // 이마 줄무늬
-  const cheekL = sph(0.12, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.08, -0.1, 0.22); head.add(cheekL);
-  const cheekR = cheekL.clone(); cheekR.position.x = 0.08; head.add(cheekR);
-  const nose = sph(0.035, pink, 1.2, 0.8, 0.8); nose.position.set(0, -0.03, 0.3); head.add(nose);
+  const head = new THREE.Group(); head.position.set(0, 0.3, 0.5); body.add(head);
+  const headGeo = new THREE.SphereGeometry(0.3, 32, 24); const skull = new THREE.Mesh(headGeo, headM); skull.scale.set(1.08, 0.92, 0.95); skull.castShadow = true; head.add(skull);
+  const cheekL = sph(0.11, white, 1.1, 0.8, 0.8); cheekL.position.set(-0.075, -0.11, 0.22); head.add(cheekL);
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.075; head.add(cheekR);
+  const chin = sph(0.07, white, 1.2, 0.7, 0.9); chin.position.set(0, -0.17, 0.18); head.add(chin);
+  const nose = sph(0.04, nosePink, 1.3, 0.8, 0.8); nose.position.set(0, -0.04, 0.29); head.add(nose);
   const eyes = [];
   for (const s of [-1, 1]) {
-    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.25); head.add(eye);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), black); ball.scale.set(0.9, 1.15, 0.6); eye.add(ball);
-    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), shine); hl.position.set(0.015, 0.025, 0.03); eye.add(hl);
+    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.05, 0.245); eye.rotation.y = s * 0.28; head.add(eye);
+    const rim = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), irisRim); rim.scale.set(1, 1, 0.4); eye.add(rim);
+    const ir = new THREE.Mesh(new THREE.SphereGeometry(0.068, 20, 14), iris); ir.scale.set(1, 1, 0.45); ir.position.z = 0.005; eye.add(ir);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 12), black); pupil.scale.set(1, 1.05, 0.5); pupil.position.z = 0.012; eye.add(pupil);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), shine); hl.position.set(0.022, 0.026, 0.035); eye.add(hl);
     eyes.push(eye);
-    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.2, 4), orange); ear.position.set(s * 0.17, 0.25, -0.02); ear.rotation.set(-0.1, Math.PI / 4, s * -0.35); ear.castShadow = true; head.add(ear);
-    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.12, 4), pink); inner.position.set(s * 0.165, 0.235, 0.03); inner.rotation.copy(ear.rotation); head.add(inner);
-    for (const a of [-0.12, 0.08]) { // 수염
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22), black); w.rotation.z = Math.PI / 2 + a * s; w.position.set(s * 0.22, -0.06 + a * 0.2, 0.22); head.add(w);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 4), baseM); ear.position.set(s * 0.17, 0.25, -0.03); ear.rotation.set(-0.1, Math.PI / 4, s * -0.35); ear.castShadow = true; head.add(ear);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.13, 4), earIn); inner.position.set(s * 0.162, 0.232, 0.025); inner.rotation.copy(ear.rotation); head.add(inner);
+    const wm = new THREE.MeshBasicMaterial({ color: '#f4f1ea' });
+    for (const a of [-0.14, 0, 0.12]) { // 흰 수염
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.3), wm); w.rotation.z = Math.PI / 2 + a * s; w.position.set(s * 0.24, -0.07 + a * 0.25, 0.2); head.add(w);
     }
   }
-  // 다리 (어깨·엉덩이 관절에서 회전)
+  // 다리 (어깨·엉덩이 관절에서 회전), 흰 발
   const legs = [];
   for (const [x, z, front] of [[-0.17, 0.3, 1], [0.17, 0.3, 1], [-0.17, -0.3, 0], [0.17, -0.3, 0]]) {
     const hip = new THREE.Group(); hip.position.set(x, -0.12, z); body.add(hip);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.22, 4, 10), front ? orange : orange); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
-    const paw = sph(0.08, white, 1, 0.7, 1.2); paw.position.set(0, -0.33, 0.03); hip.add(paw);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.22, 4, 12), legM); leg.position.y = -0.17; leg.castShadow = true; hip.add(leg);
+    const paw = sph(0.085, white, 1, 0.7, 1.25); paw.position.set(0, -0.33, 0.03); hip.add(paw);
     legs.push({ hip, front });
   }
-  // 꼬리 (마디가 이어진 사슬)
+  // 꼬리: 줄무늬 고리 + 진한 끝
   const tail = []; let parent = body;
-  for (let i = 0; i < 7; i++) {
-    const seg = new THREE.Group(); seg.position.set(0, i ? 0.1 : 0.05, i ? 0 : -0.45); parent.add(seg);
-    const m = sph(0.068 - i * 0.003, i >= 5 ? dark : orange, 1, 1.7, 1); m.position.y = 0.06; seg.add(m);
+  for (let i = 0; i < 9; i++) {
+    const seg = new THREE.Group(); seg.position.set(0, i ? 0.08 : 0.05, i ? 0 : -0.45); parent.add(seg);
+    const m = sph(0.07 - i * 0.003, i >= 7 || i % 2 ? darkM : baseM, 1, 1.45, 1); m.position.y = 0.05; seg.add(m);
     tail.push(seg); parent = seg;
   }
   // 잠잘 때 Zzz
@@ -125,7 +147,7 @@ if (renderer) {
   };
 
   let W = 360, mode = 'sit', until = 0, target = new THREE.Vector3(), jumpT = -1, spin = 0, phase = 0, blinkAt = 0;
-  const bounds = () => ({ x: Math.min(2.4, 0.8 * (W / H)), zMin: -1.4, zMax: 1.3 });
+  const bounds = () => ({ x: Math.min(2.4, 0.8 * (W / H)), zMin: -0.9, zMax: 1.3 });
   const pick = () => { const b = bounds(); target.set((Math.random() * 2 - 1) * b.x, 0, b.zMin + Math.random() * (b.zMax - b.zMin)); };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -142,13 +164,53 @@ if (renderer) {
   const lerp = (a, b, t) => a + (b - a) * t;
   let last = 0, raf = 0, box = null;
 
+  // ---- 고양이가 말 걸기: 누르면 멈추고 정면을 보며 말풍선 ----
+  const LINES = [
+    '빨리 공부하고 놀아주세요!', '오늘 학습지 다 하면 같이 놀자옹~', '한 쪽만 더 풀어 볼까냥?', '집중! 다 끝내면 꾹꾹이 해줄게옹',
+    '공부하는 모습 멋져옹!', '조금만 더 힘내! 거의 다 왔다냥', '틀려도 괜찮아, 다시 풀면 돼옹', '숙제 다 하면 츄르 주세요옹~',
+    '연필 들고 시작해 볼까냥?', '오늘 계획 끝내면 같이 낮잠 자자옹', '어려운 문제는 천천히 다시 읽어 봐옹', '꾸준히 하는 게 제일 멋져냥',
+    '나는 기다릴게, 공부 먼저 해옹', '다 풀면 도장 받으러 가자냥!'
+  ];
+  let lastLine = -1;
+  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.setAttribute('role', 'status');
+  const say = () => {
+    const left = window.todayLeft | 0;
+    let line;
+    if (left > 0 && lastLine !== -2 && Math.random() < 0.3) { line = `오늘 남은 학습지가 ${left}개야옹. 같이 힘내자!`; lastLine = -2; }
+    else { let i; do i = Math.random() * LINES.length | 0; while (i === lastLine && LINES.length > 1); lastLine = i; line = LINES[i]; }
+    bubble.textContent = line;
+    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+    bubble.style.display = 'block';
+  };
+  function talk(now) {
+    mode = 'talk'; until = now + 6500; jumpT = -1; spin = 0; say();
+  }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
+  const hitCat = e => {
+    const r = cv.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    if (ray.intersectObject(cat, true).length) return true;
+    head.getWorldPosition(tmp); tmp.project(cam); // 작은 화면에선 머리 근처만 눌러도 됨
+    const hx = (tmp.x + 1) / 2 * r.width, hy = (1 - tmp.y) / 2 * r.height;
+    return Math.hypot(e.clientX - r.left - hx, e.clientY - r.top - hy) < 46;
+  };
+  cv.addEventListener('pointerdown', e => { if (hitCat(e)) { talk(performance.now()); if (!raf) { last = 0; raf = requestAnimationFrame(frame); } } });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') cv.style.cursor = hitCat(e) ? 'pointer' : 'default'; });
+
   function frame(now) {
     raf = 0;
     if (!cv.isConnected || document.hidden) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    if (now > until) think(now);
+    if (now > until) { bubble.style.display = 'none'; think(now); }
     let speed = 0, want = POSE.stand;
     if (mode === 'sit') want = POSE.sit;
+    else if (mode === 'talk') {
+      want = POSE.sit;
+      const face = Math.atan2(cam.position.x - cat.position.x, cam.position.z - cat.position.z);
+      let da = face - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da));
+      cat.rotation.y += da * Math.min(1, dt * 7);
+    }
     else if (mode === 'sleep') want = POSE.sleep;
     else if (mode === 'walk' || mode === 'run') {
       speed = mode === 'run' ? 2.2 : 0.75;
@@ -183,6 +245,7 @@ if (renderer) {
     body.scale.set(1, 1 - P.curl * 0.12, 1 - P.curl * 0.18);
     head.rotation.x = P.headPitch + (mode === 'sit' ? Math.sin(now / 900) * 0.05 : 0) + (speed ? Math.sin(phase * 2) * 0.04 : 0);
     head.rotation.y = P.curl * 0.9 + (mode === 'sit' ? Math.sin(now / 1700) * 0.35 : 0);
+    head.rotation.z = mode === 'talk' ? Math.sin(now / 500) * 0.08 + 0.1 : 0;
     head.position.set(P.curl * -0.12, 0.28 - P.curl * 0.12, 0.48 - P.curl * 0.05);
     legs.forEach((l, i) => {
       const base = l.front ? P.front : P.hind;
@@ -209,6 +272,20 @@ if (renderer) {
     heart.visible = mode === 'play' && jumpT > 0.3 && jumpT < 0.9;
     heart.position.set(cat.position.x, rig.position.y * 1.25 + 1.1, cat.position.z);
     renderer.render(scene, cam);
+    if (bubble.style.display === 'block' && box) { // 말풍선: 머리 위, 자리가 없으면 얼굴 옆
+      head.getWorldPosition(tmp); const hc = tmp.clone().project(cam); tmp.y += 0.5; tmp.project(cam);
+      const bw = box.clientWidth, bh = box.clientHeight, bH = bubble.offsetHeight, bW = bubble.offsetWidth;
+      const hx = (hc.x + 1) / 2 * bw, hy = (1 - hc.y) / 2 * bh, ty = (1 - tmp.y) / 2 * bh;
+      let cls = 'up', L = hx, Tp = ty;
+      if (ty - bH < 4) {
+        const gap = 62, avR = bw - hx - gap - 6, avL = hx - gap - 6, right = avR >= avL;
+        bubble.style.maxWidth = Math.max(100, Math.min(240, (right ? avR : avL) - 26)) + 'px';
+        cls = right ? 'side-r' : 'side-l'; L = right ? hx + gap : hx - gap;
+        Tp = Math.max(bubble.offsetHeight / 2 + 4, Math.min(bh - bubble.offsetHeight / 2 - 4, hy));
+      } else { bubble.style.maxWidth = ''; L = Math.max(bW / 2 + 4, Math.min(bw - bW / 2 - 4, hx)); }
+      if (bubble.dataset.side !== cls) { bubble.dataset.side = cls; }
+      bubble.style.left = L + 'px'; bubble.style.top = Tp + 'px';
+    }
     raf = requestAnimationFrame(frame);
   }
 
@@ -217,13 +294,13 @@ if (renderer) {
     W = box.clientWidth || 360; const h = box.clientHeight || H;
     renderer.setSize(W, h, false);
     cam.aspect = W / h;
-    cam.position.set(0, 3.2, 6.4); cam.lookAt(0, 0.35, -0.1);
+    cam.position.set(0, 2.9, 7.4); cam.lookAt(0, 0.75, -0.2);
     cam.fov = W / h < 1.4 ? 48 : 38; cam.updateProjectionMatrix();
   }
 
   function mount(el) {
     box = el;
-    if (cv.parentNode !== el) el.appendChild(cv);
+    if (cv.parentNode !== el) { el.appendChild(cv); el.appendChild(bubble); }
     resize();
     if (!until) { cat.position.set(0, 0, 0.3); think(performance.now()); }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mode = 'sit'; for (const key in P) P[key] = POSE.sit[key]; renderer.render(scene, cam); return; }

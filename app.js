@@ -35,6 +35,7 @@ function warnBox() {
 function vToday() {
   const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero);
   const left = list.filter(b => !P.curChunk(b, today).done).length;
+  window.todayLeft = left;
   $('score').innerHTML = list.length ? `확인 <b>${list.length - left} / ${list.length}</b>` : '';
   const rows = list.map((b, i) => {
     const c = P.curChunk(b, today);
