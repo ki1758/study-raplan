@@ -35,7 +35,7 @@ function warnBox() {
 function vToday() {
   const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero);
   const left = list.filter(b => !P.curChunk(b, today).done).length;
-  window.todayLeft = left;
+  window.todayLeft = left; window.todayTotal = list.length;
   $('score').innerHTML = list.length ? `오늘 완료 <b>${list.length - left} / ${list.length}</b>` : '';
   const rows = list.map((b, i) => {
     const c = P.curChunk(b, today);
@@ -317,7 +317,8 @@ function render() {
 const root_Room = () => !!window.Room;
 function sizeList() {
   const q = $('qlist'); if (!q) return;
-  q.style.maxHeight = Math.max(180, innerHeight - q.getBoundingClientRect().top - scrollY * 0 - 14) + 'px';
+  const nv = document.querySelector('nav'), nb = nv && getComputedStyle(nv).position === 'fixed' ? nv.offsetHeight : 0;
+  q.style.maxHeight = Math.max(180, innerHeight - q.getBoundingClientRect().top - nb - 14) + 'px';
 }
 addEventListener('resize', () => { if (view === 'today') { const r = $('roomBox'); if (r && root_Room()) Room.mount(r); sizeList(); } });
 
@@ -432,7 +433,10 @@ function cheer() {
     return;
   }
   const rc = P.record(b);
-  const th = THEMES[Math.random() * THEMES.length | 0], ch = $('cheer');
+  let ti; const lastT = +(localStorage.getItem('study-replan.theme') ?? -1);
+  do ti = Math.random() * THEMES.length | 0; while (ti === lastT && THEMES.length > 1);
+  try { localStorage.setItem('study-replan.theme', ti); } catch (_) {}
+  const th = THEMES[ti], ch = $('cheer');
   Object.entries({ cbg: th.bg, cray: th.ray, cbd: th.bd, ccard: th.card, cg1: th.g1, cg2: th.g2, csub: th.sub, ctitle: th.tt }).forEach(([k, v]) => ch.style.setProperty('--' + k, v));
   $('cheer-i').textContent = th.icon; $('cheer-w').textContent = th.title; $('cheer-st').innerHTML = th.stamp;
   $('cheer-n').textContent = `《${b.name}》`;
@@ -494,6 +498,8 @@ document.addEventListener('click', e => {
   if (t.id === 'bk-on') { backupOn(); return; }
   if (t.id === 'bk-off') { BK.off(); render(); toast('자동 백업을 껐어요.'); }
 });
+// 다른 탭에서 바뀌면 이 탭도 바로 반영
+addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
 load(); syncAll(); render();

@@ -211,7 +211,16 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
   .day{min-height:46px;padding:2px}
   .day b{font-size:12px}
 }
-@media(max-width:360px){nav button{font-size:13px;padding:2px 5px}h1{font-size:20px}}
+@media(max-width:520px){
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--paper);border-top:2px solid var(--ink);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+  nav button{border:0;border-radius:0;min-height:58px;font-size:18px;padding:0;border-right:1.5px solid var(--line)}
+  nav button:last-child{border-right:0}
+  nav button[aria-current=page]{background:var(--ink);color:var(--paper)}
+  .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  h1{font-size:26px}
+}
+@media(max-width:360px){nav button{font-size:16px}h1{font-size:22px}}
 .bkwarn{display:block}
 .note .btns{justify-content:center;margin-top:10px}
 </style>
@@ -249,9 +258,9 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=16"></script>
-<script src="backup.js?v=16"></script>
-<script src="app.js?v=16"></script>
-<script type="module" src="room3d.js?v=16"></script>
+<script src="plan.js?v=17"></script>
+<script src="backup.js?v=17"></script>
+<script src="app.js?v=17"></script>
+<script type="module" src="room3d.js?v=17"></script>
 </body>
 </html>

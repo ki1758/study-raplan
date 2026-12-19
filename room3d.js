@@ -149,12 +149,17 @@ if (renderer) {
     '연필 들고 시작해 볼까냥?', '오늘 계획 끝내면 같이 낮잠 자자옹', '어려운 문제는 천천히 다시 읽어 봐옹', '꾸준히 하는 게 제일 멋져냥',
     '나는 기다릴게, 공부 먼저 해옹', '다 풀면 도장 받으러 가자냥!'
   ];
+  const DONE_LINES = [
+    '오늘 학습지 다 끝냈다옹! 최고야!', '도장 받았네? 정말 멋져냥!', '이제 같이 놀자옹~ 꾹꾹이 해줄게', '오늘도 해냈다냥! 내일도 기대할게',
+    '수고했어옹, 츄르로 축하하자!', '다 끝낸 친구는 쉬어도 돼냥', '내가 다 봤다옹, 오늘 정말 열심히 했어', '푹 쉬고 내일 또 만나자냥'
+  ];
   let lastLine = -1;
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.setAttribute('role', 'status');
   const say = () => {
-    const left = window.todayLeft | 0;
+    const left = window.todayLeft | 0, total = window.todayTotal | 0;
     let line;
-    if (left > 0 && lastLine !== -2 && Math.random() < 0.3) { line = `오늘 남은 학습지가 ${left}개야옹. 같이 힘내자!`; lastLine = -2; }
+    if (total > 0 && left === 0) { let i; do i = Math.random() * DONE_LINES.length | 0; while (i + 100 === lastLine && DONE_LINES.length > 1); lastLine = i + 100; line = DONE_LINES[i]; }
+    else if (left > 0 && lastLine !== -2 && Math.random() < 0.3) { line = `오늘 남은 학습지가 ${left}개야옹. 같이 힘내자!`; lastLine = -2; }
     else { let i; do i = Math.random() * LINES.length | 0; while (i === lastLine && LINES.length > 1); lastLine = i; line = LINES[i]; }
     bubble.textContent = line;
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
