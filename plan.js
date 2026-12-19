@@ -155,13 +155,14 @@
     const c = b.chunks[ci];
     if (!c || c.done || !c.n) return b;
     c.done = today;
+    b.lastTick = ci;
     if (!P.remaining(b)) b.done = today;
     return b;
   };
   P.untick = (b, today, ci) => {
     const c = b.chunks[ci];
     if (!c || c.done !== today || !c.n) return b;
-    c.done = null; b.done = null; b.cheered = false;
+    c.done = null; b.done = null; b.cheered = false; b.confirmed = false;
     return b;
   };
   P.curChunk = (b, today) => (b.cur && b.cur.date === today ? b.chunks[b.cur.ci] : null);

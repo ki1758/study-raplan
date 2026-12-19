@@ -288,11 +288,36 @@ function render() {
   cheer();
 }
 
+function confetti() {
+  const box = $('confetti'), colors = ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c'];
+  let h = '';
+  for (let i = 0; i < 140; i++) {
+    const dur = 2.6 + Math.random() * 2.2, delay = Math.random() * 1.6;
+    h += `<i class="${i % 3 ? '' : 'c'}" style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};--dx:${Math.round(Math.random() * 160 - 80)}px;--rot:${Math.round(Math.random() * 900 - 450)}deg;animation-duration:${dur.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s"></i>`;
+  }
+  box.innerHTML = h;
+  clearTimeout(confetti.t); confetti.t = setTimeout(() => box.innerHTML = '', 5200);
+}
+
+// 마지막 칸까지 완료되면: 먼저 확인 → 예: 축하+꽃가루 / 아니오: 마지막으로 누른 칸 취소
 function cheer() {
   const b = S.books.find(x => x.done && !x.cheered);
   if (!b) return;
+  if (!b.confirmed) {
+    $('ask-n').textContent = b.name;
+    $('ask').classList.add('on');
+    $('ask-yes').focus();
+    $('ask-yes').onclick = () => { b.confirmed = true; save(); $('ask').classList.remove('on'); cheer(); };
+    $('ask-no').onclick = () => {
+      $('ask').classList.remove('on');
+      if (b.lastTick != null) P.untick(b, b.done, b.lastTick);
+      save(); render(); toast('마지막으로 누른 완료를 취소했어요.');
+    };
+    return;
+  }
   $('cheer-n').textContent = `${b.name} 문제집을 끝까지 다 풀었어요!`;
   $('cheer').classList.add('on');
+  confetti();
   $('cheer-ok').focus();
   $('cheer-ok').onclick = () => { b.cheered = true; save(); $('cheer').classList.remove('on'); cheer(); };
 }
