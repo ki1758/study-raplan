@@ -4,6 +4,11 @@ const assert = require('assert');
 let n = 0;
 const t = (name, f) => { f(); n++; console.log('ok', name); };
 const ALL = [0, 1, 2, 3, 4, 5, 6];
+const D0 = '2026-12-19'; // 토요일
+const mk = (o = {}) => P.make(Object.assign({ name: '수학', unit: 'page', from: 1, to: 100, start: D0, end: P.endOf(D0, 30, 'd'), days: ALL, fixed: false }, o), D0);
+const cur = (b, d) => P.curChunk(b, d);
+const lab = (b, d) => P.labelR(b, cur(b, d).r);
+const sumPages = b => b.chunks.reduce((s, c) => s + c.n, 0);
 
 t('월 기간은 달력 기준', () => {
   assert.strictEqual(P.endOf('2026-12-19', 1, 'm'), '2027-01-18');
@@ -13,22 +18,20 @@ t('월 기간은 달력 기준', () => {
 });
 
 t('고르게 섞어 나누기', () => {
-  const s = P.split(100, 30);
-  assert.strictEqual(s.reduce((a, b) => a + b), 100);
-  assert.deepStrictEqual([...new Set(s)].sort(), [3, 4]);
   assert.deepStrictEqual(P.split(10, 3), [3, 3, 4]);
+  const b = mk();
+  assert.strictEqual(b.chunks.length, 30);
+  assert.strictEqual(sumPages(b), 100);
 });
-
-const mk = (o = {}) => P.make(Object.assign({ name: '수학', unit: 'page', from: 1, to: 100, start: '2026-12-19', end: P.endOf('2026-12-19', 30, 'd'), days: ALL, fixed: false }, o), '2026-12-19');
 
 t('마감 자유: 하루 밀리면 끝나는 날 +1', () => {
   const b = mk();
-  assert.strictEqual(P.projectedEnd(b, '2026-12-19'), '2027-01-17');
-  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
-  const first = b.log[0];
+  assert.strictEqual(P.projectedEnd(b, D0), '2027-01-17');
+  P.sync(b, D0); P.complete(b, D0);
+  const first = cur(b, D0).r[0][1];
   P.sync(b, '2026-12-20'); // 안 함
   P.sync(b, '2026-12-21');
-  assert.strictEqual(b.cur.a, first.b + 1); // 20일 분량이 21일로
+  assert.strictEqual(cur(b, '2026-12-21').r[0][0], first + 1);
   assert.strictEqual(P.projectedEnd(b, '2026-12-21'), '2027-01-18');
   P.sync(b, '2026-12-22');
   assert.strictEqual(P.projectedEnd(b, '2026-12-22'), '2027-01-19');
@@ -36,147 +39,150 @@ t('마감 자유: 하루 밀리면 끝나는 날 +1', () => {
 
 t('마감 고정: 밀리면 남은 날에 재분배, 마감 그대로', () => {
   const b = mk({ fixed: true });
-  P.sync(b, '2026-12-19');
-  const s0 = b.cur.b - b.cur.a + 1;
-  // 5일 동안 안 함
-  P.sync(b, '2026-12-24');
+  P.sync(b, D0);
+  const s0 = cur(b, D0).n;
+  P.sync(b, '2026-12-24'); // 5일 안 함
   const n = P.studyDays('2026-12-24', b.end, ALL).length;
-  assert.strictEqual(b.cur.a, 1);
-  assert.strictEqual(b.cur.b - b.cur.a + 1, P.split(100, n)[0]);
-  assert.ok(b.cur.b - b.cur.a + 1 >= s0);
+  assert.strictEqual(P.undone(b).length, n);
+  assert.strictEqual(cur(b, '2026-12-24').r[0][0], 1);
+  assert.ok(cur(b, '2026-12-24').n >= s0);
   assert.strictEqual(P.projectedEnd(b, '2026-12-24'), b.end);
   assert.strictEqual(P.warn(b, '2026-12-24'), null);
 });
 
 t('마감 고정: 2배 넘으면 경고, 마감 지나면 표시 안 함', () => {
   const b = mk({ fixed: true });
-  P.sync(b, '2027-01-08'); // 거의 안 함 → 남은 10일에 100쪽
+  P.sync(b, '2027-01-08');
   assert.strictEqual(P.warn(b, '2027-01-08'), 'heavy');
   P.sync(b, '2027-01-18');
   assert.strictEqual(b.cur, null);
   assert.strictEqual(P.warn(b, '2027-01-18'), 'over');
-  b.end = '2027-02-10'; P.replan(b, '2027-01-18'); P.sync(b, '2027-01-18');
-  assert.ok(b.cur);
+  P.edit(b, { name: b.name, unit: 'page', to: 100, next: 1, end: '2027-02-10', days: ALL, fixed: true }, '2027-01-18');
+  P.sync(b, '2027-01-18');
+  assert.ok(cur(b, '2027-01-18'));
   assert.strictEqual(P.warn(b, '2027-01-18'), null);
 });
 
 t('완료 취소는 그날 안에만', () => {
   const b = mk();
-  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
-  const pos = b.pos;
-  P.undo(b, '2026-12-19');
-  assert.strictEqual(b.pos, 1); assert.strictEqual(b.cur.done, false); assert.strictEqual(b.log.length, 0);
-  P.complete(b, '2026-12-19');
-  assert.strictEqual(b.pos, pos);
+  P.sync(b, D0); P.complete(b, D0);
+  const k = cur(b, D0).n;
+  assert.strictEqual(P.donePages(b), k);
+  P.undo(b, D0);
+  assert.strictEqual(P.donePages(b), 0);
+  P.complete(b, D0);
   P.sync(b, '2026-12-20');
-  P.undo(b, '2026-12-19');
-  assert.strictEqual(b.pos, pos);
+  P.untick(b, '2026-12-20', 0);
+  assert.strictEqual(P.donePages(b), k);
 });
 
 t('공부 요일만 계산, +1은 다음 공부 요일', () => {
-  // 2026-12-19 토. 월·수·금만
   const b = mk({ days: [1, 3, 5] });
-  const sd = P.studyDays('2026-12-19', b.end, [1, 3, 5]);
-  assert.strictEqual(b.seq.length, sd.length);
-  P.sync(b, '2026-12-19');
-  assert.strictEqual(b.cur, null); // 토요일은 공부 안 함
-  const e0 = P.projectedEnd(b, '2026-12-19');
+  const sd = P.studyDays(D0, b.end, [1, 3, 5]);
+  assert.strictEqual(b.chunks.length, sd.length);
+  P.sync(b, D0);
+  assert.strictEqual(b.cur, null);
+  const e0 = P.projectedEnd(b, D0);
   assert.strictEqual(e0, sd[sd.length - 1]);
-  P.sync(b, '2026-12-21'); // 월, 안 함
-  P.sync(b, '2026-12-22');
+  P.sync(b, '2026-12-21'); P.sync(b, '2026-12-22');
   const e1 = P.projectedEnd(b, '2026-12-22');
   assert.ok(e1 > e0 && [1, 3, 5].includes(P.dow(e1)));
 });
 
-t('끝까지 하면 끝난 날 기록', () => {
-  const b = mk({ to: 6, end: '2026-12-20' });
-  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
-  P.sync(b, '2026-12-20'); P.complete(b, '2026-12-20');
-  assert.strictEqual(b.done, '2026-12-20');
-  assert.strictEqual(b.pos, 7);
-});
-
 t('분량이 날보다 적으면 빈 날은 건너뜀', () => {
-  const b = mk({ to: 3, end: P.endOf('2026-12-19', 10, 'd') });
+  const b = mk({ to: 3, end: P.endOf(D0, 10, 'd') });
   let done = 0;
   for (let i = 0; i < 10; i++) {
-    const d = P.add('2026-12-19', i);
+    const d = P.add(D0, i);
     P.sync(b, d);
-    if (b.cur && !b.cur.done) { P.complete(b, d); done++; }
+    const c = cur(b, d);
+    if (c && !c.done) { P.complete(b, d); done++; }
   }
-  assert.strictEqual(done, 3); assert.strictEqual(b.done !== null, true);
+  assert.strictEqual(done, 3); assert.ok(b.done);
 });
 
 t('단원 표시', () => {
-  const b = mk({ unit: 'unit', units: 5, from: 1, to: 100 });
+  const b = mk({ unit: 'unit', units: 5 });
   assert.strictEqual(P.label(b, 34, 37), '2단원 34~37쪽');
   assert.strictEqual(P.label(b, 38, 42), '2~3단원 38~42쪽');
-  const c = mk({ unit: 'count' });
-  assert.strictEqual(P.label(c, 12, 15), '12~15번');
-});
-
-t('진행 중 수정: 오늘부터 다시 나눔', () => {
-  const b = mk();
-  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
-  b.end = '2027-02-17'; P.replan(b, '2026-12-19');
-  assert.strictEqual(b.seq.reduce((a, c) => a + c), P.remaining(b));
-  assert.strictEqual(P.projectedEnd(b, '2026-12-19'), '2027-02-17');
+  assert.strictEqual(P.labelR(mk({ unit: 'count' }), [[12, 15]]), '12~15번');
+  assert.strictEqual(P.labelR(b, [[1, 4], [9, 12]]), '1단원 1~4, 9~12쪽');
 });
 
 t('전체 일정은 남은 분량을 빠짐없이 덮음', () => {
   for (const fixed of [false, true]) {
     const b = mk({ fixed, days: [1, 3, 5] });
     P.sync(b, '2026-12-21'); P.complete(b, '2026-12-21');
-    P.sync(b, '2026-12-23'); // 수 안 함
-    const s = P.schedule(b, '2026-12-23');
-    assert.strictEqual(s[0].a, b.pos);
-    assert.strictEqual(s[s.length - 1].b, b.to);
-    for (let i = 1; i < s.length; i++) assert.strictEqual(s[i].a, s[i - 1].b + 1);
+    P.sync(b, '2026-12-23');
+    const s = P.schedule(b, '2026-12-23').filter(x => !x.done);
+    assert.strictEqual(s.reduce((a, x) => a + x.n, 0), P.remaining(b));
     s.forEach(x => assert.ok([1, 3, 5].includes(P.dow(x.date))));
     assert.strictEqual(s[s.length - 1].date, P.projectedEnd(b, '2026-12-23'));
   }
 });
 
-t('완독 다음 날 요약 기록만 남기고 삭제', () => {
-  const S = { books: [mk({ to: 6, end: '2026-12-20' })] };
-  const b = S.books[0];
-  P.sync(b, '2026-12-19'); P.complete(b, '2026-12-19');
-  P.sync(b, '2026-12-20'); P.complete(b, '2026-12-20');
-  P.archive(S, '2026-12-20');
-  assert.strictEqual(S.books.length, 1); // 당일은 남김
-  P.archive(S, '2026-12-21');
+t('원하는 날 분량만 먼저 완료 (월요일에 목요일 것만)', () => {
+  for (const fixed of [false, true]) {
+    const MON = '2026-12-21';
+    const b = P.make({ name: 'x', unit: 'page', from: 1, to: 20, start: MON, end: '2026-12-25', days: [1, 2, 3, 4, 5], fixed }, MON);
+    P.sync(b, MON);
+    const s = P.schedule(b, MON);
+    assert.deepStrictEqual(s.map(x => x.date), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']);
+    const thu = s[3];
+    P.tick(b, MON, thu.ci);
+    assert.strictEqual(b.chunks[thu.ci].done, MON);
+    const s2 = P.schedule(b, MON).filter(x => !x.done);
+    assert.deepStrictEqual(s2.map(x => P.labelR(b, x.r)), ['1~4쪽', '5~8쪽', '9~12쪽', '17~20쪽']);
+    assert.deepStrictEqual(s2.map(x => x.date), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']);
+    assert.strictEqual(P.projectedEnd(b, MON), '2026-12-24');
+    P.untick(b, MON, thu.ci);
+    assert.strictEqual(P.projectedEnd(b, MON), '2026-12-25');
+    P.tick(b, MON, thu.ci);
+    P.sync(b, '2026-12-22');
+    assert.strictEqual(lab(b, '2026-12-22'), '1~4쪽'); // 월요일 못 한 것이 화요일로
+    assert.ok(b.chunks.some(c => c.done === MON && c.r[0][0] === 13));
+  }
+});
+
+t('마지막 칸까지 다 체크한 날이 완독일', () => {
+  const MON = '2026-12-21';
+  const b = P.make({ name: 'x', unit: 'page', from: 1, to: 20, start: MON, end: '2026-12-25', days: [1, 2, 3, 4, 5], fixed: false }, MON);
+  P.sync(b, MON);
+  P.schedule(b, MON).forEach(x => { if (x.date !== '2026-12-23') P.tick(b, MON, x.ci); });
+  assert.strictEqual(b.done, null);
+  P.sync(b, '2026-12-22');
+  const left = P.schedule(b, '2026-12-22').filter(x => !x.done);
+  assert.strictEqual(left.length, 1);
+  P.tick(b, '2026-12-22', left[0].ci);
+  assert.strictEqual(b.done, '2026-12-22');
+  const S = { books: [b] };
+  P.archive(S, '2026-12-22'); assert.strictEqual(S.books.length, 1);
+  P.archive(S, '2026-12-23');
   assert.strictEqual(S.books.length, 0);
-  assert.deepStrictEqual(Object.keys(S.records[0]).sort(), ['amount', 'done', 'id', 'name', 'planDays', 'planEnd', 'realDays', 'start', 'studyDays', 'unit']);
+  assert.strictEqual(S.records[0].done, '2026-12-22');
   assert.strictEqual(S.records[0].studyDays, 2);
   assert.strictEqual(S.records[0].realDays, 2);
 });
 
-t('뒤 일정 체크하면 오늘 완료, 다 체크한 날이 완독일', () => {
-  for (const fixed of [false, true]) {
-    const b = mk({ to: 28, end: P.endOf('2026-12-19', 7, 'd'), fixed }); // 하루 4쪽, 7일
-    P.sync(b, '2026-12-19');
-    const s = P.schedule(b, '2026-12-19');
-    assert.strictEqual(s.length, 7);
-    P.completeThrough(b, '2026-12-19', 2); // 오늘+이틀치
-    assert.strictEqual(b.pos, 13); assert.strictEqual(b.cur.done, true);
-    // 계획은 그대로: 내일은 13쪽부터, 끝나는 날이 사흘 당겨짐 대신 뒤 칸이 비어 일찍 끝남
-    assert.strictEqual(P.schedule(b, '2026-12-19')[0].a, 13);
-    assert.strictEqual(P.projectedEnd(b, '2026-12-19'), '2026-12-23');
-    P.undoFrom(b, '2026-12-19', 9); // 셋째 칸(9~12)만 취소
-    assert.strictEqual(b.pos, 9); assert.strictEqual(b.cur.done, true);
-    P.undoFrom(b, '2026-12-19', 1); // 오늘 칸까지 전부 취소
-    assert.strictEqual(b.pos, 1); assert.strictEqual(b.cur.done, false);
-    P.complete(b, '2026-12-19');
-    const left = P.schedule(b, '2026-12-19').length;
-    P.completeThrough(b, '2026-12-19', left - 1);
-    assert.strictEqual(b.done, '2026-12-19');
-    P.undoFrom(b, '2026-12-19', 28);
-    assert.strictEqual(b.done, null); assert.strictEqual(b.pos, 5);
-    // 다음 날: 미리 한 것 덕에 마감 고정도 재분배 없이 그대로
-    P.completeThrough(b, '2026-12-19', 1);
-    P.sync(b, '2026-12-20');
-    assert.strictEqual(b.cur.a, 13); assert.strictEqual(b.cur.b, 16);
-  }
+t('진행 중 수정: 다음에 할 쪽·끝 쪽 바꾸고 다시 나눔', () => {
+  const b = mk();
+  P.sync(b, D0); P.complete(b, D0);
+  P.edit(b, { name: '수학', unit: 'page', to: 120, next: 11, end: '2027-02-17', days: ALL, fixed: false }, D0);
+  assert.strictEqual(P.remaining(b), 110);
+  assert.strictEqual(P.donePages(b), 10);
+  assert.strictEqual(P.projectedEnd(b, D0), '2027-02-17');
+  assert.strictEqual(sumPages(b), 120);
+});
+
+t('예전 버전 데이터 변환', () => {
+  const old = { id: 'o', name: '옛책', unit: 'page', from: 1, to: 20, pos: 9, seq: [4, 4, 4, 4, 4], k: 2, base: 4,
+    log: [{ date: '2026-12-17', a: 1, b: 4 }, { date: '2026-12-18', a: 5, b: 8 }],
+    start: '2026-12-17', end: '2026-12-21', end0: '2026-12-21', days: ALL, fixed: false, cur: { date: '2026-12-18', a: 5, b: 8, done: true }, done: null };
+  P.sync(old, D0);
+  assert.strictEqual(P.donePages(old), 8);
+  assert.strictEqual(lab(old, D0), '9~12쪽');
+  assert.strictEqual(sumPages(old), 20);
+  assert.ok(!('pos' in old));
 });
 
 console.log(n + ' tests passed');
