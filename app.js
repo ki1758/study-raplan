@@ -41,14 +41,14 @@ function vToday() {
     const c = P.curChunk(b, today);
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
-      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : '<span class="pwait">부모님이 확인 중이에요</span>') : ''}</div>
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : `<button class="pwait" data-book="${esc(b.id)}" title="문제집 상세의 진도표에서 부모님이 확인해요">부모님이 확인 중이에요 ›</button>`) : ''}</div>
       <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '완료'}</button>
     </div>`;
   }).join('');
   let note = '';
   if (!list.length) note = S.books.length
     ? `<div class="note"><big>오늘은 쉬는 날!</big>오늘 풀 학습지가 없어요.</div>`
-    : `<div class="note"><big>아직 계획이 없어요</big>오른쪽 위 <b>계획</b>에서 문제집을 올려 주세요.</div>`;
+    : `<div class="note"><big>아직 계획이 없어요</big>풀 문제집을 하나 올리면 날마다 할 분량을 나눠 줘요.<div class="btns"><button class="btn" id="add">+ 첫 문제집 올리기</button></div></div>`;
   else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
   return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox()
     + '<div class="room" id="roomBox"></div>'
@@ -80,7 +80,7 @@ function vProg() {
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <div class="pline"><span>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</span>${todayTick(b)}</div>
-      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : '<span class="pwait">부모님의 진도 확인이 진행중입니다.</span>') : endLine(b)}</div></div>`;
+      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : `<button class="pwait" data-book="${esc(b.id)}">부모님의 진도 확인이 진행중입니다. 확인하러 가기 ›</button>`) : endLine(b)}</div></div>`;
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
 
@@ -140,7 +140,7 @@ function vBook() {
     if (c.done) {
       const can = c.done === today;
       const pd = c.plan || c.done;
-      return `<tr class="${can ? 'today' : 'past'}">${pcell}<td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} 완료</b></td><td><s class="was">${lab}</s></td></tr>`;
+      return `<tr class="${can ? 'today' : 'past'}">${pcell}<td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} ${c.plan && c.done < c.plan ? '미리 완료 ★' : '완료'}</b></td><td><s class="was">${lab}</s></td></tr>`;
     }
     const d = planAt[c.ci];
     return `<tr class="${d === today ? 'today' : ''}">${pcell}<td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
@@ -197,7 +197,8 @@ function vPlan() {
     </div>`).join('');
   return warnBox() + `<div class="btns"><button class="btn" id="add">+ 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
-    <details class="parent"${BK.on() ? '' : ''}><summary>부모님 설정 · 자동 백업</summary>
+    ${BK.on() ? '' : `<p class="alert bkwarn">자동 백업이 꺼져 있어요. 브라우저 기록을 지우거나 기기를 바꾸면 계획과 기록이 사라질 수 있어요. 아래 <b>부모님 설정</b>에서 한 번만 켜 주세요.</p>`}
+    <details class="parent"${BK.on() ? '' : ' open'}><summary>부모님 설정 · 자동 백업${BK.on() ? ' (켜짐)' : ' (꺼짐)'}</summary>
     <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
     <div class="box">
       <p>상태: <b id="bk-st">${esc(BK.status)}</b>${BK.on() ? ` · ${esc(BK.repo())}` : ''}</p>
@@ -365,10 +366,10 @@ function confetti(th) {
   for (let i = 0; i < 170; i++) piece(R(0, W), R(-H * .9, -20), R(-1, 1), R(1, 3));
   // 양쪽 아래 대포
   const cannon = side => { for (let i = 0; i < 70; i++) { const a = side ? R(-2.4, -1.75) : R(-1.4, -.75), v = R(11, 21); piece(side ? W + 5 : -5, H * .92, Math.cos(a) * v, Math.sin(a) * v); } };
-  cannon(0); cannon(1); timers0.push(setTimeout(() => { cannon(0); cannon(1); }, 900), setTimeout(() => { cannon(0); cannon(1); }, 2600));
+  cannon(0); cannon(1); if (!th || !th.mini) timers0.push(setTimeout(() => { cannon(0); cannon(1); }, 900), setTimeout(() => { cannon(0); cannon(1); }, 2600));
   // 불꽃놀이
   const launch = () => rockets.push({ x: R(W * .15, W * .85), y: H + 10, vy: -R(H / 55, H / 42), ty: R(H * .12, H * .42), c: pick(COL.slice(0, 8)) });
-  const timers = Array.from({ length: 22 }, (_, i) => setTimeout(() => { launch(); if (i % 3 === 0) launch(); }, i * 320 + R(0, 150)));
+  const timers = Array.from({ length: th && th.mini ? 0 : 22 }, (_, i) => setTimeout(() => { launch(); if (i % 3 === 0) launch(); }, i * 320 + R(0, 150)));
   const boom = r => {
     const n = 70 + (Math.random() * 40 | 0), c2 = pick(COL), ring = Math.random() < .35;
     for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(-.05, .05), v = ring ? 4.2 : R(1, 5.2);
@@ -378,7 +379,7 @@ function confetti(th) {
   const star = (sz) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? sz * .45 : sz, a = i * .628 - 1.571; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
   const heart = (sz) => { ctx.beginPath(); ctx.moveTo(0, sz * .35); ctx.bezierCurveTo(sz, -sz * .3, sz * .5, -sz, 0, -sz * .4); ctx.bezierCurveTo(-sz * .5, -sz, -sz, -sz * .3, 0, sz * .35); ctx.fill(); };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
-  const t0 = performance.now(), END = 10000;
+  const t0 = performance.now(), END = th && th.mini ? 4500 : 10000;
   cancelAnimationFrame(confetti.raf); confetti.timers && confetti.timers.forEach(clearTimeout); confetti.timers = timers.concat(timers0);
   const frame = now => {
     const el = now - t0; ctx.clearRect(0, 0, W, H);
@@ -422,7 +423,7 @@ function cheer() {
     $('ask-n').textContent = b.name;
     $('ask').classList.add('on');
     $('ask-yes').focus();
-    $('ask-yes').onclick = () => { b.confirmed = true; save(); $('ask').classList.remove('on'); if (!P.parentDone(b)) { render(); toast('부모님의 진도 확인이 진행중입니다.'); } else cheer(); };
+    $('ask-yes').onclick = () => { b.confirmed = true; save(); $('ask').classList.remove('on'); if (!P.parentDone(b)) { render(); confetti(Object.assign({}, THEMES[0], { mini: true })); toast('다 풀었어요! 부모님이 확인하면 큰 축하가 열려요.'); } else cheer(); };
     $('ask-no').onclick = () => {
       $('ask').classList.remove('on');
       if (b.lastTick != null) P.untick(b, b.done, b.lastTick);

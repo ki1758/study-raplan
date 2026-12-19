@@ -146,7 +146,7 @@ tr.past td{color:var(--pencil)}
 .room canvas{display:block;width:100%;height:100%}
 .qlist{overflow-y:auto;padding-right:6px;scrollbar-width:auto;scrollbar-color:var(--ink) transparent}
 .qlist::-webkit-scrollbar{width:10px}.qlist::-webkit-scrollbar-thumb{background:var(--ink);border-radius:6px}.qlist::-webkit-scrollbar-track{background:rgba(0,0,0,.06);border-radius:6px}
-.pwait{display:inline-block;color:#b8461a;font-weight:700;font-size:14px;background:#fff1d6;border:1.5px dashed #e08a3a;border-radius:6px;padding:1px 7px;margin-top:3px}
+.pwait{display:inline-block;cursor:pointer;font-family:inherit;text-align:left;color:#b8461a;font-weight:700;font-size:14px;background:#fff1d6;border:1.5px dashed #e08a3a;border-radius:6px;padding:1px 7px;margin-top:3px}
 .pok{display:inline-block;color:#2c6a2a;font-weight:700;font-size:14px;margin-top:3px}
 .q .body{display:flex;flex-direction:column;align-items:flex-start}
 .ptick.on{border-color:#2f6fd0}.ptick.on::after{border-color:#2f6fd0}
@@ -212,6 +212,8 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
   .day b{font-size:12px}
 }
 @media(max-width:360px){nav button{font-size:13px;padding:2px 5px}h1{font-size:20px}}
+.bkwarn{display:block}
+.note .btns{justify-content:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -247,9 +249,9 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=15"></script>
-<script src="backup.js?v=15"></script>
-<script src="app.js?v=15"></script>
-<script type="module" src="room3d.js?v=15"></script>
+<script src="plan.js?v=16"></script>
+<script src="backup.js?v=16"></script>
+<script src="app.js?v=16"></script>
+<script type="module" src="room3d.js?v=16"></script>
 </body>
 </html>
