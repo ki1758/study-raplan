@@ -10,11 +10,12 @@
 <title>오늘 공부</title>
 <meta name="description" content="문제집 분량을 기간에 맞춰 나누고, 밀린 분량을 자동으로 다시 배치하는 학습지 모양 공부 계획표">
 <meta name="theme-color" content="#fffdf5">
+<meta name="color-scheme" content="only light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;
+:root{color-scheme:only light;
 --paper:#fffdf5;--desk:#e9eef3;--rule:#d6e6f5;--margin:#f2a29b;--ink:#26303a;--pencil:#59636e;
 --red:#e0402f;--blue:#2f6fd0;--hi:#fff07a;--line:#c9d3dc}
 *{box-sizing:border-box;min-width:0}
@@ -71,8 +72,13 @@ input,select,textarea{font:16px "Gowun Dodum",sans-serif;padding:9px 11px;border
 .days{display:flex;gap:6px;flex-wrap:wrap}
 .days label{margin:0;font-weight:400}
 .days input{position:absolute;opacity:0;width:1px;height:1px}
-.days span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);cursor:pointer;background:#fff;font:700 19px Gaegu,sans-serif}
-.days input:checked+span{background:var(--ink);color:var(--paper)}
+.days span{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #b9c2cb;cursor:pointer;background:#fff;color:#8a949e;font:700 19px Gaegu,sans-serif;-webkit-text-fill-color:#8a949e}
+.days input:checked+span{background:#2f6fd0;border-color:#1d4f9e;color:#fff;-webkit-text-fill-color:#fff;box-shadow:0 3px 0 #1d4f9e;transform:translateY(-2px)}
+.days input:checked+span::after{content:'✓';position:absolute;right:-5px;top:-6px;width:20px;height:20px;border-radius:50%;background:#ffd23f;color:#26303a;-webkit-text-fill-color:#26303a;border:2px solid #fff;font:700 12px/16px sans-serif;text-align:center}
+@media (max-width:520px){.days{gap:4px;flex-wrap:nowrap}.days span{width:39px;height:39px;font-size:17px}.days input:checked+span::after{width:17px;height:17px;font-size:10px;line-height:13px;right:-4px;top:-5px}}
+.dsum{margin:8px 0 0;letter-spacing:0;white-space:nowrap;font:700 18px Gaegu,sans-serif;color:#26303a;-webkit-text-fill-color:#26303a}
+.dsum b{color:#2f6fd0;-webkit-text-fill-color:#2f6fd0;font-size:21px}
+.dsum b.no{color:#e0402f;-webkit-text-fill-color:#e0402f;font-size:18px}
 .days input:focus-visible+span{outline:3px solid var(--blue)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .check input{width:24px;min-height:24px;margin-top:3px;flex:none}
@@ -305,9 +311,9 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=25"></script>
-<script src="backup.js?v=25"></script>
-<script src="app.js?v=25"></script>
-<script type="module" src="room3d.js?v=25"></script>
+<script src="plan.js?v=26"></script>
+<script src="backup.js?v=26"></script>
+<script src="app.js?v=26"></script>
+<script type="module" src="room3d.js?v=26"></script>
 </body>
 </html>

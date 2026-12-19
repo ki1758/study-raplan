@@ -251,6 +251,7 @@ function vForm() {
       <select id="f-u" aria-label="기간 단위"><option value="d">일</option><option value="w">주</option><option value="m">월</option></select></div>
     <label>공부 요일</label>
     <div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" id="f-d${i}" ${f.days.includes(i) ? 'checked' : ''}><span>${DOW[i]}</span></label>`).join('')}</div>
+    <p class="dsum" id="f-dsum" aria-live="polite"></p>
     <label class="check"><input type="checkbox" id="f-fixed" ${f.fixed ? 'checked' : ''}>
       <span><b>마감 고정</b><br><span class="small">켜면 밀려도 끝나는 날은 그대로, 남은 날 분량이 늘어나요. 끄면 하루 분량은 그대로, 밀린 만큼 끝나는 날이 늘어나요.</span></span></label>
     <div class="preview" id="f-pre" aria-live="polite"></div>
@@ -322,6 +323,10 @@ function render() {
     $('f-unit').value = book(editId) ? book(editId).unit : 'page';
     $('form').addEventListener('submit', submit);
     $('form').addEventListener('input', preview);
+    // 고른 공부 요일을 글로 따로 보여줌 (예: 공부 요일: 월 · 수 · 금 (주 3일))
+    const dsum = () => { const d = [1, 2, 3, 4, 5, 6, 0].filter(i => $('f-d' + i).checked), e = $('f-dsum');
+      e.innerHTML = d.length ? `공부 요일: <b>${d.map(i => DOW[i]).join('·')}</b> (주 ${d.length}일)` : '<b class="no">공부 요일을 하나 이상 골라 주세요</b>'; };
+    $('form').addEventListener('change', dsum); dsum();
     $('f-n').addEventListener('input', () => { const n = parseInt($('f-n').value); if (n > 0) { $('f-end').value = P.endOf($('f-start').value || today, n, $('f-u').value); preview(); } });
     $('f-u').addEventListener('change', () => $('f-n').dispatchEvent(new Event('input')));
     $('f-cancel').addEventListener('click', () => { const id = editId; editId = null; if (id) { bookId = id; go('book'); } else go('plan'); });
