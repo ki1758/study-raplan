@@ -223,7 +223,55 @@ function vPlan() {
       <label for="bk-tok">GitHub 토큰</label><input id="bk-tok" type="password" autocomplete="off" placeholder="github_pat_로 시작">
       <div class="err" id="bk-err" role="alert"></div>
       <div class="btns"><button class="btn" id="bk-on">자동 백업 켜기</button></div>`}
-    </div></details>`;
+    </div>
+    ${pushBox()}</details>`;
+}
+
+// 아침 '오늘 할 일' 알림 (웹 푸시). 구독 정보는 S.push에 넣어 자동 백업으로 GitHub에 올라가고,
+// 백업 저장소의 GitHub 예약 작업이 정한 시각에 오늘 분량을 계산해 보낸다. 공개 열쇠는 그 저장소의 vapid-public.txt.
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function pushBox() {
+  const p = S.push || {}, on = !!(p.subs && p.subs.length), hr = p.hour ?? 8;
+  const hours = Array.from({ length: 17 }, (_, i) => i + 6).map(x => `<option value="${x}"${x === hr ? ' selected' : ''}>${x < 12 ? '오전' : '오후'} ${x % 12 || 12}시</option>`).join('');
+  let note = '';
+  if (isIOS() && !standalone()) note = '아이폰은 사파리에서 공유 버튼 → "홈 화면에 추가"를 한 뒤, 홈 화면 아이콘으로 열어야 알림을 받을 수 있어요.';
+  else if (!pushOk()) note = '이 브라우저는 알림을 받을 수 없어요.';
+  else if (!BK.on()) note = '알림은 자동 백업을 통해 보내요. 위에서 자동 백업을 먼저 켜 주세요.';
+  return `<div class="box"><p><b>아침 '오늘 할 일' 알림</b>${on ? ' · 켜짐' : ''}</p>
+    <p class="small">정한 시각에 "오늘 수학 34~37쪽"처럼 오늘 분량을 알려 줘요. 쉬는 날에는 보내지 않아요. 몇 분 늦게 올 수 있어요.</p>
+    <label for="pu-h">알림 시각</label><select id="pu-h">${hours}</select>
+    ${note ? `<p class="small" style="color:var(--red)">${note}</p>` : ''}
+    <div class="err" id="pu-err" role="alert"></div>
+    <div class="btns">${on ? '<button class="btn ghost" id="pu-test">미리보기</button><button class="btn ghost" id="pu-off">이 기기 알림 끄기</button>'
+      : `<button class="btn" id="pu-on"${note ? ' disabled' : ''}>이 기기에서 알림 받기</button>`}</div></div>`;
+}
+async function swReg() { return navigator.serviceWorker.register('sw.js'); }
+async function pushOn() {
+  const err = $('pu-err');
+  try {
+    if ((await Notification.requestPermission()) !== 'granted') { err.textContent = '알림이 허용되지 않았어요. 설정에서 이 앱의 알림을 켜 주세요.'; return; }
+    const reg = await swReg(); await navigator.serviceWorker.ready;
+    const VAPID = ((await BK.read('vapid-public.txt')) || '').trim();
+    if (!VAPID) { err.textContent = '알림 준비가 아직 안 됐어요. 백업 저장소의 알림 설정(VAPID_SEED)을 먼저 마쳐 주세요.'; return; }
+    const key = Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - VAPID.length % 4) % 4)), c => c.charCodeAt(0));
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    fresh(); S.push = S.push || {}; S.push.hour = +$('pu-h').value;
+    const j = sub.toJSON(); S.push.subs = (S.push.subs || []).filter(x => x.endpoint !== j.endpoint).concat([{ endpoint: j.endpoint, keys: j.keys, at: today }]);
+    localStorage.setItem('study-replan.pushEp', j.endpoint);
+    save(); render(); toast('알림을 켰어요. 내일부터 정한 시각에 와요.');
+  } catch (e) { err.textContent = '알림을 켜지 못했어요: ' + (e.message || e); }
+}
+async function pushOff() {
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (_) {}
+  const ep = localStorage.getItem('study-replan.pushEp');
+  fresh(); if (S.push && S.push.subs) S.push.subs = ep ? S.push.subs.filter(x => x.endpoint !== ep) : [];
+  save(); render(); toast('이 기기 알림을 껐어요.');
+}
+function pushText() {
+  const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero && !P.curChunk(b, today).done);
+  return list.length ? list.map(b => `${b.name} ${P.labelR(b, P.curChunk(b, today).r)}`).join(', ') : '오늘은 쉬는 날이에요.';
 }
 
 function vForm() {
@@ -573,10 +621,15 @@ document.addEventListener('click', e => {
   if (t.id === 'title') { if (view !== 'today') go('today'); return; }
   if (t.id === 'add') { editId = null; go('form'); return; }
   if (t.id === 'bk-on') { backupOn(); return; }
+  if (t.id === 'pu-on') { pushOn(); return; }
+  if (t.id === 'pu-off') { pushOff(); return; }
+  if (t.id === 'pu-test') { navigator.serviceWorker.ready.then(r => r.showNotification('오늘의 학습지가 준비됐어요', { body: pushText(), icon: 'icon-192.png', tag: 'today' })); return; }
   if (t.id === 'bk-off') { BK.off(); render(); toast('자동 백업을 껐어요.'); }
 });
 // 다른 탭에서 바뀌면 이 탭도 바로 반영
 addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
+document.addEventListener('change', e => { if (e.target.id === 'pu-h' && S.push) { fresh(); S.push.hour = +e.target.value; save(); toast('알림 시각을 바꿨어요.'); } });
+if ('serviceWorker' in navigator) swReg().catch(() => {});
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
 load(); normPet();

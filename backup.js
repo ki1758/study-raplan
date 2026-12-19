@@ -30,6 +30,13 @@ B.setup = async (token, repo) => {
   if (r.status === 200) { const j = await r.json(); sha = j.sha; return JSON.parse(dec(j.content)); }
   return null;
 };
+// 백업 저장소의 다른 파일 읽기 (알림용 공개 열쇠 vapid-public.txt)
+B.read = async path => {
+  if (!B.on()) return null;
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`, { cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  return r.status === 200 ? dec((await r.json()).content) : null;
+};
 B.off = () => { cfg = {}; sha = null; saveCfg(); setStatus('꺼져 있음'); };
 
 // 백업에서 불러오기 (이 기기에 기록이 없을 때 자동으로)
