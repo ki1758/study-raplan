@@ -403,7 +403,7 @@ if (renderer) {
     const hx = (tmp.x + 1) / 2 * r.width, hy = (1 - tmp.y) / 2 * r.height;
     return Math.hypot(e.clientX - r.left - hx, e.clientY - r.top - hy) < 46;
   };
-  // 마우스: 고양이에 올리면 말하고, 누르면 메뉴. 방 밖으로 나가면 다시 혼자 논다. 터치 화면은 누르면 말+메뉴.
+  // 마우스: 고양이에 올리면 말하고, 누르면 메뉴. 방 밖으로 나가면 다시 혼자 논다. 터치 화면은 고양이를 누르면 메뉴, 빈 곳을 누르면 말풍선.
   let onCat = false, inRoom = false;
   const wake = () => { if (!raf && cv.isConnected) { last = 0; raf = requestAnimationFrame(frame); } };
   cv.addEventListener('pointermove', e => {
@@ -420,8 +420,10 @@ if (renderer) {
     bubble.style.display = 'none'; sayUntil = 0;
   });
   cv.addEventListener('pointerdown', e => {
-    if (hitCat(e)) { if (e.pointerType !== 'mouse') talk(performance.now()); openMenu(); wake(); }
-    else menu.hidden = true;
+    if (hitCat(e)) { openMenu(); wake(); return; } // 고양이를 누르면 메뉴
+    menu.hidden = true;
+    // 터치 화면: 고양이 말고 빈 곳을 누르면 말풍선, 누를 때마다 다른 말
+    if (e.pointerType !== 'mouse') { if (act) say(); else talk(performance.now()); wake(); }
   });
 
   function frame(now) {
