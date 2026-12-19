@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const TITLES = { today: '오늘의 학습지', prog: '진도', rec: '나의 완료 기록', plan: '계획', form: '계획', book: '문제집 상세' };
 
-let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, today = P.today();
+let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, recSel = new Set(), recAsk = false, today = P.today();
 
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { storeOk = false; }
@@ -150,12 +150,13 @@ function vBook() {
     ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
 }
 
+const rk = x => x.id + '|' + x.done + '|' + x.name;
 function vRec() {
   const r = [...S.records].sort((a, z) => z.done.localeCompare(a.done));
   if (!r.length) return '<p class="note"><big>아직 완료 기록이 없어요</big>문제집을 끝까지 풀면 여기에 쌓여요.</p>';
   const word = x => x.unit === 'count' ? '문제' : '쪽';
   return `<p class="small">지금까지 끝낸 문제집 <b>${r.length}권</b> · 공부한 날 모두 <b>${r.reduce((a, x) => a + x.studyDays, 0)}일</b></p>
-  <div class="rec">${r.map(x => `<div class="box"><span class="stamp">완독</span><h3>${esc(x.name)}</h3>
+  <div class="rec">${r.map(x => `<div class="box"><span class="stamp">완독</span><label class="rsel"><input type="checkbox" data-rsel="${esc(rk(x))}"${recSel.has(rk(x)) ? ' checked' : ''}> 선택</label><h3>${esc(x.name)}</h3>
     <dl class="kv">
       <dt>시작일</dt><dd>${dlabel(x.start)}</dd>
       <dt>완료일</dt><dd>${dlabel(x.done)}</dd>
@@ -163,7 +164,10 @@ function vRec() {
       <dt>실제 걸린 기간</dt><dd>${x.realDays}일${x.realDays > x.planDays ? ` <span class="late">(+${x.realDays - x.planDays})</span>` : x.realDays < x.planDays ? ` (${x.planDays - x.realDays}일 빠름)` : ''}</dd>
       <dt>실제 공부한 날</dt><dd>${x.studyDays}일</dd>
       <dt>분량</dt><dd>${x.amount}${word(x)}</dd>
-    </dl></div>`).join('')}</div>`;
+    </dl></div>`).join('')}</div>
+  ${recSel.size ? `<div class="delbar"><span>${recSel.size}개 선택${recAsk ? ' · 지우면 되돌릴 수 없어요' : ''}</span><span class="btns">${recAsk
+    ? `<button class="btn red" data-recdelok="1">정말 삭제</button><button class="btn ghost" data-recclear="1">취소</button>`
+    : `<button class="btn red" data-recdel="1">선택 삭제</button><button class="btn ghost" data-recclear="1">선택 해제</button>`}</span></div>` : ''}`;
 }
 
 function vPlan() {
@@ -298,7 +302,7 @@ function confetti() {
   cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const COL = ['#e0402f', '#2f6fd0', '#ffd23f', '#2f9e6a', '#ff8fb1', '#8a5cf6', '#ff9f1c', '#22c3e6', '#ffffff'];
   const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
-  const bits = [], sparks = [], rockets = [];
+  const bits = [], sparks = [], rockets = [], timers0 = [];
   const SHAPES = ['rect', 'rect', 'circle', 'strip', 'star', 'heart'];
   const piece = (x, y, vx, vy) => bits.push({ x, y, vx, vy, s: R(5, 17), shape: pick(SHAPES), c: pick(COL),
     rz: R(0, 6.3), vrz: R(-.25, .25), fl: R(0, 6.3), vfl: R(.08, .3), sw: R(0, 6.3), vsw: R(.02, .08), z: R(.6, 1.25) });
@@ -306,10 +310,10 @@ function confetti() {
   for (let i = 0; i < 170; i++) piece(R(0, W), R(-H * .9, -20), R(-1, 1), R(1, 3));
   // 양쪽 아래 대포
   const cannon = side => { for (let i = 0; i < 70; i++) { const a = side ? R(-2.4, -1.75) : R(-1.4, -.75), v = R(11, 21); piece(side ? W + 5 : -5, H * .92, Math.cos(a) * v, Math.sin(a) * v); } };
-  cannon(0); cannon(1); setTimeout(() => { cannon(0); cannon(1); }, 900);
+  cannon(0); cannon(1); timers0.push(setTimeout(() => { cannon(0); cannon(1); }, 900), setTimeout(() => { cannon(0); cannon(1); }, 2600));
   // 불꽃놀이
   const launch = () => rockets.push({ x: R(W * .15, W * .85), y: H + 10, vy: -R(H / 55, H / 42), ty: R(H * .12, H * .42), c: pick(COL.slice(0, 8)) });
-  const timers = [0, 350, 800, 1200, 1700, 2100, 2600, 3000, 3500, 4100].map(t => setTimeout(launch, t));
+  const timers = Array.from({ length: 22 }, (_, i) => setTimeout(() => { launch(); if (i % 3 === 0) launch(); }, i * 320 + R(0, 150)));
   const boom = r => {
     const n = 70 + (Math.random() * 40 | 0), c2 = pick(COL), ring = Math.random() < .35;
     for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(-.05, .05), v = ring ? 4.2 : R(1, 5.2);
@@ -319,8 +323,8 @@ function confetti() {
   const star = (sz) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? sz * .45 : sz, a = i * .628 - 1.571; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); };
   const heart = (sz) => { ctx.beginPath(); ctx.moveTo(0, sz * .35); ctx.bezierCurveTo(sz, -sz * .3, sz * .5, -sz, 0, -sz * .4); ctx.bezierCurveTo(-sz * .5, -sz, -sz, -sz * .3, 0, sz * .35); ctx.fill(); };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(v * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
-  const t0 = performance.now(), END = 8000;
-  cancelAnimationFrame(confetti.raf); confetti.timers && confetti.timers.forEach(clearTimeout); confetti.timers = timers;
+  const t0 = performance.now(), END = 10000;
+  cancelAnimationFrame(confetti.raf); confetti.timers && confetti.timers.forEach(clearTimeout); confetti.timers = timers.concat(timers0);
   const frame = now => {
     const el = now - t0; ctx.clearRect(0, 0, W, H);
     // 로켓
@@ -349,7 +353,7 @@ function confetti() {
       else if (b.shape === 'heart') heart(sz * .6);
       else ctx.fillRect(-sz / 2, -sz * .35, sz, sz * .7);
       ctx.restore(); }
-    if (el < END && (bits.length || sparks.length || rockets.length || el < 4200)) confetti.raf = requestAnimationFrame(frame);
+    if (el < END && (bits.length || sparks.length || rockets.length || el < 7600)) confetti.raf = requestAnimationFrame(frame);
     else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
   };
   confetti.raf = requestAnimationFrame(frame);
@@ -371,14 +375,16 @@ function cheer() {
     };
     return;
   }
-  $('cheer-n').textContent = `${b.name} 문제집을 끝까지 다 풀었어요!`;
+  const rc = P.record(b);
+  $('cheer-n').textContent = `${b.name}${/문제집$/.test(b.name) ? "을" : " 문제집을"} 끝까지 다 풀었어요!`;
+  $('cheer-s').textContent = `${rc.realDays}일 동안 ${rc.studyDays}일 공부해서 ${rc.amount}${b.unit === 'count' ? '문제' : '쪽'}을 끝냈어요`;
   $('cheer').classList.add('on');
   confetti();
   $('cheer-ok').focus();
   $('cheer-ok').onclick = () => { b.cheered = true; P.archive(S, today); save(); $('cheer').classList.remove('on'); bookId = null; go('rec'); toast('완료 기록에 담았어요.'); };
 }
 
-function go(v) { view = v; delId = null; render(); scrollTo(0, 0); }
+function go(v) { view = v; delId = null; recSel.clear(); recAsk = false; render(); scrollTo(0, 0); }
 
 async function backupOn() {
   const tok = $('bk-tok').value, repo = $('bk-repo').value;
@@ -393,6 +399,12 @@ async function backupOn() {
   } catch (e) { $('bk-err').textContent = e.message; }
 }
 
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.rsel;
+  if (k === undefined) return;
+  if (e.target.checked) recSel.add(k); else recSel.delete(k);
+  recAsk = false; const y = scrollY; render(); scrollTo(0, y);
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
@@ -409,6 +421,9 @@ document.addEventListener('click', e => {
   if (d.tick !== undefined) { const b = book(bookId), y = scrollY; P.tick(b, today, +d.tick); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : '오늘 완료로 표시했어요.'); return; }
   if (d.untick !== undefined) { const b = book(bookId), y = scrollY; P.untick(b, today, +d.untick); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }
+  if (d.recdel) { recAsk = true; render(); return; }
+  if (d.recclear) { recSel.clear(); recAsk = false; render(); return; }
+  if (d.recdelok) { const n = recSel.size; S.records = S.records.filter(x => !recSel.has(rk(x))); recSel.clear(); recAsk = false; save(); render(); toast(`완료 기록 ${n}개를 삭제했어요.`); return; }
   if (d.del) { delId = d.del; render(); return; }
   if (d.delok) { S.books = S.books.filter(x => x.id !== d.delok); save(); delId = null; render(); toast('삭제했어요.'); return; }
   if (t.id === 'title') { if (view !== 'today') go('today'); return; }
