@@ -121,12 +121,20 @@ function vBook() {
       : `<div class="srow"><span>${esc(P.labelR(b, x.r))}</span><button class="btn" data-tick="${x.ci}">완료</button></div>`).join('')
     : '<p class="small">이 날은 공부 일정이 없어요.</p>'}</div>`;
 
-  const past = doneList.filter(c => c.done !== today), todayDone = doneList.filter(c => c.done === today);
-  const rows = [
-    ...past.slice(-5).map(c => `<tr class="past"><td><span class="tick on fixed" aria-hidden="true"></span></td><td>${dlabel(c.done)} 완료</td><td>${esc(P.labelR(b, c.r))}</td></tr>`),
-    ...todayDone.map(c => `<tr class="today"><td><button class="tick on" data-untick="${c.ci}" aria-label="${esc(P.labelR(b, c.r))} 완료 취소"></button></td><td>${dlabel(today)} 완료</td><td>${esc(P.labelR(b, c.r))}</td></tr>`),
-    ...plan.map(x => `<tr class="${x.date === today ? 'today' : ''}"><td><button class="tick" data-tick="${x.ci}" aria-label="${esc(P.labelR(b, x.r))} 완료"></button></td><td>${dlabel(x.date)}${x.date === today ? ' 오늘' : ''}</td><td>${esc(P.labelR(b, x.r))}</td></tr>`)
-  ].join('');
+  // 칸 순서 그대로 고정: 완료한 칸은 제자리에서 진도일자 "-" + 빨간 완료일자, 취소하면 다시 계획 날짜로
+  const planAt = {}; plan.forEach(x => planAt[x.ci] = x.date);
+  let all = b.chunks.map((c, ci) => ({ ...c, ci })).filter(c => c.n);
+  let lead = 0; while (lead < all.length && all[lead].done && all[lead].done !== today) lead++;
+  const hidden = Math.max(0, lead - 5); all = all.slice(hidden);
+  const rows = (hidden ? `<tr class="past"><td></td><td colspan="2">앞에 끝낸 ${hidden}칸은 줄였어요</td></tr>` : '') + all.map(c => {
+    const lab = esc(P.labelR(b, c.r));
+    if (c.done) {
+      const can = c.done === today;
+      return `<tr class="${can ? 'today' : 'past'}"><td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><span class="dash">-</span> <b class="okd">${dlabel(c.done)} 완료</b></td><td>${lab}</td></tr>`;
+    }
+    const d = planAt[c.ci];
+    return `<tr class="${d === today ? 'today' : ''}"><td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
+  }).join('');
   const w = P.warn(b, today);
   return `<h2>${esc(b.name)}</h2>${w ? `<p class="alert">${w === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
     <div class="box">
