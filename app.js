@@ -4,7 +4,7 @@ const KEY = 'study-replan.v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-const TITLES = { today: '오늘 학습지', prog: '진도', rec: '완료 기록', plan: '계획', form: '계획', book: '문제집' };
+const TITLES = { today: '오늘 학습지', prog: '진도', rec: '완료', plan: '계획', form: '계획', book: '문제집' };
 
 let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, calYM = null, recSel = new Set(), recAsk = false, today = P.today();
 
@@ -36,13 +36,13 @@ function vToday() {
   const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero);
   const left = list.filter(b => !P.curChunk(b, today).done).length;
   window.todayLeft = left; window.todayTotal = list.length;
-  $('score').innerHTML = list.length ? `오늘 완료 <b>${list.length - left} / ${list.length}</b>` : '';
+  $('score').innerHTML = list.length ? `완료 <b>${list.length - left} / ${list.length}</b>` : '';
   const rows = list.map((b, i) => {
     const c = P.curChunk(b, today);
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
       <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : `<button class="pwait" data-book="${esc(b.id)}" title="문제집 상세의 진도표에서 부모님이 확인해요">부모님이 확인 중이에요 ›</button>`) : ''}</div>
-      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '완료'}</button>
+      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
     </div>`;
   }).join('');
   let note = '';
@@ -67,6 +67,13 @@ function endLine(b) {
   return `예상 완료일 <b>${dlabel(pe)}</b>${plus ? ` (처음 계획 ${dlabel(planLast(b))}, ${plus > 0 ? `<span class="late">+${plus}일</span>` : `${-plus}일 빠름`})` : ' (계획대로)'}`;
 }
 
+function shortEnd(b) {
+  const pe = P.projectedEnd(b, today), w = P.warn(b, today);
+  if (w === 'over') return '<span class="late">마감 지남, 새 마감 필요</span>';
+  if (!pe) return '';
+  const plus = P.diff(planLast(b), pe);
+  return `예상 완료일 <b>${dlabel(pe)}</b> · ${plus > 0 ? `<span class="late">처음 계획보다 +${plus}일</span>` : plus < 0 ? `처음 계획보다 ${-plus}일 빠름` : '처음 계획대로'}`;
+}
 function todayTick(b) {
   const c = P.curChunk(b, today);
   if (!c || b.cur.zero) return '<span class="tday small">오늘 일정 없음</span>';
@@ -79,8 +86,7 @@ function vProg() {
     const p = progLine(b);
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
-      <div class="pline"><span>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</span>${todayTick(b)}</div>
-      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : `<button class="pwait" data-book="${esc(b.id)}">부모님의 진도 확인이 진행중입니다. 확인하러 가기 ›</button>`) : endLine(b)}</div></div>`;
+      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : `<button class="pwait" data-book="${esc(b.id)}">완독! 부모님이 확인 중이에요 ›</button>`) : shortEnd(b)}</div></div>`;
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
 
@@ -195,10 +201,9 @@ function vPlan() {
       <span class="btns pbtn"><button class="btn ghost" data-edit="${esc(b.id)}">수정</button>
       ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}</span></div>
     </div>`).join('');
-  return warnBox() + `<div class="btns"><button class="btn" id="add">+ 문제집 올리기</button></div>
+  return warnBox() + `<div class="btns"><button class="btn big" id="add">+ 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
-    ${BK.on() ? '' : `<p class="alert bkwarn">자동 백업이 꺼져 있어요. 브라우저 기록을 지우거나 기기를 바꾸면 계획과 기록이 사라질 수 있어요. 아래 <b>부모님 설정</b>에서 한 번만 켜 주세요.</p>`}
-    <details class="parent"${BK.on() ? '' : ' open'}><summary>부모님 설정 · 자동 백업${BK.on() ? ' (켜짐)' : ' (꺼짐)'}</summary>
+    <details class="parent"><summary>부모님 설정 · 자동 백업${BK.on() ? ' (켜짐)' : ' (꺼짐)'}</summary>
     <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
     <div class="box">
       <p>상태: <b id="bk-st">${esc(BK.status)}</b>${BK.on() ? ` · ${esc(BK.repo())}` : ''}</p>

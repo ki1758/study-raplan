@@ -28,7 +28,7 @@ header{padding:18px 0 6px;border-bottom:3px double var(--ink)}
 h1{flex:1;margin:0;word-break:keep-all;font:400 34px/1.1 "Black Han Sans",sans-serif;letter-spacing:.5px}
 h1 button{all:unset;cursor:pointer}
 .sub{display:flex;gap:18px;flex-wrap:wrap;font:700 20px Gaegu,sans-serif;color:var(--pencil);margin-top:6px}
-.sub b{color:var(--ink);border-bottom:1.5px solid var(--ink);padding:0 6px}
+.sub b{color:var(--ink);padding:0 4px 0 0}
 nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{font:700 18px Gaegu,sans-serif;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:4px 12px;min-height:44px;cursor:pointer}
 nav button[aria-current=page]{background:var(--ink);color:var(--paper)}
@@ -221,7 +221,17 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
   h1{font-size:26px}
 }
 @media(max-width:360px){nav button{font-size:16px}h1{font-size:22px}}
-.bkwarn{display:block}
+#score{font:700 22px Gaegu,sans-serif;color:var(--pencil);align-self:center;white-space:nowrap}
+#score b{color:var(--ink);margin-left:4px}
+.btn.big{font-size:26px;min-height:92px;padding:0 36px;border-radius:10px}
+.pinfo{font-size:13px!important;line-height:1.35}
+.chk:has(.paw){border:0;background:transparent;width:70px;height:70px;padding:0}
+.chk .paw{width:70px;height:70px;transition:transform .15s}
+.chk:hover .paw,.chk:focus-visible .paw{transform:scale(1.08) rotate(-6deg)}
+.chk:active .paw{transform:scale(.92)}
+details.parent:not([open]){padding:4px 10px;margin-top:20px}
+details.parent:not([open]) summary{font-size:15px;min-height:28px}
+@media(max-width:520px){.chk:has(.paw),.chk .paw{width:60px;height:60px}#score{font-size:18px}.btn.big{font-size:22px;min-height:80px;width:100%}}
 .note .btns{justify-content:center;margin-top:10px}
 </style>
 </head>
@@ -230,14 +240,15 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
 <header>
   <div class="top">
     <h1><button id="title" type="button">오늘의 학습지</button></h1>
+    <span id="score"></span>
     <nav>
+      <button id="t-plan" data-v="plan">계획</button>
       <button id="t-today" data-v="today">오늘</button>
       <button id="t-prog" data-v="prog">진도</button>
-      <button id="t-rec" data-v="rec">완료 기록</button>
-      <button id="t-plan" data-v="plan">계획</button>
+      <button id="t-rec" data-v="rec">완료</button>
     </nav>
   </div>
-  <div class="sub"><span class="when"><b id="date"></b> <b id="clock"></b></span><span id="score"></span></div>
+  <div class="sub"><span class="when"><b id="date"></b> <b id="clock"></b></span></div>
 </header>
 <main id="main"><p>불러오는 중…</p></main>
 </div>
@@ -258,9 +269,9 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=17"></script>
-<script src="backup.js?v=17"></script>
-<script src="app.js?v=17"></script>
-<script type="module" src="room3d.js?v=17"></script>
+<script src="plan.js?v=18"></script>
+<script src="backup.js?v=18"></script>
+<script src="app.js?v=18"></script>
+<script type="module" src="room3d.js?v=18"></script>
 </body>
 </html>
