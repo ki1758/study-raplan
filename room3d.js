@@ -52,17 +52,17 @@ if (renderer) {
     for (let x = 90; x < 440; x += 55) { g.save(); g.translate(x, 160); g.rotate(Math.PI / 4); g.fillRect(-14, -14, 28, 28); g.fillStyle = '#9e2a2b'; g.fillRect(-6, -6, 12, 12); g.fillStyle = '#f3c74f'; g.restore(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   })();
-  const rugShape = new THREE.Shape(); { const w = 4.2, d = 2.6, r = 0.35, x = -w / 2, y = -d / 2;
+  const rugShape = new THREE.Shape(); { const w = 3.4, d = 2.0, r = 0.3, x = -w / 2, y = -d / 2;
     rugShape.moveTo(x + r, y); rugShape.lineTo(x + w - r, y); rugShape.quadraticCurveTo(x + w, y, x + w, y + r); rugShape.lineTo(x + w, y + d - r);
     rugShape.quadraticCurveTo(x + w, y + d, x + w - r, y + d); rugShape.lineTo(x + r, y + d); rugShape.quadraticCurveTo(x, y + d, x, y + d - r);
     rugShape.lineTo(x, y + r); rugShape.quadraticCurveTo(x, y, x + r, y); }
   const rugGeo = new THREE.ExtrudeGeometry(rugShape, { depth: 0.04, bevelEnabled: false });
-  { const p = rugGeo.attributes.position, uv = rugGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 2.1) / 4.2, (p.getY(i) + 1.3) / 2.6); }
+  { const p = rugGeo.attributes.position, uv = rugGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 1.7) / 3.4, (p.getY(i) + 1.0) / 2.0); }
   const rug = new THREE.Mesh(rugGeo, new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
-  rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.001, 0.2); rug.receiveShadow = true; scene.add(rug);
+  rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.001, 0.05); rug.receiveShadow = true; scene.add(rug);
   const fringeMat = new THREE.MeshStandardMaterial({ color: '#f6e7c8' });
-  for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
-    const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.8 + i * 0.144, 0.01, 0.2 + s * 1.37); scene.add(f);
+  for (let i = 0; i < 21; i++) for (const s of [-1, 1]) {
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.01, 0.14), fringeMat); f.position.set(-1.45 + i * 0.145, 0.01, 0.05 + s * 1.07); scene.add(f);
   }
 
   // ---- 가구: 밥그릇·물그릇(앞 오른쪽), 캣타워(뒤 왼쪽), 캣휠(뒤 오른쪽) ----
@@ -75,7 +75,7 @@ if (renderer) {
     const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.31, 24), T('#e8e2d6')); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.02; g.add(bottom);
     scene.add(shadowy(g)); return g;
   };
-  const foodBowl = bowl(1.55, 1.75, '#2f6fd0'), waterBowl = bowl(2.5, 1.75, '#2f9e6a');
+  const foodBowl = bowl(2.3, 1.75, '#2f6fd0'), waterBowl = bowl(-2.3, 1.75, '#2f9e6a'); // 카펫과 떨어지게 양쪽 앞
   const kibble = new THREE.Group(); foodBowl.add(kibble);
   const kMat = [T('#a0632e'), T('#7b4a22'), T('#c27a3a')];
   for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.05 + (i % 6) * 0.045; const k = new THREE.Mesh(new THREE.DodecahedronGeometry(0.055), kMat[i % 3]); k.position.set(Math.cos(a) * r, 0.1 + (i % 3) * 0.035, Math.sin(a) * r); kibble.add(k); }
@@ -226,7 +226,13 @@ if (renderer) {
 
   let W = 360, mode = 'sit', until = 0, target = new THREE.Vector3(), jumpT = -1, spin = 0, flip = 0, phase = 0, blinkAt = 0, modeT0 = 0, rollA = 0;
   const bounds = () => ({ x: Math.min(2.4, 0.8 * (W / H)), zMin: -0.9, zMax: 1.3 });
-  const pick = () => { const b = bounds(); target.set((Math.random() * 2 - 1) * b.x, 0, b.zMin + Math.random() * (b.zMax - b.zMin)); };
+  // 고양이가 가구를 뚫고 지나가지 않게: 가구 둘레(원)를 피해서 다닌다
+  const OBST = () => [[foodBowl.position.x, foodBowl.position.z, 0.45], [waterBowl.position.x, waterBowl.position.z, 0.45],
+    [tower.position.x, tower.position.z, 1.0], [wheelBase.position.x, wheelBase.position.z, 1.35], ...(churu.visible ? [[churu.position.x, churu.position.z, 0.8]] : [])];
+  const CAT_R = 0.6;
+  const blocked = (x, z) => OBST().some(([ox, oz, r]) => Math.hypot(x - ox, z - oz) < r + CAT_R);
+  const pushOut = () => { for (const [ox, oz, r] of OBST()) { const dx = cat.position.x - ox, dz = cat.position.z - oz, d = Math.hypot(dx, dz), R = r + CAT_R; if (d < R && d > 1e-4) { cat.position.x = ox + dx / d * R; cat.position.z = oz + dz / d * R; } } };
+  const pick = () => { const b = bounds(); for (let k = 0; k < 30; k++) { target.set((Math.random() * 2 - 1) * b.x, 0, b.zMin + Math.random() * (b.zMax - b.zMin)); if (!blocked(target.x, target.z)) return; } target.set(0, 0, 0.2); };
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   // 혼자 놀기: 앉기·걷기·뛰기·사냥놀이·잠·눕기·구르기·점프·식빵 자세·덤블링·하품·그루밍
@@ -297,7 +303,7 @@ if (renderer) {
     const s = act.steps[act.i]; act.t0 = now;
     if (!s) { act = null; mode = 'sit'; until = now + 2500; cat.position.y = 0; return; }
     if (s.say) say(s.say);
-    if (s.gift) { const nm = window.Pet && window.Pet.lastGift(); say(nm ? `${nm} 받았다옹! 고마워옹!` : '고마워옹! 사랑해옹~'); }
+    if (s.gift) { const nm = window.Pet && window.Pet.lastGift(); say(nm ? `${nm} 받았다옹! 3일 동안 입을게옹!` : '고마워옹! 사랑해옹~'); }
     if (s.m === 'hop') s.from = cat.position.clone();
     heartOn = s.heart ? 1 : 0;
   }
@@ -456,7 +462,7 @@ if (renderer) {
         else { jumpT += dt * 1.6; if (jumpT >= 1) { jumpT = -1; cat.rotation.y += rnd(-2, 2); } }
       }
     }
-    if (!act) { const b = bounds(); cat.position.x = Math.max(-b.x, Math.min(b.x, cat.position.x)); cat.position.z = Math.max(b.zMin, Math.min(b.zMax, cat.position.z)); cat.position.y = 0; }
+    if (!act) { const b = bounds(); cat.position.x = Math.max(-b.x, Math.min(b.x, cat.position.x)); cat.position.z = Math.max(b.zMin, Math.min(b.zMax, cat.position.z)); cat.position.y = 0; pushOut(); }
     if (wheelSpin) wheel.rotation.z += dt * 4.2;
     const k = Math.min(1, dt * 5);
     for (const key in P) P[key] = lerp(P[key], want[key], k);

@@ -476,9 +476,9 @@ function reward(b, fn) {
 window.Pet = {
   counts: () => ({ food: S.pet.food, water: S.pet.water, play: S.pet.play, snack: S.pet.snack }),
   love: () => S.pet.love | 0,
-  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(Boolean),
+  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(k => k && S.pet.got && S.pet.got[k] && P.diff(S.pet.got[k], today) < 3), // 받은 날부터 3일 동안만 입음
   secret: () => { const x = SECRETS[S.pet.claimed]; return x ? { need: x.at, name: x.name, ready: S.pet.love >= x.at } : { done: true }; },
-  claim: () => { const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; save(); return true; },
+  claim: () => { const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; if (x.k) { S.pet.got = S.pet.got || {}; S.pet.got[x.k] = today; } save(); return true; },
   lastGift: () => Pet.gift || '',
   use: k => { if (!(S.pet[k] > 0)) return false; S.pet[k]--; save(); return true; }
 };
