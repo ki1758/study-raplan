@@ -14,7 +14,14 @@ function load() {
   if (!Array.isArray(S.records)) S.records = [];
 
 }
+// 다른 창이 먼저 저장했으면(rev가 다르면) 최신 데이터를 다시 읽고 나서 바꾼다: 두 창이 서로 덮어쓰지 않게
+function fresh() {
+  try { const raw = localStorage.getItem(KEY); if (!raw) return; const o = JSON.parse(raw);
+    if ((o.rev | 0) === (S.rev | 0)) return;
+    load(); normPet(); today = P.today(); S.books.forEach(b => P.sync(b, today)); } catch (_) {}
+}
 function save() {
+  S.rev = (S.rev | 0) + 1;
   try { localStorage.setItem(KEY, JSON.stringify(S)); storeOk = true; } catch (e) { storeOk = false; }
   BK.schedule(S);
 }
@@ -289,7 +296,7 @@ function preview() {
 }
 
 function submit(e) {
-  e.preventDefault();
+  e.preventDefault(); fresh();
   const { f, err } = readForm();
   if (err) { $('f-err').textContent = err; return; }
   const b = book(editId);
@@ -476,11 +483,12 @@ function reward(b, fn) {
 window.Pet = {
   counts: () => ({ food: S.pet.food, water: S.pet.water, play: S.pet.play, snack: S.pet.snack }),
   love: () => S.pet.love | 0,
-  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(k => k && S.pet.got && S.pet.got[k] && P.diff(S.pet.got[k], today) < 3), // 받은 날부터 3일 동안만 입음
+  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(k => { const t = k && S.pet.got && S.pet.got[k]; if (!t) return false;
+    const ms = typeof t === 'number' ? t : P.parse(t).getTime(); return Date.now() - ms < 72 * 3600e3; }), // 받은 시각부터 72시간만 입음
   secret: () => { const x = SECRETS[S.pet.claimed]; return x ? { need: x.at, name: x.name, ready: S.pet.love >= x.at } : { done: true }; },
-  claim: () => { const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; if (x.k) { S.pet.got = S.pet.got || {}; S.pet.got[x.k] = today; } save(); return true; },
+  claim: () => { fresh(); const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; if (x.k) { S.pet.got = S.pet.got || {}; S.pet.got[x.k] = Date.now(); } save(); return true; },
   lastGift: () => Pet.gift || '',
-  use: k => { if (!(S.pet[k] > 0)) return false; S.pet[k]--; save(); return true; }
+  use: k => { fresh(); if (!(S.pet[k] > 0)) return false; S.pet[k]--; save(); return true; }
 };
 
 // 계획 수정 잠금: 처음 누를 때 비밀번호 4자리를 정하고, 그다음부터는 비밀번호를 맞혀야 수정 화면으로
@@ -529,6 +537,7 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
+  fresh();
   const d = t.dataset;
   if (d.v) { go(d.v); return; }
   if (d.done) {
@@ -567,7 +576,7 @@ BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
 load(); normPet();
 // 호감도 +1: 창(탭)을 완전히 닫았다가 새로 열 때만. 새로고침은 같은 세션이라 안 오른다
-try { if (!sessionStorage.getItem('study-replan.open')) { sessionStorage.setItem('study-replan.open', '1'); S.pet.love++; } } catch (_) { S.pet.love++; }
+try { if (!sessionStorage.getItem('study-replan.open')) { sessionStorage.setItem('study-replan.open', '1'); S.pet.love++; Pet.gained = 1; } } catch (_) { S.pet.love++; }
 syncAll(); render();
 // 이 기기에 기록이 없고 백업이 켜져 있으면 자동으로 되살리기
 if (!S.books.length && !S.records.length && BK.on()) BK.pull().then(r => {

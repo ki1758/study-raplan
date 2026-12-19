@@ -277,14 +277,16 @@ if (renderer) {
       { m: 'face', ang: 0 },
       { m: 'drink', dur: 5000, say: '할짝할짝 시원하다옹~', tick: t => { const s = Math.max(0.05, 1 - t); water.scale.y = s; water.position.y = 0.02 + 0.07 * s; }, end: () => { water.visible = false; } },
       { m: 'pose', p: 'sit', dur: 1500, say: '기분 좋다냥', heart: 1 }]; },
-    play: () => { const wb = wheelBase.position, tw = tower.position; return [
+    play: () => { const wb = wheelBase.position, tw = tower.position; // 캣휠과 캣타워 중 하나만 무작위로
+      return Math.random() < 0.5 ? [
       { m: 'goto', to: V(wb.x - 1.6, wb.z + 0.2), speed: 2.4, say: '놀아준다고? 신난다옹!' },
       { m: 'hop', to: V(wb.x - 0.1, wb.z, WY - WR + 0.08), h: 0.5, dur: 600 },
-      { m: 'wheel', dur: 4200, say: '다다다다닥!' },
+      { m: 'wheel', dur: 5200, say: '다다다다닥!', heart: 1 },
       { m: 'hop', to: V(wb.x - 1.7, wb.z + 0.5), h: 0.6, dur: 650 },
-      { m: 'goto', to: V(tw.x + P1.x + 1.1, tw.z + 0.6), speed: 2.4 },
+      { m: 'pose', p: 'sit', dur: 1200, say: '재밌었다냥!' }] : [
+      { m: 'goto', to: V(tw.x + P1.x + 1.1, tw.z + 0.6), speed: 2.4, say: '놀아준다고? 신난다옹!' },
       { m: 'hop', to: V(tw.x + P1.x, tw.z + P1.z, P1.y), h: 0.7, dur: 700 },
-      { m: 'perch', dur: 2600, say: '여기가 제일 높다옹!', heart: 1 },
+      { m: 'perch', dur: 3600, say: '여기가 제일 높다옹!', heart: 1 },
       { m: 'hop', to: V(tw.x + 1.4, tw.z + 1.3), h: 0.5, dur: 900 },
       { m: 'pose', p: 'sit', dur: 1200, say: '재밌었다냥!' }]; },
     pet: () => [
@@ -345,7 +347,7 @@ if (renderer) {
   ];
   let lastLine = -1, sayUntil = 0;
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.setAttribute('role', 'status');
-  const love = document.createElement('div'); love.className = 'love'; love.title = '호감도: 하루에 한 번 들어오면 1씩 올라요';
+  const love = document.createElement('div'); love.className = 'love'; love.title = '호감도: 창을 새로 열 때마다 1씩 올라요';
   function say(text) {
     let line = text;
     if (!line) {
@@ -379,8 +381,8 @@ if (renderer) {
     const c = (window.Pet && window.Pet.counts()) || {};
     menu.querySelectorAll('button:not(.pm-sec)').forEach(b => { const n = c[b.dataset.pet] | 0; b.querySelector('b').textContent = n; b.disabled = n <= 0 || !!act; });
     const sec = (window.Pet && window.Pet.secret()) || { done: true }, sb = menu.querySelector('.pm-sec');
-    sb.querySelector('.pm-sl').textContent = sec.done ? '시크릿 보상 다 모았어요' : sec.ready ? `시크릿 보상: ${sec.name}` : `시크릿 보상 (호감도 ${sec.need})`;
-    sb.querySelector('b').textContent = sec.ready ? 'OPEN' : '🔒'; sb.disabled = !sec.ready || !!act;
+    sb.querySelector('.pm-sl').textContent = sec.done ? '시크릿 보상 다 모았어요' : sec.ready ? `시크릿 보상: ${sec.name}` : `다음 보상: ${sec.name} (❤${sec.need})`;
+    sb.querySelector('b').textContent = sec.done ? '' : sec.ready ? 'OPEN' : '🔒 ' + ((window.Pet && window.Pet.love()) | 0) + '/' + sec.need; sb.disabled = !sec.ready || !!act;
     menu.hidden = false; clearTimeout(menuTimer); menuTimer = setTimeout(() => menu.hidden = true, 8000);
   }
   menu.addEventListener('click', e => {
@@ -521,6 +523,9 @@ if (renderer) {
       const bubbleOn = bubble.style.display === 'block';
       love.style.display = bubbleOn ? 'none' : 'block';
       love.style.left = Math.max(24, Math.min(box.clientWidth - 24, lx)) + 'px'; love.style.top = Math.max(26, ly) + 'px';
+      if (window.Pet && window.Pet.gained && !bubbleOn && box.clientWidth) { // 앱을 새로 열어 호감도가 오르면 +1 ❤가 떠오름
+        window.Pet.gained = 0; const p = document.createElement('i'); p.className = 'plus1'; p.textContent = '+1 ❤';
+        p.style.left = love.style.left; p.style.top = love.style.top; box.appendChild(p); setTimeout(() => p.remove(), 2200); }
     }
     if (bubble.style.display === 'block' && box) {
       head.getWorldPosition(tmp); const hc = tmp.clone().project(cam); tmp.y += 0.5; tmp.project(cam);
