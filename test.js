@@ -162,7 +162,11 @@ t('마지막 칸까지 다 체크한 날이 완독일', () => {
   assert.strictEqual(b.done, '2026-12-22');
   const S = { books: [b] };
   P.archive(S, '2026-12-22'); assert.strictEqual(S.books.length, 1);
-  P.archive(S, '2026-12-23');
+  P.archive(S, '2026-12-23'); assert.strictEqual(S.books.length, 1); // 학부모 확인·축하 전엔 그대로
+  assert.ok(!P.parentDone(b));
+  b.chunks.forEach((c, i) => P.pcheck(b, i, '2026-12-23'));
+  assert.ok(P.parentDone(b));
+  b.cheered = true; P.archive(S, '2026-12-23');
   assert.strictEqual(S.books.length, 0);
   assert.strictEqual(S.records[0].done, '2026-12-22');
   assert.strictEqual(S.records[0].studyDays, 2);
@@ -173,6 +177,10 @@ t('완독 확인(축하)하면 그날 바로 완료 기록으로', () => {
   const b = P.make({ name: 'y', unit: 'page', from: 1, to: 4, start: D0, end: P.add(D0, 1), days: ALL, fixed: false }, D0);
   P.sync(b, D0);
   P.schedule(b, D0).forEach(x => P.tick(b, D0, x.ci));
+  P.pcheck(b, 0, D0); assert.strictEqual(b.chunks[0].pc, D0);
+  P.untick(b, D0, 0); assert.strictEqual(b.chunks[0].pc, undefined); // 아이 완료를 취소하면 학부모 확인도 풀림
+  P.pcheck(b, 0, D0); assert.strictEqual(b.chunks[0].pc, undefined); // 안 한 칸은 확인 불가
+  P.tick(b, D0, 0);
   const S = { books: [b] };
   P.archive(S, D0); assert.strictEqual(S.books.length, 1);
   b.cheered = true; P.archive(S, D0);

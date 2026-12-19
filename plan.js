@@ -169,9 +169,17 @@
   P.untick = (b, today, ci) => {
     const c = b.chunks[ci];
     if (!c || c.done !== today || !c.n) return b;
-    c.done = null; delete c.plan; b.done = null; b.cheered = false; b.confirmed = false;
+    c.done = null; delete c.plan; delete c.pc; b.done = null; b.cheered = false; b.confirmed = false;
     return b;
   };
+  // 학부모 확인: 아이가 완료한 칸만 확인/취소 가능
+  P.pcheck = (b, ci, today) => {
+    const c = b.chunks[ci];
+    if (!c || !c.done || !c.n) return b;
+    if (c.pc) delete c.pc; else c.pc = today;
+    return b;
+  };
+  P.parentDone = b => b.chunks.every(c => !c.n || (c.done && c.pc));
   P.curChunk = (b, today) => (b.cur && b.cur.date === today ? b.chunks[b.cur.ci] : null);
   P.complete = (b, today) => (P.curChunk(b, today) ? P.tick(b, today, b.cur.ci) : b);
   P.undo = (b, today) => (P.curChunk(b, today) ? P.untick(b, today, b.cur.ci) : b);
@@ -246,11 +254,11 @@
     realDays: P.diff(b.start, b.done) + 1,
     studyDays: new Set(b.chunks.filter(c => c.n && c.done).map(c => c.done)).size
   });
-  // 완독을 확인(축하까지 봄)하면 바로, 확인을 안 했어도 다음 날엔 기록으로 옮기고 계획은 지움
+  // 아이 완료 + 학부모 확인 + 축하 화면까지 보면 기록으로 옮기고 계획은 지움
   P.archive = (S, today) => {
     S.records = S.records || [];
     S.books = S.books.filter(b => {
-      if (b.done && (b.done < today || b.cheered)) { S.records.push(P.record(b)); return false; }
+      if (b.done && b.cheered) { S.records.push(P.record(b)); return false; }
       return true;
     });
     return S;

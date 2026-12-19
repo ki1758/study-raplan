@@ -40,7 +40,7 @@ function vToday() {
     const c = P.curChunk(b, today);
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
-      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span></div>
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : '<span class="pwait">부모님이 확인중이예요</span>') : ''}</div>
       <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '완료'}</button>
     </div>`;
   }).join('');
@@ -49,7 +49,9 @@ function vToday() {
     ? `<div class="note"><big>오늘은 쉬는 날!</big>오늘 풀 학습지가 없어요.</div>`
     : `<div class="note"><big>아직 계획이 없어요</big>오른쪽 위 <b>계획</b>에서 문제집을 올려 주세요.</div>`;
   else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
-  return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox() + rows + note;
+  return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox()
+    + '<div class="room"><canvas id="room" aria-label="고양이와 아이가 노는 방"></canvas></div>'
+    + `<div class="qlist" id="qlist">${rows}${note}</div>`;
 }
 
 function progLine(b) {
@@ -71,13 +73,13 @@ function todayTick(b) {
 }
 
 function vProg() {
-  const on = S.books.filter(b => !b.done);
+  const on = S.books.filter(b => !b.cheered);
   return on.length ? on.map(b => {
     const p = progLine(b);
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <div class="pline"><span>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%) · ${b.fixed ? '마감 고정' : '마감 자유'}</span>${todayTick(b)}</div>
-      <div class="meta">${endLine(b)}</div></div>`;
+      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : '<span class="pwait">부모님의 진도 확인이 진행중입니다.</span>') : endLine(b)}</div></div>`;
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
 
@@ -124,20 +126,22 @@ function vBook() {
   // 칸 순서 그대로 고정: 완료한 칸은 제자리에서 진도일자 "-" + 빨간 완료일자, 취소하면 다시 계획 날짜로
   const planAt = {}; plan.forEach(x => planAt[x.ci] = x.date);
   let all = b.chunks.map((c, ci) => ({ ...c, ci })).filter(c => c.n);
-  let lead = 0; while (lead < all.length && all[lead].done && all[lead].done !== today) lead++;
+  let lead = 0; while (lead < all.length && all[lead].done && all[lead].done !== today && all[lead].pc) lead++;
   const hidden = Math.max(0, lead - 5); all = all.slice(hidden);
-  const rows = (hidden ? `<tr class="past"><td></td><td colspan="2">앞에 끝낸 ${hidden}칸은 줄였어요</td></tr>` : '') + all.map(c => {
+  const rows = (hidden ? `<tr class="past"><td></td><td></td><td colspan="2">앞에 끝낸 ${hidden}칸은 줄였어요</td></tr>` : '') + all.map(c => {
     const lab = esc(P.labelR(b, c.r));
+    const pcell = c.done ? `<td class="pcol"><button class="tick ptick${c.pc ? ' on' : ''}" data-pc="${c.ci}" aria-label="${lab} 학부모 확인${c.pc ? ' 취소' : ''}"></button></td>` : '<td class="pcol"><span class="tick off" aria-hidden="true"></span></td>';
     if (c.done) {
       const can = c.done === today;
       const pd = c.plan || c.done;
-      return `<tr class="${can ? 'today' : 'past'}"><td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} 완료</b></td><td><s class="was">${lab}</s></td></tr>`;
+      return `<tr class="${can ? 'today' : 'past'}">${pcell}<td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} 완료</b></td><td><s class="was">${lab}</s></td></tr>`;
     }
     const d = planAt[c.ci];
-    return `<tr class="${d === today ? 'today' : ''}"><td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
+    return `<tr class="${d === today ? 'today' : ''}">${pcell}<td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
   }).join('');
   const w = P.warn(b, today);
-  return `<h2>${esc(b.name)}</h2>${w ? `<p class="alert">${w === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
+  const pw = b.done && !P.parentDone(b) ? '<p class="alert pnote">부모님의 진도 확인이 진행중입니다. 아래 진도표의 <b>부모 확인</b> 칸을 모두 눌러 주세요.</p>' : '';
+  return `<h2>${esc(b.name)}</h2>${pw}${w ? `<p class="alert">${w === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
     <div class="box">
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <dl class="kv">
@@ -146,7 +150,7 @@ function vBook() {
         <dt>공부 요일</dt><dd>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·')}</dd>
         <dt>방식</dt><dd>${b.fixed ? '마감 고정 (' + dlabel(b.end) + '까지)' : '마감 자유'}</dd>
         <dt>시작일</dt><dd>${dlabel(b.start)}</dd>
-        <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + ' (완독을 확인하면 완료 기록으로 옮겨져요)' : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
+        <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + (P.parentDone(b) ? ' (축하 화면을 보면 완료 기록으로 옮겨져요)' : ' (부모님 확인 후 축하 화면이 나와요)') : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
         <dt>남은 공부일</dt><dd>${plan.length}일</dd>
       </dl>
       <div class="btns"><button class="btn" data-edit="${esc(b.id)}">계획 수정</button></div>
@@ -155,8 +159,8 @@ function vBook() {
     <p class="small">날짜를 누르면 그날 분량을 완료하거나 취소할 수 있어요. 순서와 상관없이 원하는 날 것만 먼저 완료해도 돼요.</p>
     ${cal}${selBox}
     <h2>전체 진도표</h2>
-    <p class="small">네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
-    ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
+    <p class="small">왼쪽 <b>부모 확인</b> 칸은 아이가 완료한 칸에만 누를 수 있어요. 네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
+    ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>부모<br>확인</th><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
 }
 
 const rk = x => x.id + '|' + x.done + '|' + x.name;
@@ -300,8 +304,15 @@ function render() {
     $('f-cancel').addEventListener('click', () => { const id = editId; editId = null; if (id) { bookId = id; go('book'); } else go('plan'); });
     preview();
   }
+  if (view === 'today') { const r = $('room'); if (r && root_Room()) Room.mount(r); sizeList(); }
   cheer();
 }
+const root_Room = () => typeof Room !== 'undefined';
+function sizeList() {
+  const q = $('qlist'); if (!q) return;
+  q.style.maxHeight = Math.max(180, innerHeight - q.getBoundingClientRect().top - scrollY * 0 - 14) + 'px';
+}
+addEventListener('resize', () => { if (view === 'today') { const r = $('room'); if (r && root_Room()) Room.mount(r); sizeList(); } });
 
 // 축하 화면 테마 다섯 가지 (매번 무작위)
 const THEMES = [
@@ -399,13 +410,13 @@ function confetti(th) {
 
 // 마지막 칸까지 완료되면: 먼저 확인 → 예: 축하+꽃가루 / 아니오: 마지막으로 누른 칸 취소
 function cheer() {
-  const b = S.books.find(x => x.done && !x.cheered);
+  const b = S.books.find(x => x.done && !x.cheered && (!x.confirmed || P.parentDone(x)));
   if (!b) return;
   if (!b.confirmed) {
     $('ask-n').textContent = b.name;
     $('ask').classList.add('on');
     $('ask-yes').focus();
-    $('ask-yes').onclick = () => { b.confirmed = true; save(); $('ask').classList.remove('on'); cheer(); };
+    $('ask-yes').onclick = () => { b.confirmed = true; save(); $('ask').classList.remove('on'); if (!P.parentDone(b)) { render(); toast('부모님의 진도 확인이 진행중입니다.'); } else cheer(); };
     $('ask-no').onclick = () => {
       $('ask').classList.remove('on');
       if (b.lastTick != null) P.untick(b, b.done, b.lastTick);
@@ -463,6 +474,7 @@ document.addEventListener('click', e => {
   if (d.day) { selDate = d.day; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.tick !== undefined) { const b = book(bookId), y = scrollY; P.tick(b, today, +d.tick); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : '오늘 완료로 표시했어요.'); return; }
   if (d.untick !== undefined) { const b = book(bookId), y = scrollY; P.untick(b, today, +d.untick); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
+  if (d.pc !== undefined) { const b = book(bookId), y = scrollY; P.pcheck(b, +d.pc, today); save(); render(); scrollTo(0, y); if (!b.cheered && b.done && P.parentDone(b)) return; toast(b.chunks[+d.pc].pc ? '부모님 확인 완료' : '부모님 확인을 취소했어요.'); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }
   if (d.recdel) { recAsk = true; render(); return; }
   if (d.recclear) { recSel.clear(); recAsk = false; render(); return; }
