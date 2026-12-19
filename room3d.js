@@ -33,13 +33,13 @@ if (renderer) {
   const woodTex = (() => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
     for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#d7a46d' : '#cf9a62'; g.fillRect(0, i * 32, 256, 32); g.fillStyle = '#b07b45'; g.fillRect(0, i * 32 + 31, 256, 1); g.fillRect(((i * 97) % 256), i * 32, 1, 32); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 6); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const wallMat = new THREE.MeshStandardMaterial({ color: '#f3e4c8', roughness: 1 });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), wallMat); back.position.set(0, 3, -2.6); back.receiveShadow = true; scene.add(back);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(14, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: '#e2cba3' })); base.position.set(0, 0.09, -2.57); scene.add(base);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(40, 10), wallMat); back.position.set(0, 5, -2.6); back.receiveShadow = true; scene.add(back);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(40, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: '#e2cba3' })); base.position.set(0, 0.09, -2.57); scene.add(base);
 
   // 카펫 (둥근 모서리 + 테두리 무늬 + 술)
   const rugTex = (() => {
@@ -288,7 +288,7 @@ if (renderer) {
     renderer.setSize(W, h, false);
     cam.aspect = W / h;
     cam.position.set(0, 2.9, 7.4); cam.lookAt(0, 0.75, -0.2);
-    cam.fov = W / h < 1.4 ? 48 : 38; cam.updateProjectionMatrix();
+    cam.fov = W / h < 1.4 ? 46 : W / h > 2.4 ? 30 : 36; cam.updateProjectionMatrix();
   }
 
   function mount(el) {

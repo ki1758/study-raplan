@@ -4,9 +4,9 @@ const KEY = 'study-replan.v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-const TITLES = { today: '오늘의 학습지', prog: '진도', rec: '나의 완료 기록', plan: '계획', form: '계획', book: '문제집 상세' };
+const TITLES = { today: '오늘 학습지', prog: '진도', rec: '완료 기록', plan: '계획', form: '계획', book: '문제집' };
 
-let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, recSel = new Set(), recAsk = false, today = P.today();
+let S = { books: [], records: [] }, storeOk = true, view = 'today', editId = null, bookId = null, selDate = null, delId = null, calYM = null, recSel = new Set(), recAsk = false, today = P.today();
 
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) S = JSON.parse(raw); } catch (e) { storeOk = false; }
@@ -21,7 +21,7 @@ function syncAll() { today = P.today(); S.books.forEach(b => P.sync(b, today)); 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
 const book = id => S.books.find(x => x.id === id);
 const dlabel = s => { const d = P.parse(s); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}(${DOW[d.getDay()]})`; };
-const clock = () => { const n = new Date(), h = n.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}`; };
+const clock = () => { const n = new Date(), h = n.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(n.getMinutes()).padStart(2, '0')}`; };
 const planLast = b => { const s = P.studyDays(b.start, b.end0, b.days); return s.length ? s[s.length - 1] : b.end0; };
 const nameBtn = (b, cls = 'nm') => `<button class="${cls}" data-book="${esc(b.id)}">${esc(b.name)}</button>`;
 
@@ -36,12 +36,12 @@ function vToday() {
   const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero);
   const left = list.filter(b => !P.curChunk(b, today).done).length;
   window.todayLeft = left;
-  $('score').innerHTML = list.length ? `확인 <b>${list.length - left} / ${list.length}</b>` : '';
+  $('score').innerHTML = list.length ? `오늘 완료 <b>${list.length - left} / ${list.length}</b>` : '';
   const rows = list.map((b, i) => {
     const c = P.curChunk(b, today);
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
-      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : '<span class="pwait">부모님이 확인중이예요</span>') : ''}</div>
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : '<span class="pwait">부모님이 확인 중이에요</span>') : ''}</div>
       <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '완료'}</button>
     </div>`;
   }).join('');
@@ -70,7 +70,7 @@ function endLine(b) {
 function todayTick(b) {
   const c = P.curChunk(b, today);
   if (!c || b.cur.zero) return '<span class="tday small">오늘 일정 없음</span>';
-  return `<span class="tday${c.done ? ' ok' : ''}">오늘 <b>${esc(P.labelR(b, c.r))}</b><button class="tick${c.done ? ' on' : ''}" data-done="${esc(b.id)}" aria-label="${esc(b.name)} 오늘 분량 ${c.done ? '완료 취소' : '완료'}"></button></span>`;
+  return `<span class="tday${c.done ? ' ok' : ''}">오늘 <b>${esc(P.labelR(b, c.r))}</b>${c.done ? '<em class="okt">완료</em>' : ''}<button class="tick${c.done ? ' on' : ''}" data-done="${esc(b.id)}" aria-label="${esc(b.name)} 오늘 분량 ${c.done ? '완료 취소' : '완료'}"></button></span>`;
 }
 
 function vProg() {
@@ -104,9 +104,14 @@ function vBook() {
   const first = [b.start, ...doneList.map(c => c.done)].sort()[0];
   const last = [today, ...plan.map(x => x.date)].sort().pop();
   if (!selDate || selDate < first || selDate > last) selDate = byDate[today] ? today : (plan[0] ? plan[0].date : today);
-  const short = r => r.length ? (r[0][0] === r[r.length - 1][1] ? String(r[0][0]) : r[0][0] + '~<br>' + r[r.length - 1][1]) : '';
+  const short = r => r.length ? (r[0][0] === r[r.length - 1][1] ? String(r[0][0]) : r[0][0] + '~' + r[r.length - 1][1]) : '';
 
-  const cal = calMonths(first, last).map(([y, m]) => {
+  const months = calMonths(first, last);
+  const selYM = selDate.slice(0, 7);
+  let mi = months.findIndex(([y, m]) => `${y}-${String(m + 1).padStart(2, '0')}` === (calYM || selYM));
+  if (mi < 0) mi = Math.max(0, months.findIndex(([y, m]) => `${y}-${String(m + 1).padStart(2, '0')}` === selYM));
+  const ymOf = i => `${months[i][0]}-${String(months[i][1] + 1).padStart(2, '0')}`;
+  const cal = [months[mi]].map(([y, m]) => {
     const lead = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
     let cells = '<span></span>'.repeat(lead);
     for (let d = 1; d <= n; d++) {
@@ -115,7 +120,7 @@ function vBook() {
       const txt = pl ? short(pl.r) : dn.length ? short(dn[0].r) + (dn.length > 1 ? ' 외' : '') : '';
       cells += `<button class="day${ds === today ? ' now' : ''}${ds === selDate ? ' sel' : ''}${dn.length && !pl ? ' ok' : ''}${pl ? ' has' : ''}" data-day="${ds}" aria-label="${m + 1}월 ${d}일${pl ? ' 공부 있음' : dn.length ? ' 완료' : ''}"><b>${d}</b>${txt ? `<i>${txt}</i>` : ''}</button>`;
     }
-    return `<div class="cal"><h3>${y}년 ${m + 1}월</h3><div class="grid">${DOW.map(w => `<span class="w">${w}</span>`).join('')}${cells}</div></div>`;
+    return `<div class="cal"><div class="calhd"><button class="btn ghost mv" ${mi > 0 ? `data-cal="${ymOf(mi - 1)}"` : 'disabled'} aria-label="이전 달">◀</button><h3>${y}년 ${m + 1}월</h3><button class="btn ghost mv" ${mi < months.length - 1 ? `data-cal="${ymOf(mi + 1)}"` : 'disabled'} aria-label="다음 달">▶</button></div><div class="grid">${DOW.map(w => `<span class="w">${w}</span>`).join('')}${cells}</div></div>`;
   }).join('');
 
   const sel = byDate[selDate] || [];
@@ -157,7 +162,7 @@ function vBook() {
       <div class="btns"><button class="btn" data-edit="${esc(b.id)}">계획 수정</button></div>
     </div>
     <h2>달력</h2>
-    <p class="small">날짜를 누르면 그날 분량을 완료하거나 취소할 수 있어요. 순서와 상관없이 원하는 날 것만 먼저 완료해도 돼요.</p>
+    <p class="small">날짜를 누르면 그날 분량을 완료하거나 취소할 수 있어요. ◀ ▶로 달을 넘겨요.</p>
     ${cal}${selBox}
     <h2>전체 진도표</h2>
     <p class="small">왼쪽 <b>부모 확인</b> 칸은 아이가 완료한 칸에만 누를 수 있어요. 네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
@@ -170,7 +175,7 @@ function vRec() {
   if (!r.length) return '<p class="note"><big>아직 완료 기록이 없어요</big>문제집을 끝까지 풀면 여기에 쌓여요.</p>';
   const word = x => x.unit === 'count' ? '문제' : '쪽';
   return `<p class="small">지금까지 끝낸 문제집 <b>${r.length}권</b> · 공부한 날 모두 <b>${r.reduce((a, x) => a + x.studyDays, 0)}일</b></p>
-  <div class="rec">${r.map(x => `<div class="box"><span class="stamp">완독</span><label class="rsel"><input type="checkbox" data-rsel="${esc(rk(x))}"${recSel.has(rk(x)) ? ' checked' : ''}> 선택</label><h3>${esc(x.name)}</h3>
+  <div class="rec">${r.map(x => `<div class="box"><span class="stamp">완독</span><h3>${esc(x.name)}</h3>
     <dl class="kv">
       <dt>시작일</dt><dd>${dlabel(x.start)}</dd>
       <dt>완료일</dt><dd>${dlabel(x.done)}</dd>
@@ -178,7 +183,7 @@ function vRec() {
       <dt>실제 걸린 기간</dt><dd>${x.realDays}일${x.realDays > x.planDays ? ` <span class="late">(+${x.realDays - x.planDays})</span>` : x.realDays < x.planDays ? ` (${x.planDays - x.realDays}일 빠름)` : ''}</dd>
       <dt>실제 공부한 날</dt><dd>${x.studyDays}일</dd>
       <dt>분량</dt><dd>${x.amount}${word(x)}</dd>
-    </dl></div>`).join('')}</div>
+    </dl><label class="rsel"><input type="checkbox" data-rsel="${esc(rk(x))}"${recSel.has(rk(x)) ? ' checked' : ''}> 삭제할 기록으로 선택</label></div>`).join('')}</div>
   ${recSel.size ? `<div class="delbar"><span>${recSel.size}개 선택${recAsk ? ' · 지우면 되돌릴 수 없어요' : ''}</span><span class="btns">${recAsk
     ? `<button class="btn red" data-recdelok="1">정말 삭제</button><button class="btn ghost" data-recclear="1">취소</button>`
     : `<button class="btn red" data-recdel="1">선택 삭제</button><button class="btn ghost" data-recclear="1">선택 해제</button>`}</span></div>` : ''}`;
@@ -186,13 +191,13 @@ function vRec() {
 
 function vPlan() {
   const list = S.books.map(b => `<div class="q"><div class="body">${nameBtn(b)}
-      <span class="small">${esc(P.label(b, b.from, b.to))} · ${dlabel(b.start)}~${dlabel(b.end)} · ${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('')} · ${b.fixed ? '마감 고정' : '마감 자유'}</span></div>
-      <button class="btn ghost" data-edit="${esc(b.id)}">수정</button>
-      ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}
+      <span class="pinfo"><span>${esc(P.label(b, b.from, b.to))}</span><span>${dlabel(b.start)} ~ ${dlabel(b.end)}</span><span>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('')} · ${b.fixed ? '마감 고정' : '마감 자유'}</span></span>
+      <span class="btns pbtn"><button class="btn ghost" data-edit="${esc(b.id)}">수정</button>
+      ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}</span></div>
     </div>`).join('');
   return warnBox() + `<div class="btns"><button class="btn" id="add">+ 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
-    <h2>자동 백업 (GitHub)</h2>
+    <details class="parent"${BK.on() ? '' : ''}><summary>부모님 설정 · 자동 백업</summary>
     <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
     <div class="box">
       <p>상태: <b id="bk-st">${esc(BK.status)}</b>${BK.on() ? ` · ${esc(BK.repo())}` : ''}</p>
@@ -201,7 +206,7 @@ function vPlan() {
       <label for="bk-tok">GitHub 토큰</label><input id="bk-tok" type="password" autocomplete="off" placeholder="github_pat_로 시작">
       <div class="err" id="bk-err" role="alert"></div>
       <div class="btns"><button class="btn" id="bk-on">자동 백업 켜기</button></div>`}
-    </div>`;
+    </div></details>`;
 }
 
 function vForm() {
@@ -290,10 +295,10 @@ function submit(e) {
 }
 
 function render() {
-  $('date').textContent = (() => { const d = P.parse(today); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`; })();
+  $('date').textContent = (() => { const d = P.parse(today); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}(${DOW[d.getDay()]})`; })();
   $('clock').textContent = clock();
   $('score').innerHTML = '';
-  ['prog', 'rec', 'plan'].forEach(v => $('t-' + v).setAttribute('aria-current', view === v || (v === 'plan' && view === 'form') ? 'page' : 'false'));
+  ['today', 'prog', 'rec', 'plan'].forEach(v => $('t-' + v).setAttribute('aria-current', view === v || (v === 'plan' && view === 'form') ? 'page' : 'false'));
   $('title').textContent = TITLES[view];
   $('main').innerHTML = { prog: vProg, rec: vRec, plan: vPlan, form: vForm, book: vBook }[view]?.() ?? vToday();
   if (view === 'form') {
@@ -464,15 +469,16 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
   const d = t.dataset;
-  if (d.v) { go(view === d.v || (d.v === 'plan' && view === 'form') ? 'today' : d.v); return; }
+  if (d.v) { go(d.v); return; }
   if (d.done) {
     const b = book(d.done);
     const y = scrollY;
     if (P.curChunk(b, today).done) { P.undo(b, today); toast('완료를 취소했어요.'); } else { P.complete(b, today); if (view !== 'today') toast('오늘 분량을 완료했어요.'); }
     save(); render(); scrollTo(0, y); return;
   }
-  if (d.book) { bookId = d.book; selDate = null; go('book'); return; }
-  if (d.day) { selDate = d.day; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.book) { bookId = d.book; selDate = null; calYM = null; go('book'); return; }
+  if (d.day) { selDate = d.day; calYM = null; const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.cal) { calYM = d.cal; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.tick !== undefined) { const b = book(bookId), y = scrollY; P.tick(b, today, +d.tick); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : '오늘 완료로 표시했어요.'); return; }
   if (d.untick !== undefined) { const b = book(bookId), y = scrollY; P.untick(b, today, +d.untick); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
   if (d.pc !== undefined) { const b = book(bookId), y = scrollY; P.pcheck(b, +d.pc, today); save(); render(); scrollTo(0, y); if (!b.cheered && b.done && P.parentDone(b)) return; toast(b.chunks[+d.pc].pc ? '부모님 확인 완료' : '부모님 확인을 취소했어요.'); return; }
