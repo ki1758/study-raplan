@@ -565,7 +565,10 @@ document.addEventListener('click', e => {
 addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
 
-load(); normPet(); S.pet.love++; /* 앱을 켤 때마다 호감도 +1 */ syncAll(); render();
+load(); normPet();
+// 호감도 +1: 창(탭)을 완전히 닫았다가 새로 열 때만. 새로고침은 같은 세션이라 안 오른다
+try { if (!sessionStorage.getItem('study-replan.open')) { sessionStorage.setItem('study-replan.open', '1'); S.pet.love++; } } catch (_) { S.pet.love++; }
+syncAll(); render();
 // 이 기기에 기록이 없고 백업이 켜져 있으면 자동으로 되살리기
 if (!S.books.length && !S.records.length && BK.on()) BK.pull().then(r => {
   if (r && Array.isArray(r.books) && !S.books.length && !S.records.length) { S = { books: r.books, records: r.records || [] }; syncAll(); render(); toast('백업에서 기록을 되살렸어요.'); }

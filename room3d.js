@@ -166,9 +166,15 @@ if (renderer) {
   const acc = {};
   { const red = M('#e0402f'), gold = new THREE.MeshStandardMaterial({ color: '#f5c542', metalness: 0.6, roughness: 0.3 });
     const g = new THREE.Group(); // 이름표: 빨간 목걸이 + 금색 발바닥 이름표
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 24), red); collar.rotation.x = Math.PI / 2 - 0.55; g.add(collar);
-    const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), gold); tag.rotation.x = Math.PI / 2 - 0.3; tag.position.set(0, -0.12, 0.2); g.add(tag);
-    g.position.set(0, 0.2, 0.4); body.add(g); acc.tag = g;
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 10, 28), red); collar.rotation.x = Math.PI / 2 - 0.35; g.add(collar);
+    const tagTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+      x.fillStyle = '#f5c542'; x.beginPath(); x.arc(64, 64, 62, 0, 7); x.fill(); x.strokeStyle = '#b8860b'; x.lineWidth = 8; x.stroke();
+      x.fillStyle = '#8a4b14'; x.beginPath(); x.ellipse(64, 78, 22, 18, 0, 0, 7); x.fill();
+      for (const [px, py] of [[34, 50], [52, 36], [76, 36], [94, 50]]) { x.beginPath(); x.ellipse(px, py, 9, 11, 0, 0, 7); x.fill(); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const tag = new THREE.Mesh(new THREE.CircleGeometry(0.11, 28), new THREE.MeshBasicMaterial({ map: tagTex })); tag.position.set(0, -0.28, 0.21); tag.rotation.x = -0.15; g.add(tag);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.012, 6, 12), gold); ring.position.set(0, -0.16, 0.2); g.add(ring);
+    g.position.set(0, 0.2, 0.42); body.add(g); acc.tag = g; // 이름표: 빨간 목걸이 + 발바닥 그림 금색 이름표
     const sockMat = M('#7ec8f0'); acc.socks = { visible: false, set on(v) { paws.forEach(p => p.material = v ? sockMat : white); } };
     const hat = new THREE.Group(); // 모자: 파란 털모자 + 방울
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 20), M('#2f6fd0')); cone.position.y = 0.17; hat.add(cone);
