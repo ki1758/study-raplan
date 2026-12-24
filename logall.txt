@@ -1,0 +1,383 @@
+12-24 23:20:29.951   193   193 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 23:20:29.951   193   193 I lowmemorykiller: Process polling is supported
+12-24 23:20:34.025   347   347 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-24 23:20:34.033   347   347 I AndroidRuntime: Using default boot image
+12-24 23:20:34.033   347   347 I AndroidRuntime: Leaving lock profiling enabled
+12-24 23:20:45.351   193   193 I lowmemorykiller: lmkd data connection established
+12-24 23:20:50.786   889   889 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 23:20:50.830   546   580 I am_proc_died: [0,889,WebViewLoader-x86_64,-700,0]
+12-24 23:21:02.465   546   616 I am_kill : [0,1706,com.google.android.sdksetup,0,change com.google.android.sdksetup]
+12-24 23:21:06.407  1945  2412 I dvm_lock_sample: [com.google.android.youtube,0,cronet8-4,69,PG,-1,aymb org.chromium.net.impl.CronetUrlRequestContext.b(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor, int, java.util.Collection, boolean, boolean, boolean, boolean, int, boolean, int, org.chromium.net.RequestFinishedInfo$Listener, int),-,3,void aykj.run(),13]
+12-24 23:21:11.925   546   580 I am_kill : [0,1110,com.google.android.setupwizard,925,empty #17]
+12-24 23:21:12.014   546  2571 I am_proc_died: [0,1110,com.google.android.setupwizard,925,19]
+12-24 23:21:12.222   546   580 I am_kill : [0,1037,com.android.settings:CryptKeeper,985,empty #17]
+12-24 23:21:12.236   546  1224 I am_proc_died: [0,1037,com.android.settings:CryptKeeper,985,19]
+12-24 23:21:12.605   546   580 I am_kill : [0,1551,com.android.carrierconfig,975,empty #17]
+12-24 23:21:12.621   546  2547 I am_proc_died: [0,1551,com.android.carrierconfig,975,19]
+12-24 23:21:13.309   546  2568 I am_kill : [0,1691,com.android.printspooler,975,empty #17]
+12-24 23:21:13.343   546  2279 I am_proc_died: [0,1691,com.android.printspooler,975,19]
+12-24 23:21:13.856   546  2560 I am_kill : [0,2054,com.google.android.deskclock,975,empty #17]
+12-24 23:21:13.873   546  1761 I am_proc_died: [0,2054,com.google.android.deskclock,975,19]
+12-24 23:21:13.923   546   616 I am_kill : [0,2192,com.google.android.syncadapters.contacts,700,change com.google.android.syncadapters.contacts]
+12-24 23:21:14.666   546  1868 I am_kill : [0,1780,com.android.keychain,975,empty #17]
+12-24 23:21:14.679   546  2570 I am_proc_died: [0,1780,com.android.keychain,975,19]
+12-24 23:21:14.752   546  2570 I am_kill : [0,2105,com.android.localtransport,975,empty #17]
+12-24 23:21:14.807   546  1761 I am_proc_died: [0,2105,com.android.localtransport,975,19]
+12-24 23:21:15.331   546   616 I am_kill : [0,3257,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-24 23:21:16.308   546  2145 I am_kill : [0,2306,com.android.carrierdefaultapp,975,empty #17]
+12-24 23:21:16.317   546  1760 I am_proc_died: [0,2306,com.android.carrierdefaultapp,975,19]
+12-24 23:21:16.370   546  2145 I am_kill : [0,1910,com.google.android.apps.youtube.music,945,empty #17]
+12-24 23:21:16.412   546  2145 I am_proc_died: [0,1910,com.google.android.apps.youtube.music,945,19]
+12-24 23:21:16.454   546  1777 I am_kill : [0,1945,com.google.android.youtube,985,empty #17]
+12-24 23:21:16.511   546   616 I am_kill : [0,3676,com.android.nfc,0,change com.android.nfc]
+12-24 23:21:16.530   546  2560 I am_kill : [0,3055,com.google.android.partnersetup,935,empty #17]
+12-24 23:21:16.544   546  1761 I am_proc_died: [0,3055,com.google.android.partnersetup,935,19]
+12-24 23:21:16.592   546   797 I am_proc_died: [0,1945,com.google.android.youtube,985,19]
+12-24 23:21:16.768   546   678 I am_kill : [0,3312,com.google.android.documentsui,925,empty #17]
+12-24 23:21:16.798   546   967 I am_proc_died: [0,3312,com.google.android.documentsui,925,19]
+12-24 23:21:18.126   546   678 I am_kill : [0,3107,com.android.externalstorage,985,empty #17]
+12-24 23:21:18.134   546   797 I am_proc_died: [0,3107,com.android.externalstorage,985,19]
+12-24 23:21:21.133   546  1859 I am_kill : [0,3396,com.android.traceur,975,empty #17]
+12-24 23:21:21.140   546   802 I am_proc_died: [0,3396,com.android.traceur,975,19]
+12-24 23:21:21.238  3969  3990 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 23:21:21.256   546  1761 I am_proc_died: [0,3969,com.google.android.apps.maps:server_recovery_process,905,19]
+12-24 23:21:23.034   546   967 I am_kill : [0,3525,com.google.android.calendar,925,empty #17]
+12-24 23:21:23.065   546  2145 I am_proc_died: [0,3525,com.google.android.calendar,925,19]
+12-24 23:21:24.106  1932  4151 W earchbox:searc: Long monitor contention with owner ThreadPoolForeg (4152) at org.chromium.net.AndroidCertVerifyResult dx.b(byte[][], java.lang.String, java.lang.String)(:com.google.android.gms.dynamite_cronetdynamite@225014047@22.50.14 (190800-0):36) waiters=0 in org.chromium.net.AndroidCertVerifyResult dx.b(byte[][], java.lang.String, java.lang.String) for 167ms
+12-24 23:21:24.107  1932  4151 I dvm_lock_sample: [com.google.android.googlequickse,0,ThreadPoolForeg,167,:com.google.android.gms.dynamite_cronetdynamite@225014047@22.50.14 (190800-0),13,org.chromium.net.AndroidCertVerifyResult dx.b(byte[][], java.lang.String, java.lang.String),-,36,org.chromium.net.AndroidCertVerifyResult dx.b(byte[][], java.lang.String, java.lang.String),33]
+12-24 23:21:25.734   546  1760 I am_kill : [0,3606,com.android.camera2,985,empty #17]
+12-24 23:21:25.743   546  2287 I am_proc_died: [0,3606,com.android.camera2,985,19]
+12-24 23:21:25.822   546  1760 I am_kill : [0,3630,com.android.contacts,975,empty #17]
+12-24 23:21:25.868   546  1760 I am_proc_died: [0,3630,com.android.contacts,975,19]
+12-24 23:21:25.962   546   678 I am_kill : [0,3651,com.android.dynsystem,985,empty #17]
+12-24 23:21:25.971   546  1760 I am_proc_died: [0,3651,com.android.dynsystem,985,19]
+12-24 23:21:26.051   546   616 I am_kill : [0,2326,com.google.android.gm,0,change com.google.android.gm]
+12-24 23:21:26.630   546   596 I am_proc_start: [0,4592,10118,com.android.chrome,service,{com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}]
+12-24 23:21:26.631   546   596 I ActivityManager: Start proc 4592:com.android.chrome/u0a118 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-24 23:21:26.742   546  2547 I am_kill : [0,2900,com.android.managedprovisioning,975,empty #17]
+12-24 23:21:26.749   546  2547 I am_proc_died: [0,2900,com.android.managedprovisioning,975,19]
+12-24 23:21:28.646  1146  1351 I bqwi    : Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-24 23:21:28.838   546  1203 I am_kill : [0,1406,com.android.cellbroadcastreceiver,985,empty #17]
+12-24 23:21:28.856   546   802 I am_proc_died: [0,1406,com.android.cellbroadcastreceiver,985,19]
+12-24 23:21:28.944   546  1203 I am_kill : [0,3670,com.android.dynsystem:dynsystem,975,empty #17]
+12-24 23:21:28.976   546   678 I am_proc_died: [0,3670,com.android.dynsystem:dynsystem,975,19]
+12-24 23:21:29.019   546   678 I am_kill : [0,2737,com.android.imsserviceentitlement,975,empty #17]
+12-24 23:21:29.075   546  1859 I am_proc_died: [0,2737,com.android.imsserviceentitlement,975,19]
+12-24 23:21:29.537   546  2293 I am_kill : [0,1180,com.android.settings,975,empty #17]
+12-24 23:21:29.558   546  2293 I am_proc_died: [0,1180,com.android.settings,975,19]
+12-24 23:21:29.626   546   579 I am_kill : [0,3745,com.android.shell,975,empty #17]
+12-24 23:21:29.637   546  2547 I am_proc_died: [0,3745,com.android.shell,975,19]
+12-24 23:21:29.850   546  2293 I am_kill : [0,3765,com.google.android.apps.maps,955,empty #17]
+12-24 23:21:29.862   546  2547 I am_proc_died: [0,3765,com.google.android.apps.maps,955,19]
+12-24 23:21:29.899   546  2559 I am_kill : [0,3366,com.google.android.apps.docs,945,empty #17]
+12-24 23:21:29.923   546  2547 I am_proc_died: [0,3366,com.google.android.apps.docs,945,19]
+12-24 23:21:30.091   546   579 I am_kill : [0,4064,com.google.android.apps.wallpaper,975,empty #17]
+12-24 23:21:30.106   546  2547 I am_proc_died: [0,4064,com.google.android.apps.wallpaper,975,19]
+12-24 23:21:30.200   546   797 I am_kill : [0,3856,com.google.android.apps.messaging:rcs,945,empty #17]
+12-24 23:21:30.249   546  1958 I am_proc_died: [0,3856,com.google.android.apps.messaging:rcs,945,19]
+12-24 23:21:30.722   546  1224 I am_kill : [0,3130,com.google.android.apps.photos,955,empty #17]
+12-24 23:21:30.731   546  1224 I am_proc_died: [0,3130,com.google.android.apps.photos,955,19]
+12-24 23:21:31.140   546   579 I am_kill : [0,4130,com.google.android.apps.youtube.music,955,empty #17]
+12-24 23:21:31.149   546  1859 I am_proc_died: [0,4130,com.google.android.apps.youtube.music,955,19]
+12-24 23:21:31.448   546  2560 I am_kill : [0,1383,com.google.android.cellbroadcastreceiver,985,empty #17]
+12-24 23:21:31.463   546  1958 I am_proc_died: [0,1383,com.google.android.cellbroadcastreceiver,985,19]
+12-24 23:21:32.525   546   943 I am_kill : [0,4417,com.google.android.configupdater,975,empty #17]
+12-24 23:21:32.553   546   802 I am_proc_died: [0,4417,com.google.android.configupdater,975,19]
+12-24 23:21:33.290   546   616 V BackupManagerService: [UserID:0] restoreAtInstall pkg=io.github.ki1758.studyraplan token=1 restoreSet=0
+12-24 23:21:33.312  1677  1677 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.ki1758.studyraplan. Reason: package android.intent.action.PACKAGE_ADDED
+12-24 23:21:33.316  1656  1656 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) }
+12-24 23:21:33.321   810   810 D MediaPlayerList: Name of package changed: io.github.ki1758.studyraplan
+12-24 23:21:33.330  1027  1027 D ImsResolver: maybeAddedImsService, packageName: io.github.ki1758.studyraplan
+12-24 23:21:33.342   546   546 I notification_cancel_all: [1000,546,io.github.ki1758.studyraplan,0,0,0,5,NULL]
+12-24 23:21:33.353   546  2558 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.ki1758.studyraplan/.MainActivity} from uid 0
+12-24 23:21:33.384   546  2558 I wm_create_activity: [0,124062157,13,io.github.ki1758.studyraplan/.MainActivity,NULL,NULL,NULL,268435456]
+12-24 23:21:33.387   825   882 D StartingSurfaceDrawer: addSplashScreen io.github.ki1758.studyraplan theme=7f0e0007 task=13 suggestType=1
+12-24 23:21:33.432   546   596 I am_proc_start: [0,5215,10145,io.github.ki1758.studyraplan,pre-top-activity,{io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}]
+12-24 23:21:33.432   546   596 I ActivityManager: Start proc 5215:io.github.ki1758.studyraplan/u0a145 for pre-top-activity {io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+12-24 23:21:33.780   546  2562 I am_proc_bound: [0,5215,io.github.ki1758.studyraplan]
+12-24 23:21:33.792   546  2562 I wm_restart_activity: [0,124062157,13,io.github.ki1758.studyraplan/.MainActivity]
+12-24 23:21:33.793   546  2562 I wm_set_resumed_activity: [0,io.github.ki1758.studyraplan/.MainActivity,minimalResumeActivityLocked]
+12-24 23:21:33.955   546   584 D CompanionDeviceManagerService: onPackageModified(packageName = io.github.ki1758.studyraplan)
+12-24 23:21:33.968   810   810 D MediaPlayerList: Name of package changed: io.github.ki1758.studyraplan
+12-24 23:21:34.030  1027  1027 D ImsResolver: maybeAddedImsService, packageName: io.github.ki1758.studyraplan
+12-24 23:21:34.069  1146  5181 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-24 23:21:34.071  1146  2950 I FontLog : Package io.github.ki1758.studyraplan has no metadata [CONTEXT service_id=132 ]
+12-24 23:21:34.071  1146  2950 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-24 23:21:34.130  1146  5104 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:io.github.ki1758.studyraplan flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 23:21:34.136  5215  5215 V GraphicsEnvironment: ANGLE Developer option for 'io.github.ki1758.studyraplan' set to: 'default'
+12-24 23:21:34.510  5215  5347 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.ki1758.studyraplan/app_webview/variations_seed_new"
+12-24 23:21:34.510  5215  5347 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.ki1758.studyraplan/app_webview/variations_seed"
+12-24 23:21:34.527   546   596 I am_proc_start: [0,5350,10109,com.google.android.webview:webview_service,service,{com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}]
+12-24 23:21:34.527   546   596 I ActivityManager: Start proc 5350:com.google.android.webview:webview_service/u0a109 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-24 23:21:34.551  5215  5363 W chromium: [WARNING:dns_config_service_android.cc(153)] Failed to read DnsConfig.
+12-24 23:21:34.574   546   596 I am_proc_start: [0,5383,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-24 23:21:34.574   546   596 I ActivityManager: Start proc 5383:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 23:21:34.594   546  2571 I am_proc_bound: [0,5383,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0]
+12-24 23:21:34.763   546  1777 I sysui_multi_action: [757,856,758,1,806,io.github.ki1758.studyraplan,857,default,858,3]
+12-24 23:21:34.818   193   193 I lowmemorykiller: lmkd data connection established
+12-24 23:21:34.834  5215  5215 I wm_on_create_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performCreate]
+12-24 23:21:34.840  5215  5215 I wm_on_start_called: [124062157,io.github.ki1758.studyraplan.MainActivity,handleStartActivity]
+12-24 23:21:34.843  5215  5215 I wm_on_resume_called: [124062157,io.github.ki1758.studyraplan.MainActivity,RESUME_ACTIVITY]
+12-24 23:21:34.867   193   193 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-24 23:21:34.867   193   193 I lowmemorykiller: Properties reinitilized
+12-24 23:21:34.869  5446  5446 I lowmemorykiller: lmkd updated properties successfully
+12-24 23:21:34.870   193   193 I lowmemorykiller: lmkd data connection dropped
+12-24 23:21:34.870   193   193 I lowmemorykiller: closing lmkd data connection
+12-24 23:21:34.871  5215  5215 I wm_on_top_resumed_gained_called: [124062157,io.github.ki1758.studyraplan.MainActivity,topStateChangedWhenResumed]
+12-24 23:21:34.963   546   588 I input_focus: [Focus request e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity,reason=UpdateInputWindows]
+12-24 23:21:35.076   546  2549 I am_kill : [0,4461,com.google.android.deskclock,975,empty #17]
+12-24 23:21:35.089   546  2570 I am_proc_died: [0,4461,com.google.android.deskclock,975,19]
+12-24 23:21:35.261   546   664 I input_focus: [Focus entering e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-24 23:21:35.261   546   584 I sysui_multi_action: [319,433,321,401,322,1898,325,69,757,761,758,7,759,1,806,io.github.ki1758.studyraplan,871,io.github.ki1758.studyraplan.MainActivity,904,com.android.shell,905,0,945,449,1320,12,1321,1]
+12-24 23:21:35.261   546   584 I wm_activity_launch_time: [0,124062157,io.github.ki1758.studyraplan/.MainActivity,1898]
+12-24 23:21:35.261   546   584 I ActivityTaskManager: Displayed io.github.ki1758.studyraplan/.MainActivity: +1s898ms
+12-24 23:21:35.321   546   579 W InputManager-JNI: Input channel object 'fa47ed7 Splash Screen io.github.ki1758.studyraplan (client)' was disposed without first being removed with the input manager!
+12-24 23:21:35.602   546   546 I am_kill : [0,4592,com.android.chrome,975,empty #17]
+12-24 23:21:35.613   546  1761 I am_proc_died: [0,4592,com.android.chrome,975,19]
+12-24 23:21:36.979   546   950 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-24 23:21:36.979   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-24 23:21:36.979   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-24 23:21:36.979   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 23:21:36.979   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-24 23:21:37.005  1146  2779 I Fitness : OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:io.github.ki1758.studyraplan flg=0x5000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-24 23:21:37.609   546  2570 I am_proc_died: [0,1265,com.google.android.gms,0,3]
+12-24 23:21:37.682   546   580 I am_proc_died: [0,1146,com.google.android.gms.persistent,0,3]
+12-24 23:21:38.043   546  2559 I am_proc_died: [0,4503,com.google.android.gm,0,5]
+12-24 23:21:40.156  5215  5784 D ProfileInstaller: Installing profile for io.github.ki1758.studyraplan
+12-24 23:21:43.839   546   594 I am_pss  : [5215,10145,io.github.ki1758.studyraplan,99612672,72183808,0,235147264,0,2,2]
+12-24 23:21:47.040  5979  6022 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-24 23:21:47.111   193   193 W lowmemorykiller: Failed to open /proc/5979/oom_score_adj; errno=2: process 5979 might have been killed
+12-24 23:21:47.151   546  2278 I am_proc_died: [0,5979,com.google.android.apps.maps:server_recovery_process,0,11]
+12-24 23:21:47.632   546  2278 I am_kill : [0,4671,com.google.android.onetimeinitializer,975,empty #17]
+12-24 23:21:47.689   546  2562 I am_proc_died: [0,4671,com.google.android.onetimeinitializer,975,19]
+12-24 23:21:47.906   546   664 I input_interaction: Interaction with: e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server), PointerEventDispatcher0 (server), 
+12-24 23:21:53.850   546   594 I am_pss  : [5215,10145,io.github.ki1758.studyraplan,101789696,74477568,0,237973504,0,2,6]
+12-24 23:21:54.834   546   802 I sysui_multi_action: [757,856,758,1,806,io.github.ki1758.studyraplan,857,today,858,4]
+12-24 23:21:55.105   546   648 I am_kill : [0,4757,com.google.android.projection.gearhead:shared,985,empty #17]
+12-24 23:21:55.113   546   594 I am_pss  : [5383,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,86780928,59338752,0,204529664,0,3,3]
+12-24 23:21:55.118   546   797 I am_proc_died: [0,4757,com.google.android.projection.gearhead:shared,985,19]
+12-24 23:21:57.120   546   797 I am_kill : [0,3207,com.android.providers.calendar,975,empty #17]
+12-24 23:21:57.126   546  2287 I am_proc_died: [0,3207,com.android.providers.calendar,975,19]
+12-24 23:22:00.212   546   546 I notification_enqueue: [10145,5215,io.github.ki1758.studyraplan,7099,NULL,0,Notification(channel=today shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x18 color=0xff2f6fd0 vis=PRIVATE),0]
+12-24 23:22:00.213   546   546 I sysui_multi_action: [757,1501,758,1,793,2,794,0,795,2,796,7099,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,0]
+12-24 23:22:00.224   825   825 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.ki1758.studyraplan|7099|null|10145
+12-24 23:22:00.229   825   825 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|io.github.ki1758.studyraplan|7099|null|10145
+12-24 23:22:00.229   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-24 23:22:00.254   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7099|null|10145,1]
+12-24 23:22:00.945   546  1761 I sysui_multi_action: [757,128,758,1,793,734,794,0,795,734,796,7099,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,732,1688,1]
+12-24 23:22:00.945   546  1761 I notification_visibility: [0|io.github.ki1758.studyraplan|7099|null|10145,1,734,734,0,0]
+12-24 23:22:02.298   546   797 I sysui_multi_action: [757,128,758,2,793,2087,794,1353,795,2087,796,7099,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,2085,1688,1]
+12-24 23:22:02.298   546   797 I notification_visibility: [0|io.github.ki1758.studyraplan|7099|null|10145,0,2087,2087,0,0]
+12-24 23:22:02.373   546   664 I input_focus: [Focus leaving e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=setFocusedWindow]
+12-24 23:22:02.868   546  2558 I sysui_multi_action: [757,128,758,1,793,2657,794,0,795,2657,796,7099,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,2655,1688,1]
+12-24 23:22:02.868   546  2558 I notification_visibility: [0|io.github.ki1758.studyraplan|7099|null|10145,1,2657,2657,0,0]
+12-24 23:22:04.047   546   588 I input_focus: [Focus request e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity,reason=UpdateInputWindows]
+12-24 23:22:04.060   546   664 I input_focus: [Focus entering e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=setFocusedWindow]
+12-24 23:22:05.945   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7099|null|10145,0]
+12-24 23:22:06.051   546  1958 I ActivityTaskManager: moveTaskToBack: Task{ba05d63 #13 type=standard A=10145:io.github.ki1758.studyraplan U=0 visible=true mode=fullscreen translucent=false sz=1}
+12-24 23:22:06.058   546  1958 I wm_add_to_stopping: [0,124062157,io.github.ki1758.studyraplan/.MainActivity,makeInvisible]
+12-24 23:22:06.058   546  1958 I wm_pause_activity: [0,124062157,io.github.ki1758.studyraplan/.MainActivity,userLeaving=false,pauseBackTasks]
+12-24 23:22:06.064  5215  5215 I wm_on_top_resumed_lost_called: [124062157,io.github.ki1758.studyraplan.MainActivity,topStateChangedWhenResumed]
+12-24 23:22:06.074  5215  5215 I wm_on_paused_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performPause]
+12-24 23:22:06.103   546   664 I input_focus: [Focus leaving e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=NO_WINDOW]
+12-24 23:22:06.443   546  2568 I sysui_multi_action: [757,128,758,2,793,6232,794,3575,795,6232,796,7099,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,6230,1688,1]
+12-24 23:22:06.443   546  2568 I notification_visibility: [0|io.github.ki1758.studyraplan|7099|null|10145,0,6232,6232,0,0]
+12-24 23:22:06.553   546   587 I wm_stop_activity: [0,124062157,io.github.ki1758.studyraplan/.MainActivity]
+12-24 23:22:06.784  5215  5215 I wm_on_stop_called: [124062157,io.github.ki1758.studyraplan.MainActivity,STOP_ACTIVITY_ITEM]
+12-24 23:22:07.669   546   546 I sysui_multi_action: [757,128,758,5,759,9,793,7458,794,4801,795,7458,796,7099,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,7456,1688,1]
+12-24 23:22:07.669   546   546 I notification_canceled: [0|io.github.ki1758.studyraplan|7099|null|10145,9,7458,7458,4801,-1,-1,NULL]
+12-24 23:22:07.675   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-26 07:59:30.508   546  2549 I am_kill : [0,1880,android.process.media,985,empty #17]
+12-26 07:59:30.536   546  2293 I am_proc_died: [0,1880,android.process.media,985,19]
+12-26 07:59:34.169   546  2293 I am_kill : [0,5350,com.google.android.webview:webview_service,975,empty #17]
+12-26 07:59:34.173   546  2293 I am_proc_died: [0,5350,com.google.android.webview:webview_service,975,19]
+12-26 07:59:40.148   546   579 I am_kill : [0,4691,com.google.android.packageinstaller,975,empty #17]
+12-26 07:59:40.153   546  2549 I am_proc_died: [0,4691,com.google.android.packageinstaller,975,19]
+12-26 07:59:45.176   546  2558 I am_kill : [0,4708,com.google.android.partnersetup,975,empty #17]
+12-26 07:59:45.180   546  2558 I am_proc_died: [0,4708,com.google.android.partnersetup,975,19]
+12-26 07:59:48.847   546   594 I am_pss  : [5215,10145,io.github.ki1758.studyraplan,103300096,74498048,0,240082944,0,15,4]
+12-26 07:59:48.856   546   546 I notification_enqueue: [10145,5215,io.github.ki1758.studyraplan,7067,NULL,0,Notification(channel=today shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x18 color=0xff2f6fd0 vis=PRIVATE),0]
+12-26 07:59:48.856   546   546 I sysui_multi_action: [757,1501,758,1,793,1,794,0,795,1,796,7067,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,0]
+12-26 07:59:48.864   825   825 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.ki1758.studyraplan|7067|null|10145
+12-26 07:59:48.865   825   825 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|io.github.ki1758.studyraplan|7067|null|10145
+12-26 07:59:48.865   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-26 07:59:48.925   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7067|null|10145,1]
+12-26 07:59:49.381   546   596 I am_proc_start: [0,6684,10109,com.google.android.webview:webview_service,service,{com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}]
+12-26 07:59:49.381   546   596 I ActivityManager: Start proc 6684:com.google.android.webview:webview_service/u0a109 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 07:59:49.395   546   802 I am_kill : [0,2662,com.google.android.gms.unstable,925,empty #17]
+12-26 07:59:49.430   546  2558 I sysui_multi_action: [757,128,758,1,793,575,794,0,795,575,796,7067,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,574,1688,1]
+12-26 07:59:49.430   546  2558 I notification_visibility: [0|io.github.ki1758.studyraplan|7067|null|10145,1,575,575,0,0]
+12-26 07:59:49.440   546  2549 I am_proc_died: [0,2662,com.google.android.gms.unstable,925,19]
+12-26 07:59:51.281   546   594 I am_kill : [0,6038,com.google.android.apps.maps:server_recovery_process,975,empty #17]
+12-26 07:59:51.286   546  1761 I am_proc_died: [0,6038,com.google.android.apps.maps:server_recovery_process,975,19]
+12-26 07:59:54.624   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7067|null|10145,0]
+12-26 07:59:54.753   546  1777 I sysui_multi_action: [757,128,758,2,793,5898,794,5323,795,5898,796,7067,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,2,1500,5897,1688,1]
+12-26 07:59:54.756   546  1777 I notification_visibility: [0|io.github.ki1758.studyraplan|7067|null|10145,0,5898,5898,0,0]
+12-26 07:59:58.882   546   648 I am_kill : [0,4800,com.google.android.setupwizard,985,empty #17]
+12-26 07:59:58.887   546  2145 I am_proc_died: [0,4800,com.google.android.setupwizard,985,19]
+12-26 08:00:04.817   546   546 I notification_enqueue: [10145,5215,io.github.ki1758.studyraplan,7068,NULL,0,Notification(channel=today shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x18 color=0xff2f6fd0 vis=PRIVATE),0]
+12-26 08:00:04.817   546   546 I sysui_multi_action: [757,1501,758,1,793,1,794,0,795,1,796,7068,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,0]
+12-26 08:00:04.823   825   825 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|io.github.ki1758.studyraplan|7068|null|10145
+12-26 08:00:04.824   825   825 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|io.github.ki1758.studyraplan|7068|null|10145
+12-26 08:00:04.824   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-26 08:00:04.842   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7068|null|10145,1]
+12-26 08:00:05.339   546  1958 I am_kill : [0,5062,com.google.android.googlequicksearchbox,975,empty #17]
+12-26 08:00:05.344   546   802 I sysui_multi_action: [757,128,758,1,793,528,794,0,795,528,796,7068,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,3,1500,527,1688,1]
+12-26 08:00:05.344   546   802 I notification_visibility: [0|io.github.ki1758.studyraplan|7068|null|10145,1,528,528,0,0]
+12-26 08:00:05.346   546  2570 I am_proc_died: [0,5062,com.google.android.googlequicksearchbox,975,19]
+12-26 08:00:10.044   546   594 I am_pss  : [5215,10145,io.github.ki1758.studyraplan,99646464,73031680,0,241049600,0,15,2]
+12-26 08:00:10.046   546   594 I am_pss  : [5383,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,84385792,58589184,0,205320192,0,15,1]
+12-26 08:00:10.541   825   825 I sysui_heads_up_status: [0|io.github.ki1758.studyraplan|7068|null|10145,0]
+12-26 08:00:10.599   546   579 I sysui_multi_action: [757,128,758,2,793,5783,794,5255,795,5783,796,7068,798,0,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1395,3,1500,5782,1688,1]
+12-26 08:00:10.599   546   579 I notification_visibility: [0|io.github.ki1758.studyraplan|7068|null|10145,0,5783,5783,0,0]
+12-26 08:00:10.907   546   803 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.ki1758.studyraplan/.MainActivity} from uid 0
+12-26 08:00:10.908   546   803 I wm_set_resumed_activity: [0,io.github.ki1758.studyraplan/.MainActivity,bringingFoundTaskToFront]
+12-26 08:00:10.908   546   803 I wm_new_intent: [0,124062157,13,io.github.ki1758.studyraplan/.MainActivity,NULL,NULL,NULL,268435456]
+12-26 08:00:10.911   546  1868 I wm_set_resumed_activity: [0,io.github.ki1758.studyraplan/.MainActivity,resumeTopActivityInnerLocked]
+12-26 08:00:10.913   546  1868 I wm_resume_activity: [0,124062157,13,io.github.ki1758.studyraplan/.MainActivity]
+12-26 08:00:10.960  5215  5215 I wm_on_restart_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performRestartActivity]
+12-26 08:00:10.960  5215  5215 I wm_on_start_called: [124062157,io.github.ki1758.studyraplan.MainActivity,handleStartActivity]
+12-26 08:00:10.962  5215  5215 I wm_on_resume_called: [124062157,io.github.ki1758.studyraplan.MainActivity,RESUME_ACTIVITY]
+12-26 08:00:10.962  5215  5215 I wm_on_top_resumed_gained_called: [124062157,io.github.ki1758.studyraplan.MainActivity,topWhenResuming]
+12-26 08:00:11.003   546   588 I input_focus: [Focus request e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity,reason=UpdateInputWindows]
+12-26 08:00:11.105   546   584 I sysui_multi_action: [319,27,321,15,322,195,325,145,757,761,758,9,759,4,806,io.github.ki1758.studyraplan,871,io.github.ki1758.studyraplan.MainActivity,904,com.android.shell,905,0,1320,12,1321,1]
+12-26 08:00:11.106   546   664 I input_focus: [Focus entering e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-26 08:00:12.422   546   803 I am_kill : [0,5247,com.google.android.apps.docs,975,empty #17]
+12-26 08:00:12.444   546   802 I am_proc_died: [0,5247,com.google.android.apps.docs,975,19]
+12-26 08:00:14.854   546   648 I am_kill : [0,5126,com.google.android.apps.maps,985,empty #17]
+12-26 08:00:14.892   546  1861 I am_proc_died: [0,5126,com.google.android.apps.maps,985,19]
+12-26 08:00:15.387   546  1861 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 5383) has died: fg  BTOP
+12-26 08:00:15.387   546  1861 I am_proc_died: [0,5383,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,3]
+12-26 08:00:15.393   546  1861 W ActivityManager: Scheduling restart of crashed service io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-26 08:00:15.393   546  1861 I am_schedule_service_restart: [0,io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0,1000]
+12-26 08:00:15.395   546  1861 I am_kill : [0,1526,com.google.android.apps.wellbeing,985,empty #17]
+12-26 08:00:15.395   546  1861 I am_kill : [0,6361,com.android.providers.calendar,985,empty #18]
+12-26 08:00:15.430   546  2293 I am_proc_died: [0,6361,com.android.providers.calendar,985,19]
+12-26 08:00:15.431   546   580 I am_proc_died: [0,1526,com.google.android.apps.wellbeing,985,19]
+12-26 08:00:15.547  5215  5215 E chromium: [ERROR:aw_browser_terminator.cc(123)] Renderer process (5383) crash detected (code -1).
+12-26 08:00:15.548  5215  5215 I ActivityThread: Schedule relaunch activity: io.github.ki1758.studyraplan.MainActivity
+12-26 08:00:15.553  5215  5215 I wm_on_top_resumed_lost_called: [124062157,io.github.ki1758.studyraplan.MainActivity,pausing]
+12-26 08:00:15.554  5215  5215 I wm_on_paused_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performPause]
+12-26 08:00:15.558  5215  5215 I wm_on_stop_called: [124062157,io.github.ki1758.studyraplan.MainActivity,handleRelaunchActivity]
+12-26 08:00:15.564  5215  5215 I wm_on_destroy_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performDestroy]
+12-26 08:00:15.739   546   596 I am_proc_start: [0,6799,99001,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,,{io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:1}]
+12-26 08:00:15.739   546   596 I ActivityManager: Start proc 6799:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i1 for  {io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:1}
+12-26 08:00:15.743  5215  5215 I wm_on_create_called: [124062157,io.github.ki1758.studyraplan.MainActivity,performCreate]
+12-26 08:00:15.746  5215  5215 I wm_on_start_called: [124062157,io.github.ki1758.studyraplan.MainActivity,handleStartActivity]
+12-26 08:00:15.748  5215  5215 I wm_on_resume_called: [124062157,io.github.ki1758.studyraplan.MainActivity,RESUME_ACTIVITY]
+12-26 08:00:15.749  5215  5215 I wm_on_top_resumed_gained_called: [124062157,io.github.ki1758.studyraplan.MainActivity,topWhenResuming]
+12-26 08:00:15.750   546   678 I am_proc_bound: [0,6799,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1]
+12-26 08:00:18.198   546   594 I am_kill : [0,6388,com.google.android.apps.youtube.music,975,empty #17]
+12-26 08:00:18.209   546  1203 I am_proc_died: [0,6388,com.google.android.apps.youtube.music,975,19]
+12-26 08:00:26.367   546  1203 I ActivityManager: Force stopping io.github.ki1758.studyraplan appid=10145 user=0: from pid 6854
+12-26 08:00:26.368   546  1203 I ActivityManager: Killing 5215:io.github.ki1758.studyraplan/u0a145 (adj 0): stop io.github.ki1758.studyraplan due to from pid 6854
+12-26 08:00:26.368   546  1203 I am_kill : [0,5215,io.github.ki1758.studyraplan,0,stop io.github.ki1758.studyraplan due to from pid 6854]
+12-26 08:00:26.369   546  1203 I ActivityManager: Killing 6799:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a145i1 (adj 0): isolated not needed
+12-26 08:00:26.369   546  1203 I am_kill : [0,6799,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,isolated not needed]
+12-26 08:00:26.369   546  1203 W ActivityTaskManager: Force removing ActivityRecord{76509cd u0 io.github.ki1758.studyraplan/.MainActivity t13 f}}: app died, no saved state
+12-26 08:00:26.370   546  1203 I wm_finish_activity: [0,124062157,13,io.github.ki1758.studyraplan/.MainActivity,proc died without state saved]
+12-26 08:00:26.371   546  1203 W InputManager-JNI: Input channel object 'e58d21d io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 08:00:26.373   546  1203 I wm_task_removed: [13,removeChild:removeChild last r=ActivityRecord{76509cd u0 io.github.ki1758.studyraplan/.MainActivity t-1 f}} in t=Task{ba05d63 #13 type=standard A=10145:io.github.ki1758.studyraplan U=0 visible=false mode=fullscreen translucent=true sz=0}]
+12-26 08:00:26.384   546   546 I notification_cancel_all: [1000,546,io.github.ki1758.studyraplan,0,0,0,5,NULL]
+12-26 08:00:26.384   546   546 I sysui_multi_action: [757,128,758,5,759,5,793,37529,794,36954,795,37529,796,7067,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,37528,1688,1]
+12-26 08:00:26.384   546   546 I notification_canceled: [0|io.github.ki1758.studyraplan|7067|null|10145,5,37529,37529,36954,-1,-1,NULL]
+12-26 08:00:26.385   546   546 I sysui_multi_action: [757,128,758,5,759,5,793,21569,794,21041,795,21569,796,7068,806,io.github.ki1758.studyraplan,857,today,858,4,947,0,1500,21568,1688,1]
+12-26 08:00:26.385   546   546 I notification_canceled: [0|io.github.ki1758.studyraplan|7068|null|10145,5,21569,21569,21041,-1,-1,NULL]
+12-26 08:00:26.400   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-26 08:00:26.404   546  1859 V ActivityManager: Got obituary of 5215:io.github.ki1758.studyraplan
+12-26 08:00:26.404   546   797 I am_proc_died: [0,6799,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,0,10]
+12-26 08:00:26.406   825   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/io.github.ki1758.studyraplan
+12-26 08:00:26.859  1932  2171 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:26.859  1932  2171 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:26.951   546  2547 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.ki1758.studyraplan/.MainActivity} from uid 0
+12-26 08:00:26.959   546  2547 I wm_create_activity: [0,181936325,14,io.github.ki1758.studyraplan/.MainActivity,NULL,NULL,NULL,268435456]
+12-26 08:00:26.962   825   882 D StartingSurfaceDrawer: addSplashScreen io.github.ki1758.studyraplan theme=7f0e0007 task=14 suggestType=1
+12-26 08:00:27.120   546   596 I am_proc_start: [0,6899,10145,io.github.ki1758.studyraplan,pre-top-activity,{io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}]
+12-26 08:00:27.120   546   596 I ActivityManager: Start proc 6899:io.github.ki1758.studyraplan/u0a145 for pre-top-activity {io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+12-26 08:00:27.132   546  2287 I am_proc_bound: [0,6899,io.github.ki1758.studyraplan]
+12-26 08:00:27.135   546  2287 I wm_restart_activity: [0,181936325,14,io.github.ki1758.studyraplan/.MainActivity]
+12-26 08:00:27.137   546  2287 I wm_set_resumed_activity: [0,io.github.ki1758.studyraplan/.MainActivity,minimalResumeActivityLocked]
+12-26 08:00:27.345   546  1760 I am_kill : [0,6473,com.google.android.deskclock,975,empty #17]
+12-26 08:00:27.392   546  2571 I am_proc_died: [0,6473,com.google.android.deskclock,975,19]
+12-26 08:00:27.542  6899  6899 V GraphicsEnvironment: ANGLE Developer option for 'io.github.ki1758.studyraplan' set to: 'default'
+12-26 08:00:27.800  6899  6925 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.ki1758.studyraplan/app_webview/variations_seed_new"
+12-26 08:00:27.803  6899  6925 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.ki1758.studyraplan/app_webview/variations_seed"
+12-26 08:00:27.833   546   596 I am_proc_start: [0,6929,99002,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-26 08:00:27.833   546   596 I ActivityManager: Start proc 6929:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 08:00:27.839  6899  6932 W chromium: [WARNING:dns_config_service_android.cc(153)] Failed to read DnsConfig.
+12-26 08:00:27.848   546  1861 I am_proc_bound: [0,6929,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0]
+12-26 08:00:28.000  6899  6899 I wm_on_create_called: [181936325,io.github.ki1758.studyraplan.MainActivity,performCreate]
+12-26 08:00:28.005  6899  6899 I wm_on_start_called: [181936325,io.github.ki1758.studyraplan.MainActivity,handleStartActivity]
+12-26 08:00:28.008  6899  6899 I wm_on_resume_called: [181936325,io.github.ki1758.studyraplan.MainActivity,RESUME_ACTIVITY]
+12-26 08:00:28.048  6899  6899 I wm_on_top_resumed_gained_called: [181936325,io.github.ki1758.studyraplan.MainActivity,topStateChangedWhenResumed]
+12-26 08:00:28.079   546   588 I input_focus: [Focus request 74a008e io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity,reason=UpdateInputWindows]
+12-26 08:00:28.234   546   584 I sysui_multi_action: [319,673,321,671,322,1282,325,161,757,761,758,7,759,1,806,io.github.ki1758.studyraplan,871,io.github.ki1758.studyraplan.MainActivity,904,com.android.shell,905,0,945,181,1320,12,1321,1]
+12-26 08:00:28.235   546   584 I wm_activity_launch_time: [0,181936325,io.github.ki1758.studyraplan/.MainActivity,1282]
+12-26 08:00:28.235   546   584 I ActivityTaskManager: Displayed io.github.ki1758.studyraplan/.MainActivity: +1s282ms
+12-26 08:00:28.264   546   664 I input_focus: [Focus entering 74a008e io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-26 08:00:28.265   546  1861 W InputManager-JNI: Input channel object 'e2094b Splash Screen io.github.ki1758.studyraplan (client)' was disposed without first being removed with the input manager!
+12-26 08:00:33.874  6899  6999 D ProfileInstaller: Installing profile for io.github.ki1758.studyraplan
+12-26 08:00:38.267   546   594 I am_pss  : [6899,10145,io.github.ki1758.studyraplan,97876992,71999488,0,237723648,0,2,3]
+12-26 08:00:38.682   546   595 I ActivityManager: Force stopping io.github.ki1758.studyraplan appid=10145 user=-1: installPackageLI
+12-26 08:00:38.682   546   595 I ActivityManager: Killing 6899:io.github.ki1758.studyraplan/u0a145 (adj 0): stop io.github.ki1758.studyraplan due to installPackageLI
+12-26 08:00:38.683   546   595 I am_kill : [0,6899,io.github.ki1758.studyraplan,0,stop io.github.ki1758.studyraplan due to installPackageLI]
+12-26 08:00:38.683   546   616 I PackageManager: Update package io.github.ki1758.studyraplan code path from /data/app/~~cghXCfBnP2ew_t4eydgohQ==/io.github.ki1758.studyraplan-AvxCaxHKXjSM7ra1oCKA6A== to /data/app/~~zlk6uu2cRezBuSndtg_ClQ==/io.github.ki1758.studyraplan-9PLnH_GgQhprh4C6lE72QQ==; Retain data and using new
+12-26 08:00:38.684   546   595 I ActivityManager: Killing 6929:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a145i2 (adj 0): isolated not needed
+12-26 08:00:38.684   546   595 I am_kill : [0,6929,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,isolated not needed]
+12-26 08:00:38.685   546   595 W ActivityTaskManager: Force removing ActivityRecord{ad820c5 u0 io.github.ki1758.studyraplan/.MainActivity t14 f}}: app died, no saved state
+12-26 08:00:38.685   546   595 I wm_finish_activity: [0,181936325,14,io.github.ki1758.studyraplan/.MainActivity,proc died without state saved]
+12-26 08:00:38.687   546   595 W InputManager-JNI: Input channel object '74a008e io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 08:00:38.688   546   595 I wm_task_removed: [14,removeChild:removeChild last r=ActivityRecord{ad820c5 u0 io.github.ki1758.studyraplan/.MainActivity t-1 f}} in t=Task{3d9792a #14 type=standard A=10145:io.github.ki1758.studyraplan U=0 visible=false mode=fullscreen translucent=true sz=0}]
+12-26 08:00:38.725   546  1859 I am_proc_died: [0,6929,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,0,10]
+12-26 08:00:38.728   546  2571 V ActivityManager: Got obituary of 6899:io.github.ki1758.studyraplan
+12-26 08:00:38.734   546   616 I ActivityManager: Force stopping io.github.ki1758.studyraplan appid=10145 user=0: pkg removed
+12-26 08:00:38.740   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-26 08:00:38.740   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-26 08:00:38.740   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-26 08:00:38.758  1656  1656 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) }
+12-26 08:00:38.762   546   546 I Telecom : CarModeTracker: Package io.github.ki1758.studyraplan is not tracked.: SSH.oR@AME
+12-26 08:00:38.762   546   546 I notification_cancel_all: [1000,546,io.github.ki1758.studyraplan,0,0,0,5,NULL]
+12-26 08:00:38.776  1677  1677 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.ki1758.studyraplan. Reason: package android.intent.action.PACKAGE_REMOVED
+12-26 08:00:38.800  1677  1677 I MediaProvider: Invalidating LocalCallingIdentity cache for package io.github.ki1758.studyraplan. Reason: package android.intent.action.PACKAGE_ADDED
+12-26 08:00:38.826   546   584 D CompanionDeviceManagerService: onPackageModified(packageName = io.github.ki1758.studyraplan)
+12-26 08:00:38.839   546   950 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.ki1758.studyraplan/.MainActivity} from uid 0
+12-26 08:00:38.843  1656  1656 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) }
+12-26 08:00:38.846   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-26 08:00:38.847   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-26 08:00:38.847   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-26 08:00:38.847   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-26 08:00:38.849  1656  1656 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) }
+12-26 08:00:38.850   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-26 08:00:38.850   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-26 08:00:38.851   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-26 08:00:38.851   546   595 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.ki1758.studyraplan flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-26 08:00:38.862   546   950 I wm_create_activity: [0,174704683,15,io.github.ki1758.studyraplan/.MainActivity,NULL,NULL,NULL,268435456]
+12-26 08:00:38.884   546   546 I notification_cancel_all: [1000,546,io.github.ki1758.studyraplan,0,0,0,5,NULL]
+12-26 08:00:38.889   810   810 D MediaPlayerList: Name of package changed: io.github.ki1758.studyraplan
+12-26 08:00:38.894   825   882 D StartingSurfaceDrawer: addSplashScreen io.github.ki1758.studyraplan theme=7f0e0007 task=15 suggestType=1
+12-26 08:00:38.923  1027  1027 D ImsResolver: maybeAddedImsService, packageName: io.github.ki1758.studyraplan
+12-26 08:00:38.946   546   613 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~zlk6uu2cRezBuSndtg_ClQ==/io.github.ki1758.studyraplan-9PLnH_GgQhprh4C6lE72QQ==/base.apk
+12-26 08:00:38.990   546   596 I am_proc_start: [0,7051,10145,io.github.ki1758.studyraplan,pre-top-activity,{io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}]
+12-26 08:00:38.990   546   596 I ActivityManager: Start proc 7051:io.github.ki1758.studyraplan/u0a145 for pre-top-activity {io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+12-26 08:00:38.992   546  1203 I am_proc_bound: [0,7051,io.github.ki1758.studyraplan]
+12-26 08:00:38.993   546  1203 I wm_restart_activity: [0,174704683,15,io.github.ki1758.studyraplan/.MainActivity]
+12-26 08:00:38.994   546  1203 I wm_set_resumed_activity: [0,io.github.ki1758.studyraplan/.MainActivity,minimalResumeActivityLocked]
+12-26 08:00:39.105   546   613 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~zlk6uu2cRezBuSndtg_ClQ==/io.github.ki1758.studyraplan-9PLnH_GgQhprh4C6lE72QQ==/base.apk
+12-26 08:00:39.100  5552  7081 I FontLog : Package io.github.ki1758.studyraplan has no metadata [CONTEXT service_id=132 ]
+12-26 08:00:39.225  5613  7077 W SQLiteLog: (28) double-quoted string literal: "io.github.ki1758.studyraplan"
+12-26 08:00:39.286  7051  7051 V GraphicsEnvironment: ANGLE Developer option for 'io.github.ki1758.studyraplan' set to: 'default'
+12-26 08:00:39.462   546   596 I am_proc_start: [0,7121,99003,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}]
+12-26 08:00:39.462   546   596 I ActivityManager: Start proc 7121:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {io.github.ki1758.studyraplan/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 08:00:39.469  7051  7140 W chromium: [WARNING:dns_config_service_android.cc(153)] Failed to read DnsConfig.
+12-26 08:00:39.470   546  2145 I am_proc_bound: [0,7121,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0]
+12-26 08:00:39.634  7051  7051 I wm_on_create_called: [174704683,io.github.ki1758.studyraplan.MainActivity,performCreate]
+12-26 08:00:39.638  7051  7051 I wm_on_start_called: [174704683,io.github.ki1758.studyraplan.MainActivity,handleStartActivity]
+12-26 08:00:39.640  7051  7051 I wm_on_resume_called: [174704683,io.github.ki1758.studyraplan.MainActivity,RESUME_ACTIVITY]
+12-26 08:00:39.678  7051  7051 I wm_on_top_resumed_gained_called: [174704683,io.github.ki1758.studyraplan.MainActivity,topStateChangedWhenResumed]
+12-26 08:00:39.712   546   588 I input_focus: [Focus request b2c0945 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity,reason=UpdateInputWindows]
+12-26 08:00:39.875   546   584 I sysui_multi_action: [319,219,321,204,322,1046,325,173,757,761,758,7,759,1,806,io.github.ki1758.studyraplan,871,io.github.ki1758.studyraplan.MainActivity,904,com.android.shell,905,0,945,165,1320,12,1321,1]
+12-26 08:00:39.875   546   584 I wm_activity_launch_time: [0,174704683,io.github.ki1758.studyraplan/.MainActivity,1046]
+12-26 08:00:39.876   546   584 I ActivityTaskManager: Displayed io.github.ki1758.studyraplan/.MainActivity: +1s46ms
+12-26 08:00:39.885   546   664 I input_focus: [Focus entering b2c0945 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-26 08:00:39.912   546   950 W InputManager-JNI: Input channel object '9135bda Splash Screen io.github.ki1758.studyraplan (client)' was disposed without first being removed with the input manager!
+12-26 08:00:45.096  7051  7186 D ProfileInstaller: Installing profile for io.github.ki1758.studyraplan

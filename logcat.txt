@@ -1,0 +1,13 @@
+12-24 23:21:35.341  5215  5215 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-24 23:21:35.341  5215  5215 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:15.547  5215  5215 E chromium: [ERROR:aw_browser_terminator.cc(123)] Renderer process (5383) crash detected (code -1).
+12-26 08:00:15.943  5215  5215 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:15.947  5215  5215 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:26.859  1932  2171 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:26.859  1932  2171 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:28.267  6899  6899 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:28.279  6899  6899 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:38.946   546   613 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~zlk6uu2cRezBuSndtg_ClQ==/io.github.ki1758.studyraplan-9PLnH_GgQhprh4C6lE72QQ==/base.apk
+12-26 08:00:39.105   546   613 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~zlk6uu2cRezBuSndtg_ClQ==/io.github.ki1758.studyraplan-9PLnH_GgQhprh4C6lE72QQ==/base.apk
+12-26 08:00:39.906  7051  7051 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:39.906  7051  7051 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null

@@ -1,0 +1,90 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: io.github.ki1758.studyraplan
+    Historical Process Exit for uid=10145
+        ApplicationExitInfo #0:
+          timestamp=2026-12-25 23:00:38.684
+          pid=6929
+          realUid=99002
+          packageUid=10145
+          definingUid=10145
+          user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+          reason=13 (OTHER KILLS BY SYSTEM)
+          subreason=17 (ISOLATED NOT NEEDED)
+          status=0
+          importance=300
+          pss=0.00
+          rss=0.00
+          description=isolated not needed
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-25 23:00:38.683
+          pid=6899
+          realUid=10145
+          packageUid=10145
+          definingUid=10145
+          user=0
+          process=io.github.ki1758.studyraplan
+          reason=10 (USER REQUESTED)
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=93MB
+          rss=227MB
+          description=stop io.github.ki1758.studyraplan due to installPackageLI
+          state=empty
+          trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-25 23:00:26.369
+          pid=6799
+          realUid=99001
+          packageUid=10145
+          definingUid=10145
+          user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
+          reason=13 (OTHER KILLS BY SYSTEM)
+          subreason=17 (ISOLATED NOT NEEDED)
+          status=0
+          importance=300
+          pss=0.00
+          rss=0.00
+          description=isolated not needed
+          state=empty
+          trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-25 23:00:26.368
+          pid=5215
+          realUid=10145
+          packageUid=10145
+          definingUid=10145
+          user=0
+          process=io.github.ki1758.studyraplan
+          reason=10 (USER REQUESTED)
+          subreason=0 (UNKNOWN)
+          status=0
+          importance=100
+          pss=95MB
+          rss=230MB
+          description=stop io.github.ki1758.studyraplan due to from pid 6854
+          state=empty
+          trace=null
+    Historical Process Exit for uid=99000
+        ApplicationExitInfo #0:
+          timestamp=2026-12-25 23:00:15.393
+          pid=5383
+          realUid=99000
+          packageUid=10145
+          definingUid=10145
+          user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+          reason=2 (SIGNALED)
+          subreason=3 (TOO MANY EMPTY PROCS)
+          status=9
+          importance=100
+          pss=80MB
+          rss=196MB
+          description=null
+          state=empty
+          trace=null
