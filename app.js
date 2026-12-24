@@ -361,7 +361,7 @@ function notiList(now) {
     bs.forEach(b => P.sync(b, d));
     if (at <= now) continue;
     const l = bs.map(b => [b, P.curChunk(b, d)]).filter(([b, c]) => c && !c.done && !b.cur.zero);
-    if (l.length) out.push({ id: 7000 + i, title: '오늘의 학습지가 준비됐어요', body: l.map(([b, c]) => `${b.name} ${P.labelR(b, c.r)}`).join(', '), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0', schedule: { at, allowWhileIdle: true } });
+    if (l.length) out.push({ id: 7000 + i, title: '오늘의 학습지가 준비됐어요', body: l.map(([b, c]) => `${b.name} ${P.labelR(b, c.r)}`).join(', '), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0', isExactNotification: false, schedule: { at, allowWhileIdle: true } });
   }
   return out;
 }
@@ -378,6 +378,7 @@ function notiPlan() {
     if (l.length) await LN.schedule({ notifications: l });
   }).catch(e => console.error('noti', e));
 }
+// isExactNotification: false → '알람 및 리마인더' 설정 화면으로 튕기지 않게. 대신 몇 분 늦을 수 있다
 async function notiOn() {
   const LN = plug('LocalNotifications'), hour = +$('nt-h').value;
   try {
@@ -852,7 +853,7 @@ document.addEventListener('click', e => {
   if (t.id === 'pu-test') { navigator.serviceWorker.ready.then(r => r.showNotification('오늘의 학습지가 준비됐어요', { body: pushText(), icon: 'icon-192.png', tag: 'today' })); return; }
   if (t.id === 'nt-on') { notiOn(); return; }
   if (t.id === 'nt-off') { setNoti({ on: false }); notiPlan(); redraw(); toast('알림을 껐어요.'); return; }
-  if (t.id === 'nt-test') { plug('LocalNotifications').schedule({ notifications: [{ id: 7099, title: '오늘의 학습지가 준비됐어요', body: pushText(), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0' }] }).catch(e => toast('알림을 보내지 못했어요: ' + (e.message || e))); return; }
+  if (t.id === 'nt-test') { plug('LocalNotifications').schedule({ notifications: [{ id: 7099, title: '오늘의 학습지가 준비됐어요', body: pushText(), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0', isExactNotification: false }] }).catch(e => toast('알림을 보내지 못했어요: ' + (e.message || e))); return; }
   if (t.id === 'mv-out') { moveOut().then(async s => { const x = $('mv-t'); x.value = s; try { await navigator.clipboard.writeText(s); toast('복사했어요. 다른 기기의 같은 칸에 붙여넣으세요.'); } catch (_) { x.focus(); x.select(); toast('글을 모두 선택했어요. 복사해서 옮겨 주세요.'); } }); return; }
   if (t.id === 'mv-in') {
     const bad = () => { $('mv-err').textContent = '기록 글이 아니거나 일부가 잘렸어요. 처음부터 끝까지 다시 복사해 주세요.'; };

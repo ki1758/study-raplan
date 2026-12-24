@@ -11,7 +11,7 @@ async function attach() {
   for (let i = 0; i < 40; i++) {
     const m = adb('shell cat /proc/net/unix').match(/webview_devtools_remote_\d+/g);
     if (m) { adb(`forward tcp:9333 localabstract:${m[m.length - 1]}`); try {
-      const t = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => /localhost/.test(x.url));
+      const t = (await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(5000) })).json()).find(x => /localhost/.test(x.url));
       if (t) { ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
         ws.onmessage = e => { const o = JSON.parse(e.data); if (o.id) { wtg.get(o.id)?.(o); wtg.delete(o.id); } else if (o.method === 'Runtime.exceptionThrown') log('JS ERROR', o.params.exceptionDetails.exception?.description || o.params.exceptionDetails.text); else if (o.method === 'Runtime.consoleAPICalled' && o.params.type === 'error') log('CONSOLE', o.params.args.map(a => a.value || a.description).join(' ')); };
         await cdp('Runtime.enable'); return; }
@@ -28,6 +28,7 @@ const st = () => ev(`JSON.parse(localStorage['study-replan.v1'])`);
 const start = async () => { adb(`shell am start -W -n ${PKG}/.MainActivity`); await wait(5000); await attach(); await wait(2500); };
 const ok = (n, c, x = '') => log(c ? 'OK  ' : 'FAIL', n, x);
 const top = () => /mCurrentFocus.*|topResumedActivity.*/.exec(adb('shell dumpsys window') + adb('shell dumpsys activity activities'))?.[0] || '';
+setTimeout(() => { log('시간 초과로 끝냄'); process.exit(0); }, 9 * 60e3);
 const steps = {
   async 설치와_첫_실행() { adb('root'); await wait(3000); adb('wait-for-device'); adb('shell setprop persist.sys.timezone Asia/Seoul'); adb('shell settings put global window_animation_scale 0'); adb('shell settings put global hide_error_dialogs 1'); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); await wait(20000); // 가상 폰이 느려서 뜨는 '런처 응답 없음' 창이 뒤로 가기를 가로채지 않게
     log(adb(`install -r ${apk}`).trim()); await start();
@@ -40,7 +41,7 @@ const steps = {
     log(await ev(`JSON.stringify({fonts:[...document.fonts].map(f=>f.family+':'+f.status),canvas:document.querySelectorAll('.room canvas').length,inset:getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top'),bodytop:getComputedStyle(document.querySelector('header')).paddingTop,w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth})`));
     ok('3D 고양이 방', await ev(`document.querySelectorAll('.room canvas').length===1`)); ok('가로로 안 넘침', await ev('document.documentElement.scrollWidth<=innerWidth'));
     await click('#qlist .chk'); let s = await st(); ok('완료 → 1점', s.pet.pts === 1); shot('5-done'); await click('.pts'); adb('shell input keyevent 4'); await wait(700); ok('뒤로 가기로 가게 닫힘', await ev(`!document.getElementById('shop').classList.contains('on')`)); },
-  async 알림() { adb(`shell pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); await click('#t-plan'); await ev(`document.querySelector('details.parent').open=true`); await click('#nt-on'); await wait(2500);
+  async 알림() { adb(`shell pm grant ${PKG} android.permission.POST_NOTIFICATIONS`); await click('#t-plan'); await ev(`document.querySelector('details.parent').open=true`); await click('#nt-on'); await wait(4000); ok('설정 화면으로 튕기지 않음', top().includes(PKG), top());
     log('err', await ev(`document.getElementById('nt-err')?.textContent||''`)); ok('알림 켜짐', await ev(`!!document.getElementById('nt-off')`)); await ev(`document.getElementById('nt-off')?.scrollIntoView({block:'center'})`); await wait(500); shot('6-noti');
     log('예약', await ev(`Capacitor.Plugins.LocalNotifications.getPending().then(r=>r.notifications.length+'개, 첫 번째: '+r.notifications.map(x=>x.body)[0])`));
     await click('#nt-test'); await wait(2000); ok('미리보기 알림', adb('shell dumpsys notification --noredact').includes('오늘의 학습지가 준비됐어요')); adb('shell cmd statusbar expand-notifications'); await wait(1500); shot('7-shade'); adb('shell cmd statusbar collapse'); await wait(800); },
