@@ -1,0 +1,8 @@
+12-24 22:53:57.283  4958  4958 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-24 22:53:57.289  4958  4958 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:12.959  1888  2152 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:12.959  1888  2159 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.ab.run(SourceFile:1)
+12-26 08:00:25.230   552   621 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~6Nx4px1ogpmISo0Ul8BTng==/io.github.ki1758.studyraplan-TEPrj6EUXSjw0XPAUwn8yw==/base.apk
+12-26 08:00:25.295   552   621 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~6Nx4px1ogpmISo0Ul8BTng==/io.github.ki1758.studyraplan-TEPrj6EUXSjw0XPAUwn8yw==/base.apk
+12-26 08:00:26.066  7057  7057 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
+12-26 08:00:26.067  7057  7057 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read property 'style' of null
