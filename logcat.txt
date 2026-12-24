@@ -1,0 +1,22 @@
+12-24 23:36:23.472  4772  4772 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-24 23:36:23.478  4772  4772 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 07:59:41.997   550   995 E ProcessStats: Executing service ServiceState{13e21ea org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=d064236} without owner
+12-26 07:59:41.997   550   995 E ProcessStats: Binding service ServiceState{13e21ea org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=d064236} without owner
+12-26 07:59:41.998   550   995 E ProcessStats: Starting service ServiceState{13e21ea org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=d064236} without owner
+12-26 07:59:41.998   550   995 E ProcessStats: Binding service ServiceState{13e21ea org.chromium.content.app.SandboxedProcessService0 pkg=com.android.chrome proc=d064236} without owner
+12-26 08:00:15.755  4772  4772 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (4836) crash detected (code -1).
+12-26 08:00:16.117  4772  4772 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:16.119  4772  4772 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:27.992  6646  6698 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 08:00:27.992  6646  6698 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:27.992  6646  6697 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:00:27.992  6646  6697 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:41.484  8034  8118 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-26 08:00:42.751  8034  8034 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:51.348  8349  8396 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 08:00:51.348  8349  8396 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:51.348  8349  8398 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:00:51.350  8349  8398 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:01:04.024  8487  8584 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-26 08:01:04.025  8487  8573 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:01:04.025  8487  8573 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
