@@ -1,0 +1,17 @@
+12-24 23:36:01.576  1919  2453 E chromium: [ERROR:icu_util.cc(240)] Invalid file descriptor to ICU data received.
+12-24 23:36:03.068  3227  3227 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~wfmSpFrIPEuhGvBZB1wpvA==/com.google.android.webview-h25zrOHy5YdAiVfAD-nhiw==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-24 23:36:31.796  5088  5153 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-24 23:36:31.796  5088  5153 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-24 23:36:31.797  5088  5153 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-24 23:36:31.797  5088  5153 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:15.544  5088  5088 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (5137) crash detected (code -1).
+12-26 08:00:15.930  5088  5088 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:15.930  5088  5088 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:27.771  6991  7047 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 08:00:27.771  6991  7047 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:27.771  6991  7049 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:00:27.772  6991  7049 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:51.468  7850  7896 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 08:00:51.469  7850  7896 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:00:51.469  7850  7896 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:00:51.469  7850  7896 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
