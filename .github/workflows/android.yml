@@ -65,8 +65,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [31, 34, 36]
-        n: [1, 2]
+        include:
+          - { api: 31, n: 1 }
+          - { api: 34, n: 1 }
+          - { api: 34, n: 2 }
+          - { api: 34, n: 3 }
+          - { api: 36, n: 1 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
