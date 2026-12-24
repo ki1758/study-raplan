@@ -33,7 +33,7 @@ function normPet() {
   if (!Number.isFinite(S.pet.pts)) S.pet.pts = 0; // 완료 1칸 = 1점
   if (!S.pet.plog) S.pet.plog = {};               // 점수를 준 칸
   if (!S.pet.own) S.pet.own = {};                 // 점수로 산 아이템 {종류: 1 입음 / 0 벗음}
-  if (!Array.isArray(S.off)) S.off = [];          // 쉬는 날 (모든 문제집 공통)
+  if (!Array.isArray(S.off)) S.off = [];          // 쉬는 날 (모든 문제집 공통). 문제집 하나만 쉬는 날은 b.skip
 }
 // 백업에서 되살리기: 문제집·기록뿐 아니라 점수·아이템·쉬는 날·비밀번호까지
 function restore(r) { const pin = S.pin; S = Object.assign({}, r); if (!Array.isArray(S.records)) S.records = []; if (!S.pin && pin) S.pin = pin; syncAll(); }
@@ -53,28 +53,38 @@ function warnBox() {
       : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</button>`).join('');
 }
 
+const PAW = '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>';
+// 오늘 공부하는 요일인데 쉬는 날로 정한 문제집
+const restToday = b => !b.done && isOff(b, today) && b.days.includes(P.dow(today)) && today >= b.start && P.remaining(b) > 0 && !(P.curChunk(b, today) || {}).done;
 function vToday() {
-  const list = S.books.filter(b => P.curChunk(b, today) && !b.cur.zero);
+  const hasCur = b => P.curChunk(b, today) && !b.cur.zero;
+  const cards = S.books.filter(b => hasCur(b) || restToday(b)), list = cards.filter(b => !restToday(b));
   const left = list.filter(b => !P.curChunk(b, today).done).length;
   window.todayLeft = left; window.todayTotal = list.length;
   $('score').innerHTML = list.length ? `완료 <b>${list.length - left} / ${list.length}</b>` : '';
-  const rows = list.map((b, i) => {
+  const rows = cards.map((b, i) => {
+    const id = esc(b.id), no = `<span class="no">${i + 1}.</span>`;
+    if (restToday(b)) {
+      const nx = P.schedule(b, today)[0];
+      return `<div class="q off">${no}<div class="body">${nameBtn(b)}<span class="amt">오늘은 쉬어요</span>${nx ? `<span class="small">다음 공부 ${P.md(nx.date)}(${DOW[P.dow(nx.date)]}) ${esc(P.labelR(b, nx.r))}</span>` : ''}
+        <div class="acts"><button class="act on" data-off="${today}" data-ob="${id}" data-on="0" aria-label="${esc(b.name)} 쉬는 날 해제">쉬는 날 해제</button></div></div></div>`;
+    }
     const c = P.curChunk(b, today);
-    return `<div class="q${c.done ? ' done' : ''}">
-      <span class="no">${i + 1}.</span>
-      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? `<button class="${c.pc ? 'pok' : 'pwait'}" data-par="">${c.pc ? '부모님 확인 완료 ›' : '부모님 확인 ›'}</button>` : ''}</div>
-      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
+    return `<div class="q${c.done ? ' done' : ''}">${no}
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>
+        <div class="acts">${c.done ? `<button class="act ${c.pc ? 'pok' : 'pwait'}" data-par="">${c.pc ? '부모님 확인 완료 ›' : '부모님 확인 ›'}</button>`
+          : `<button class="act" data-off="${today}" data-ob="${id}" data-on="1" aria-label="${esc(b.name)} 오늘 쉬는 날로">쉬는 날</button>`}</div></div>
+      <button class="chk" data-done="${id}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? `<span class="stamp">참<br>잘했어요</span>${c.pc ? '' : '<span class="undo">취소</span>'}` : PAW}</button>
     </div>`;
   }).join('');
   let note = '';
-  const off = S.off.includes(today);
-  if (off) note = `<div class="note"><big>오늘은 쉬는 날!</big>오늘 할 분량은 다음 공부 날로 넘겼어요.</div>`;
-  else if (!list.length) note = S.books.length
+  if (!cards.length) note = S.books.length
     ? `<div class="note"><big>오늘은 쉬는 날!</big>오늘 풀 학습지가 없어요.</div>`
     : `<div class="note"><big>아직 계획이 없어요</big>풀 문제집을 하나 올리면 날마다 할 분량을 나눠 줘요.<div class="btns"><button class="btn" id="add">+ 첫 문제집 올리기</button></div></div>`;
-  else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
+  else if (list.length && !left) note = `<div class="note"><big>오늘 학습지 끝!</big></div>`;
+  const allOff = cards.length > 1 && !left && cards.every(b => restToday(b) || P.curChunk(b, today).done) && cards.some(restToday);
   return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox()
-    + `<div class="tbar"><button class="pts" data-shop="1">⭐ <b>${S.pet.pts}점</b> 아이템 가게 ›</button>${off ? `<button class="rest on" data-off="${today}">쉬는 날 해제</button>` : left ? `<button class="rest" data-off="${today}">오늘 쉬는 날</button>` : ''}</div>`
+    + `<div class="tbar"><button class="pts" data-shop="1">⭐ <b>${S.pet.pts}점</b> 아이템 가게 ›</button>${allOff ? `<button class="rest on" data-off="${today}" data-on="0">모두 해제</button>` : left > 1 ? `<button class="rest" data-off="${today}" data-on="1">모두 쉬기</button>` : ''}</div>`
     + '<div class="room" id="roomBox"></div>'
     + `<div class="qlist" id="qlist">${rows}${note}</div>`;
 }
@@ -153,7 +163,7 @@ function vBook() {
     for (let d = 1; d <= n; d++) {
       const ds = P.fmt(new Date(y, m, d)), it = byDate[ds] || [];
       const dn = it.filter(x => x.kind === 'done'), pl = it.find(x => x.kind === 'plan');
-      const rest = S.off.includes(ds);
+      const rest = isOff(b, ds);
       const txt = rest && !pl && !dn.length ? '쉼' : pl ? short(pl.r) : dn.length ? short(dn[0].r) + (dn.length > 1 ? ' 외' : '') : '';
       cells += `<div class="day${ds === today ? ' now' : ''}${dn.length && !pl ? ' ok' : ''}${pl ? ' has' : ''}${rest ? ' rest' : ''}" aria-label="${m + 1}월 ${d}일${pl ? ' 공부 있음' : dn.length ? ' 완료' : ''}"><b>${d}</b>${txt ? `<i>${txt.replace('~', '~<wbr>')}</i>` : ''}</div>`;
     }
@@ -198,7 +208,7 @@ function vBook() {
     <p class="small">◀ ▶로 달을 넘겨요.</p>
     ${cal}
     <h2>전체 진도표</h2>
-    <p class="small">왼쪽 <b>부모 확인</b> 칸을 누르면 비밀번호를 넣고 확인하거나 취소할 수 있어요. 네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
+    <p class="small"><b>확인</b> 칸을 누르면 오늘 완료로 표시되고, 오늘 누른 것은 다시 눌러 취소할 수 있어요. <b>부모 확인</b> 칸은 비밀번호가 필요해요.</p>
     ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>부모<br>확인</th><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
 }
 
@@ -226,12 +236,12 @@ function vPlan() {
   const list = S.books.map(b => `<div class="q"><div class="body">${nameBtn(b)}
       <span class="pinfo"><span>${esc(P.label(b, b.from, b.to))}</span><span>${dlabel(b.start)} ~ ${dlabel(b.end)}</span><span>${dayText(b)} · ${b.fixed ? '마감 고정' : '마감 자유'} · 수정 ${b.edits | 0}번</span></span>
       <span class="btns pbtn"><button class="btn ghost" data-lock="${esc(b.id)}" aria-label="${esc(b.name)} 수정 (비밀번호)">🔒 수정</button>
-      ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}</span></div>
+      ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제 (비밀번호)">🔒 삭제</button>`}</span></div>
     </div>`).join('');
-  return warnBox() + `<div class="btns"><button class="btn big" id="add">+ 문제집 올리기</button></div>
+  return (BK.on() && BK.bad ? `<p class="alert">${esc(BK.status)}</p>` : '') + warnBox() + `<div class="btns"><button class="btn big" id="add">🔒 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
     ${offBox()}
-    <details class="parent"><summary>부모님 설정 · 자동 백업${BK.on() ? ' (켜짐)' : ' (꺼짐)'}</summary>
+    <details class="parent"><summary>부모님 설정 · 자동 백업${BK.on() ? ' 켜짐' : ' 꺼짐'}</summary>
     <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
     <div class="box">
       <p>상태: <b id="bk-st">${esc(BK.status)}</b>${BK.on() ? ` · ${esc(BK.repo())}` : ''}</p>
@@ -244,21 +254,33 @@ function vPlan() {
     ${pushBox()}</details>`;
 }
 
-// 쉬는 날: 날짜를 골라 정하고, 이미 정한 날은 해제 버튼
-let offDate = '';
-const offBtn = d => S.off.includes(d) ? `<button class="btn ghost" data-off="${d}">해제</button>` : `<button class="btn" data-off="${d}">쉬는 날로 정하기</button>`;
+// 쉬는 날: S.off는 모든 문제집, b.skip은 그 문제집만. 계산에는 둘을 합친 b.off를 쓴다
+let offDate = '', offBook = '';
+const isOff = (b, d) => S.off.includes(d) || (b.skip || []).includes(d);
+const offState = (d, id) => { const b = id && book(id); return b ? isOff(b, d) : S.off.includes(d); };
+const offBtn = (d, id) => { const on = offState(d, id); return `<button class="btn${on ? ' ghost' : ''}" data-off="${d}" data-ob="${esc(id || '')}" data-on="${on ? 0 : 1}">${on ? '쉬는 날 해제' : '쉬는 날로 정하기'}</button>`; };
 function offBox() {
   if (!offDate || offDate < today) offDate = today;
-  const up = S.off.filter(d => d >= today).sort();
-  return `<h2>쉬는 날</h2><div class="box"><p class="small nomg">정한 날에는 공부가 없고, 그날 분량은 다음 공부 날로 넘어가요. 모든 문제집에 똑같이 적용돼요.</p>
-    <label for="off-d">날짜</label><div class="offrow"><input id="off-d" type="date" min="${today}" value="${offDate}"><span id="off-b">${offBtn(offDate)}</span></div>
-    ${up.length ? `<ul class="offs">${up.map(d => `<li><span>${dlabel(d)}</span><button class="btn ghost" data-off="${d}" aria-label="${dlabel(d)} 쉬는 날 해제">해제</button></li>`).join('')}</ul>` : ''}</div>`;
+  if (offBook && !book(offBook)) offBook = '';
+  const up = S.off.map(d => ({ d, id: '', n: '모든 문제집' })).concat(S.books.flatMap(b => (b.skip || []).map(d => ({ d, id: b.id, n: b.name })))).filter(x => x.d >= today).sort((x, y) => x.d.localeCompare(y.d));
+  return `<h2>쉬는 날</h2><div class="box"><p class="small nomg">쉬는 날의 분량은 다음 공부 날로 넘어가요.</p>
+    <label for="off-w">문제집</label><select id="off-w"><option value="">모든 문제집</option>${S.books.map(b => `<option value="${esc(b.id)}"${b.id === offBook ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
+    <label for="off-d">날짜</label><div class="offrow"><input id="off-d" type="date" min="${today}" value="${offDate}"><span id="off-b">${offBtn(offDate, offBook)}</span></div>
+    ${up.length ? `<ul class="offs">${up.map(x => `<li><span>${dlabel(x.d)}<small>${esc(x.n)}</small></span><button class="btn ghost" data-off="${x.d}" data-ob="${esc(x.id)}" data-on="0" aria-label="${dlabel(x.d)} ${esc(x.n)} 쉬는 날 해제">해제</button></li>`).join('')}</ul>` : ''}</div>`;
 }
-function toggleOff(d) {
-  const on = !S.off.includes(d);
-  S.off = on ? S.off.concat(d).sort() : S.off.filter(x => x !== d);
-  S.books.forEach(b => P.setOff(b, S.off, today));
-  save(); toast(on ? `${dlabel(d)}은 쉬는 날이에요. 일정을 뒤로 옮겼어요.` : `${dlabel(d)} 쉬는 날을 해제했어요.`);
+const setSkip = (b, d, on) => { b.skip = (b.skip || []).filter(x => x !== d); if (on) b.skip = b.skip.concat(d).sort(); };
+// id가 있으면 그 문제집만, 없으면 모든 문제집
+function setRest(d, id, on) {
+  const one = id && book(id), all = S.off.includes(d), day = d === today ? '오늘' : dlabel(d);
+  if (one) {
+    if (all) { S.off = S.off.filter(x => x !== d); S.books.forEach(b => setSkip(b, d, !(d === today && (P.curChunk(b, today) || {}).done))); } // 모두 쉬는 날에서 하나만 풀기
+    setSkip(one, d, on);
+  } else {
+    S.off = S.off.filter(x => x !== d).concat(on ? d : []).sort();
+    S.books.forEach(b => setSkip(b, d, false));
+  }
+  S.books.forEach(b => P.setOff(b, [...new Set(S.off.concat(b.skip || []))], today));
+  save(); toast(`${one ? (one.name.length > 14 ? one.name.slice(0, 14) + '…' : one.name) + ': ' : ''}${day} ${on ? '쉬는 날이에요. 분량을 뒤로 옮겼어요.' : '쉬는 날을 해제했어요.'}`);
 }
 
 // 아침 '오늘 할 일' 알림 (웹 푸시). 구독 정보는 S.push에 넣어 자동 백업으로 GitHub에 올라가고,
@@ -376,7 +398,7 @@ function preview() {
   if (err) { pre.textContent = '조건을 다 채우면 하루 분량을 계산해 드려요.'; return; }
   const b = book(editId);
   const from = P.planFrom({ start: f.start, cur: b ? b.cur : null }, today);
-  const ds = P.studyDays(from, f.end, f.days).filter(d => !S.off.includes(d)), n = ds.length;
+  const ds = P.studyDays(from, f.end, f.days).filter(d => !(b ? isOff(b, d) : S.off.includes(d))), n = ds.length;
   const R = f.to - f.from + 1;
   if (!n) { pre.textContent = '그 기간에는 공부하는 날이 없어요. 끝나는 날이나 요일을 바꿔 주세요.'; return; }
   const s = P.wsplit(R, ds.map(d => P.wOf(f, d))), rg = a => { const lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? lo : lo + '~' + hi; };
@@ -429,6 +451,7 @@ function render() {
 const root_Room = () => !!window.Room;
 function sizeList() {
   const q = $('qlist'); if (!q) return;
+  if (innerWidth <= 520) { q.style.maxHeight = 'none'; return; }
   const nv = document.querySelector('nav'), nb = nv && getComputedStyle(nv).position === 'fixed' ? nv.offsetHeight : 0;
   q.style.maxHeight = Math.max(180, innerHeight - q.getBoundingClientRect().top - nb - 14) + 'px';
 }
@@ -610,10 +633,14 @@ window.Pet = {
 // 계획 수정 잠금: 처음 누를 때 비밀번호 4자리를 정하고, 그다음부터는 비밀번호를 맞혀야 수정 화면으로
 const pinHash = s => String([...('srp:' + s)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7));
 function askPin(then, why, no) {
+  if (S.pin && S.pinReset && Date.now() - S.pinReset > 24 * 3600e3) { S.pin = ''; delete S.pinReset; }
   const m = $('pin'), first = !S.pin, a = $('pin-a'), b2 = $('pin-b'), err = $('pin-err');
   $('pin-t').textContent = first ? '부모님 비밀번호 만들기' : '비밀번호를 넣어 주세요';
-  $('pin-s').textContent = first ? '숫자 4자리를 정해 주세요. 부모님 확인과 계획 수정에 필요해요. 잊으면 찾을 수 없으니 적어 두세요.' : why;
+  $('pin-s').textContent = first ? '숫자 4자리를 정해 주세요. 부모님 확인과 계획 수정에 필요해요. 아이가 모르는 숫자로 정해 주세요.' : why;
   $('pin-no').textContent = no || '취소';
+  const fg = $('pin-f'), when = t => { const x = new Date(t + 24 * 3600e3); return `${x.getMonth() + 1}/${x.getDate()} ${x.getHours() < 12 ? '오전' : '오후'} ${x.getHours() % 12 || 12}:${String(x.getMinutes()).padStart(2, '0')}`; };
+  const showF = () => { fg.hidden = first; fg.disabled = !!S.pinReset; fg.textContent = S.pinReset ? `${when(S.pinReset)}부터 새로 정할 수 있어요` : '비밀번호를 잊었어요'; };
+  showF(); fg.onclick = () => { S.pinReset = Date.now(); save(); showF(); err.textContent = '24시간 뒤에 새로 정할 수 있어요. 그 전에 맞는 비밀번호를 넣으면 취소돼요.'; };
   $('pin-bw').hidden = !first; a.value = ''; b2.value = ''; err.textContent = '';
   m.classList.add('on'); setTimeout(() => a.focus(), 50);
   const close = () => { m.classList.remove('on'); $('pin-ok').onclick = $('pin-no').onclick = null; };
@@ -625,6 +652,7 @@ function askPin(then, why, no) {
       if (v !== b2.value.trim()) { err.textContent = '두 번 넣은 숫자가 달라요.'; return; }
       fresh(); S.pin = pinHash(v); save(); toast('비밀번호를 만들었어요.');
     } else if (pinHash(v) !== S.pin) { err.textContent = '비밀번호가 맞지 않아요.'; a.value = ''; a.focus(); return; }
+    else if (S.pinReset) { delete S.pinReset; save(); }
     close(); then();
   };
 }
@@ -643,13 +671,17 @@ function drawPar() {
   $('par-s').textContent = !l.length ? '아직 아이가 완료한 분량이 없어요.' : wait ? `확인할 분량이 ${wait}개 있어요.` : '모두 확인했어요. 잘못 눌렀으면 확인 취소를 누르세요.';
   $('par-l').innerHTML = l.map(({ b, c, ci }) => `<li><span class="sn"><b>${esc(b.name)}</b><small>${esc(P.labelR(b, c.r))} · ${dlabel(c.done)} 완료</small></span><button class="btn${c.pc ? ' ghost' : ''}" data-pcb="${esc(b.id)}" data-pc="${ci}">${c.pc ? '확인 취소' : '확인'}</button></li>`).join('');
   $('par-all').hidden = wait < 2;
+  const ym = today.slice(0, 7), rest = S.books.filter(b => !parId || b.id === parId).map(b => [b, [...new Set(S.off.concat(b.skip || []))].filter(d => d.startsWith(ym) && d <= today && d >= b.start && b.days.includes(P.dow(d)) && !b.chunks.some(c => c.n && c.done === d)).sort()]).filter(x => x[1].length);
+  $('par-r').innerHTML = rest.length ? '<b>이번 달 쉬는 날</b>' + rest.map(([b, ds]) => `<br>${esc(b.name)}: ${ds.length}일 (${ds.map(P.md).join(', ')})`).join('') : '';
 }
 function openPar(id) { askPin(() => { parId = id; drawPar(); $('par').classList.add('on'); }, '부모님 확인은 비밀번호가 있어야 해요.'); }
 function closePar() { $('par').classList.remove('on'); const y = scrollY; render(); scrollTo(0, y); }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('pin').classList.contains('on')) $('pin-ok').click(); if (e.key === 'Escape' && $('pin').classList.contains('on')) $('pin-no').click();
   else if (e.key === 'Escape' && $('par').classList.contains('on')) closePar(); else if (e.key === 'Escape') $('shop').classList.remove('on'); });
 
-function go(v) { view = v; delId = null; recSel.clear(); recAsk = false; render(); scrollTo(0, 0); }
+let unlocked = false;
+const guard = (then, why) => unlocked ? then() : askPin(() => { unlocked = true; then(); }, why);
+function go(v) { if (v !== 'plan' && v !== 'form') unlocked = false; view = v; delId = null; recSel.clear(); recAsk = false; render(); scrollTo(0, 0); }
 
 async function backupOn() {
   const tok = $('bk-tok').value, repo = $('bk-repo').value;
@@ -683,13 +715,13 @@ document.addEventListener('click', e => {
     if (cc.done && cc.pc) { toast('부모님이 확인한 칸이에요. 부모님 확인을 먼저 취소해 주세요.'); return; }
     const was = !!cc.done;
     const g = reward(b, () => { if (was) P.undo(b, today); else P.complete(b, today); });
-    if (was) toast('완료를 취소했어요.' + reward.back); else toast(g ? `+1점! ${PETN[g]} 하나도 생겼어요. 고양이를 눌러 보세요.` : '오늘 분량을 완료했어요.');
+    if (was) toast('완료를 취소했어요.' + reward.back); else toast(g && S.pet[g] < 1 ? `+1점! ${PETN[g]}는 전에 미리 쓴 것을 채웠어요.` : g ? `+1점! ${PETN[g]} 하나도 생겼어요.` : '오늘 분량을 완료했어요.');
     save(); render(); scrollTo(0, y); return;
   }
   if (d.book) { bookId = d.book; selDate = null; calYM = null; go('book'); return; }
   if (d.day) { selDate = d.day; calYM = null; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.cal) { calYM = d.cal; const y = scrollY; render(); scrollTo(0, y); return; }
-  if (d.tick !== undefined) { const b = book(bookId), y = scrollY; const g = reward(b, () => P.tick(b, today, +d.tick)); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : g ? `오늘 완료! +1점, ${PETN[g]} 하나가 생겼어요.` : '오늘 완료로 표시했어요.'); return; }
+  if (d.tick !== undefined) { const b = book(bookId), y = scrollY; const g = reward(b, () => P.tick(b, today, +d.tick)); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : g && S.pet[g] < 1 ? `오늘 완료! +1점, ${PETN[g]}는 전에 미리 쓴 것을 채웠어요.` : g ? `오늘 완료! +1점, ${PETN[g]} 하나가 생겼어요.` : '오늘 완료로 표시했어요.'); return; }
   if (d.untick !== undefined) { const b = book(bookId), y = scrollY; if (b.chunks[+d.untick].pc) return; reward(b, () => P.untick(b, today, +d.untick)); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.' + reward.back); return; }
   if (d.par !== undefined) { openPar(d.par); return; }
   if (d.pc !== undefined) { const b = book(d.pcb), c = b && b.chunks[+d.pc]; if (c && c.done) { P.pcheck(b, +d.pc, today); save(); toast(c.pc ? '확인했어요.' : '확인을 취소했어요.'); } drawPar(); return; }
@@ -704,16 +736,16 @@ document.addEventListener('click', e => {
     S.pet.pts -= it[3]; S.pet.own[d.buy] = 1; shopAsk = ''; save(); openShop(); toast(`${it[2]} 아이템을 받았어요! ${it[3]}점을 썼어요.`); return;
   }
   if (d.wear) { S.pet.own[d.wear] = S.pet.own[d.wear] ? 0 : 1; save(); openShop(); return; }
-  if (d.off) { const y = scrollY; toggleOff(d.off); render(); scrollTo(0, y); return; }
+  if (d.off) { const y = scrollY; setRest(d.off, d.ob, d.on === '1'); render(); scrollTo(0, y); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }
-  if (d.lock) { askPin(() => { editId = d.lock; go('form'); }, '계획 수정은 부모님 비밀번호가 있어야 해요.'); return; }
-  if (d.recdel) { recAsk = true; render(); return; }
+  if (d.lock) { guard(() => { editId = d.lock; go('form'); }, '계획 수정은 부모님 비밀번호가 있어야 해요.'); return; }
+  if (d.recdel) { askPin(() => { recAsk = true; const y = scrollY; render(); scrollTo(0, y); }, '완료 기록 삭제는 부모님 비밀번호가 있어야 해요.'); return; }
   if (d.recclear) { recSel.clear(); recAsk = false; render(); return; }
   if (d.recdelok) { const n = recSel.size; S.records = S.records.filter(x => !recSel.has(rk(x))); recSel.clear(); recAsk = false; save(); render(); toast(`완료 기록 ${n}개를 삭제했어요.`); return; }
-  if (d.del) { delId = d.del; render(); return; }
+  if (d.del) { guard(() => { delId = d.del; const y = scrollY; render(); scrollTo(0, y); }, '계획 삭제는 부모님 비밀번호가 있어야 해요.'); return; }
   if (d.delok) { S.books = S.books.filter(x => x.id !== d.delok); save(); delId = null; render(); toast('삭제했어요.'); return; }
   if (t.id === 'title') { if (view !== 'today') go('today'); return; }
-  if (t.id === 'add') { editId = null; go('form'); return; }
+  if (t.id === 'add') { guard(() => { editId = null; go('form'); }, '문제집 올리기는 부모님 비밀번호가 있어야 해요.'); return; }
   if (t.id === 'bk-on') { backupOn(); return; }
   if (t.id === 'pu-on') { pushOn(); return; }
   if (t.id === 'pu-off') { pushOff(); return; }
@@ -722,7 +754,7 @@ document.addEventListener('click', e => {
 });
 // 다른 탭에서 바뀌면 이 탭도 바로 반영
 addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
-document.addEventListener('change', e => { if (e.target.id === 'off-d' && e.target.value >= today) { offDate = e.target.value; $('off-b').innerHTML = offBtn(offDate); } });
+document.addEventListener('change', e => { if (e.target.id === 'off-d' && e.target.value >= today) offDate = e.target.value; else if (e.target.id === 'off-w') offBook = e.target.value; else return; $('off-b').innerHTML = offBtn(offDate, offBook); });
 document.addEventListener('change', e => { if (e.target.id === 'pu-h' && S.push) { fresh(); S.push.hour = +e.target.value; save(); toast('알림 시각을 바꿨어요.'); } });
 if ('serviceWorker' in navigator) swReg().catch(() => {});
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
@@ -741,5 +773,5 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const tick = () => { if (P.today() !== today) { syncAll(); if (view !== 'form') render(); } };
 setInterval(tick, 30000);
 setInterval(() => { const e = $('clock'); if (e) e.textContent = clock(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); else if (view !== 'form') unlocked = false; });
 }

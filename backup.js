@@ -58,12 +58,14 @@ async function push(data) {
       const g = await api('GET'); sha = g.status === 200 ? (await g.json()).sha : null;
       r = await api('PUT', { message: '자동 백업 ' + stamp(), content: enc(JSON.stringify(data)), sha: sha || undefined });
     }
-    if (!r.ok) throw new Error(r.status);
+    if (!r.ok) throw r.status;
     sha = (await r.json()).content.sha;
-    cfg.last = stamp(); saveCfg();
+    cfg.last = stamp(); saveCfg(); B.bad = false;
     setStatus('마지막 백업 ' + cfg.last);
   } catch (e) {
-    setStatus('백업 실패 (인터넷 연결 확인) · 다음 변경 때 다시 시도');
+    B.bad = true;
+    const last = cfg.last ? ` 마지막 백업은 ${cfg.last}이에요.` : '';
+    setStatus((e === 401 || e === 403 || e === 404 ? '백업 실패: GitHub 토큰이 만료됐거나 권한이 없어요. 백업을 껐다가 새 토큰으로 켜 주세요.' : '백업 실패: 인터넷 연결을 확인해 주세요. 다음에 바뀔 때 다시 시도해요.') + last);
   } finally {
     busy = false;
     if (again) { const d = again; again = false; push(d); }

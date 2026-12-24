@@ -148,7 +148,7 @@ tr.past td{color:var(--pencil)}
 .rsel{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
 .rsel input{width:22px;height:22px;accent-color:var(--red)}
 .delbar{position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-top:12px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;display:none;z-index:8;max-width:90vw}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;display:none;z-index:8;max-width:90vw}
 @media(max-width:520px){.sheet{padding-left:40px;background:linear-gradient(90deg,transparent 28px,var(--margin) 28px,var(--margin) 30px,transparent 30px),repeating-linear-gradient(var(--paper) 0 35px,var(--rule) 35px 36px)}h1{font-size:28px}.q .no{width:24px}}
 .room{position:relative;height:360px;margin:6px 0 12px;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#f6ead6;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
 .room canvas{display:block;width:100%;height:100%}
@@ -290,13 +290,25 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 .wts>div{display:flex;align-items:center;gap:5px}.wts label{margin:0;flex:none;font:700 18px Gaegu,sans-serif}.wts select{padding:6px 4px}
 .nb{white-space:nowrap}
 .day.rest{background:#eef1f4}.day.rest i{color:var(--pencil)}
+/* v29: 문제집별 카드의 버튼 */
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.act{font:700 17px Gaegu,sans-serif;min-height:40px;margin:0;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:2px 12px;cursor:pointer;max-width:100%;line-height:1.15}
+.act.on{background:var(--ink);color:var(--paper)}
+.act.pwait{border:2px dashed #e08a3a;background:#fff1d6;color:#b8461a}.act.pok{border:2px dashed #5f9e5b;background:#eef8ea;color:#2c6a2a}
+#qlist .q .chk{align-self:center}
+#qlist .q.done .chk{width:74px;height:auto;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.undo{font:700 17px/1 Gaegu,sans-serif;color:var(--red);background:#fff;border:2px solid var(--red);border-radius:8px;padding:8px 0;width:64px;text-align:center}
+#qlist .q.off{background:#f1f4f7;border-color:#8c98a4;border-style:dashed;box-shadow:none}
+.q.off .nm,.q.off .no{color:var(--pencil)}
+.offs small{display:block;font-weight:400;font-size:14px;color:var(--pencil);overflow-wrap:anywhere}
+#pin .lnk{all:unset;cursor:pointer;display:block;margin:14px auto 0;padding:8px;font-size:15px;color:var(--pencil);text-decoration:underline}#pin .lnk[hidden]{display:none}#pin .lnk:disabled{cursor:default;text-decoration:none}#pin .lnk:focus-visible{outline:3px solid var(--blue)}
+.parr{text-align:left;margin-top:10px!important}
 /* 휴대폰: 긴 이름·표·글이 화면 밖으로 나가지 않게 */
 body{overflow-wrap:break-word;word-break:keep-all}
 .q .nm,.q .body,.box h3 button,.rsel,.nm,.box h3,.kv dd,h2,.small,.alert,.preview,.note{overflow-wrap:anywhere}
 input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
 @media(max-width:520px){
   .day i{white-space:normal;overflow-wrap:normal}
-  .done .chk{width:66px;height:62px;border:0;padding:0}
   .modal{padding:10px}.modal>div{padding:18px 14px}
   .dsum,.meta .ln,.pinfo span{white-space:normal}
   .box{padding:10px}
@@ -344,11 +356,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
   <div id="pin-bw"><input id="pin-b" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="비밀번호 한 번 더" placeholder="한 번 더"></div>
   <div class="err" id="pin-err" role="alert"></div>
   <div class="btns center"><button class="btn" id="pin-ok">확인</button><button class="btn ghost" id="pin-no">취소</button></div>
+  <button id="pin-f" class="lnk" type="button">비밀번호를 잊었어요</button>
 </div></div>
 <div id="par" class="modal" role="dialog" aria-modal="true" aria-labelledby="par-t"><div>
   <p class="big" id="par-t">부모님 확인</p>
   <p id="par-s" class="small" aria-live="polite"></p>
   <ul id="par-l" class="mlist"></ul>
+  <p id="par-r" class="small parr"></p>
   <div class="btns center"><button class="btn" id="par-all">모두 확인</button><button class="btn ghost" id="par-x">닫기</button></div>
 </div></div>
 <div id="shop" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-t"><div>
@@ -364,9 +378,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=28"></script>
-<script src="backup.js?v=28"></script>
-<script src="app.js?v=28"></script>
-<script type="module" src="room3d.js?v=28"></script>
+<script src="plan.js?v=29"></script>
+<script src="backup.js?v=29"></script>
+<script src="app.js?v=29"></script>
+<script type="module" src="room3d.js?v=29"></script>
 </body>
 </html>
