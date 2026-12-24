@@ -209,4 +209,36 @@ t('예전 버전 데이터 변환', () => {
   assert.ok(!('pos' in old));
 });
 
+t('요일 비중: 2배 요일은 두 배, 밀려도 요일에 맞게 다시 나눔', () => {
+  const MON = '2026-12-21', per = (b, d) => { const m = {}; P.schedule(b, d).forEach(x => (m[P.dow(x.date)] = m[P.dow(x.date)] || []).push(x.n)); return m; };
+  const b = P.make({ name: 'w', unit: 'page', from: 1, to: 120, start: MON, end: '2027-01-17', days: [1, 3, 5], wt: { 3: 2, 5: 3 }, fixed: false }, MON);
+  assert.deepStrictEqual(per(b, MON), { 1: [5, 5, 5, 5], 3: [10, 10, 10, 10], 5: [15, 15, 15, 15] });
+  P.sync(b, MON); P.sync(b, '2026-12-23'); // 월요일 못 함
+  const m = per(b, '2026-12-23');
+  assert.ok(m[3].slice(0, -1).every(x => x === 10) && m[5].slice(0, 3).every(x => x === 15) && m[1].slice(0, 3).every(x => x === 5));
+  assert.strictEqual(sumPages(b), 120);
+  assert.strictEqual(cur(b, '2026-12-23').r[0][0], 1);
+  assert.ok(P.projectedEnd(b, '2026-12-23') > '2027-01-15');
+  const f = P.make({ name: 'w', unit: 'page', from: 1, to: 120, start: MON, end: '2027-01-17', days: [1, 3, 5], wt: { 3: 2 }, fixed: true }, MON);
+  P.sync(f, MON); P.sync(f, '2026-12-25');
+  assert.ok(P.projectedEnd(f, '2026-12-25') <= '2027-01-17'); assert.strictEqual(sumPages(f), 120);
+});
+
+t('쉬는 날: 정하면 뒤로 밀리고, 해제하면 원래대로', () => {
+  for (const o of [{}, { fixed: true }, { wt: { 0: 2, 3: 0.5 } }, { wt: { 0: 2 }, fixed: true }]) {
+    const b = mk(o); P.sync(b, D0);
+    const snap = () => JSON.stringify(P.schedule(b, D0).map(x => [x.date, x.r])), s0 = snap(), e0 = P.projectedEnd(b, D0);
+    P.setOff(b, [D0], D0);
+    assert.strictEqual(P.curChunk(b, D0), null);
+    assert.ok(P.schedule(b, D0).every(x => x.date !== D0)); assert.strictEqual(sumPages(b), 100);
+    if (o.fixed) assert.strictEqual(P.projectedEnd(b, D0), e0); else assert.ok(P.projectedEnd(b, D0) > e0);
+    P.setOff(b, [], D0); assert.strictEqual(snap(), s0);
+    P.setOff(b, ['2026-12-22'], D0); assert.ok(P.schedule(b, D0).every(x => x.date !== '2026-12-22'));
+    assert.ok(P.curChunk(b, D0)); P.setOff(b, [], D0); assert.strictEqual(snap(), s0);
+    P.complete(b, D0); P.setOff(b, [D0], D0); assert.strictEqual(P.curChunk(b, D0).done, D0); // 이미 끝낸 것은 그대로
+    P.setOff(b, [], D0); // 날짜는 그대로, 나머지 섞는 순서(3·3·4)만 달라질 수 있음
+    const a = JSON.parse(s0), z = JSON.parse(snap()); assert.deepStrictEqual(z.map(x => x[0]), a.map(x => x[0])); assert.strictEqual(sumPages(b), 100); assert.ok(z.every((x, i) => Math.abs(x[1][0][1] - a[i][1][0][1]) <= 1));
+  }
+});
+
 console.log(n + ' tests passed');

@@ -375,7 +375,7 @@ if (renderer) {
   const menu = document.createElement('div'); menu.className = 'petmenu'; menu.setAttribute('role', 'menu'); menu.hidden = true;
   menu.innerHTML = '<p class="pm-t">무엇을 해 줄까요?</p>' + ITEMS.map(([k, ic, nm]) => `<button type="button" role="menuitem" data-pet="${k}"><span class="pm-i">${ic}</span>${nm}<b>0</b></button>`).join('')
     + '<button type="button" role="menuitem" class="pm-sec" data-pet="secret"><span class="pm-i">🎁</span><span class="pm-sl">시크릿 보상</span><b>🔒</b></button>'
-    + '<p class="pm-h">학습지를 완료하면 하나씩 늘어나요</p>';
+    + '<p class="pm-h">학습지를 완료하면 하나씩, 점수도 1점씩 늘어요</p>';
   let menuTimer = 0;
   function openMenu() {
     const c = (window.Pet && window.Pet.counts()) || {};

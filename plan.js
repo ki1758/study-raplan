@@ -41,6 +41,17 @@
     return r;
   };
 
+  // 비중(ws)대로 나누기. 비중이 모두 같으면 P.split과 같은 결과
+  P.wsplit = (R, ws) => {
+    const W = ws.reduce((a, x) => a + x, 0), r = []; let c = 0, prev = 0;
+    ws.forEach((w, i) => { c += w; const at = i === ws.length - 1 ? R : Math.floor(c * R / W + 1e-9); r.push(at - prev); prev = at; });
+    return r;
+  };
+  // 요일 비중 b.wt = {요일번호: 배수}, 쉬는 날 b.off = ['YYYY-MM-DD', ...]
+  P.wOf = (b, d) => (b.wt && b.wt[P.dow(d)]) || 1;
+  P.weighted = b => !!b.wt && new Set(b.days.map(i => b.wt[i] || 1)).size > 1;
+  P.isDay = (b, d) => b.days.includes(P.dow(d)) && !(b.off && b.off.includes(d));
+
   // ---- 쪽 목록 ↔ 범위 ----
   const toRanges = pages => {
     const r = [];
@@ -64,29 +75,71 @@
 
   // 앞당겨 끝낸 칸이 원래 차지하던 날(아직 안 지난 날)은 비워 둠 → 다른 칸의 계획 날짜가 그대로 유지됨
   P.reserved = (b, from) => new Set(b.chunks.filter(c => c.done && c.plan && c.plan > c.done && c.plan >= from).map(c => c.plan));
-  const freeDays = (b, from, to) => { const r = P.reserved(b, from); return P.studyDays(from, to, b.days).filter(d => !r.has(d)); };
+  const freeDays = (b, from, to) => { const r = P.reserved(b, from); return P.studyDays(from, to, b.days).filter(d => !r.has(d) && P.isDay(b, d)); };
 
-  // 안 한 쪽들을 n칸으로 다시 나눔 (끝낸 칸과 오늘 칸은 그대로)
-  const resplit = (b, n, skip) => {
+  // 안 한 쪽들을 ws(날마다의 비중)만큼의 칸으로 다시 나눔 (끝낸 칸과 오늘 칸은 그대로). sizesOf: 쪽수 → 칸별 쪽수
+  const resplit = (b, ws, skip, sizesOf) => {
     const curChunk = skip != null ? b.chunks[skip] : null;
     const keep = b.chunks.filter(c => c.done || c === curChunk);
     const pages = [];
     b.chunks.forEach(c => { if (!c.done && c !== curChunk) pages.push(...pagesOf(c.r)); });
     pages.sort((x, y) => x - y);
     const fresh = [];
-    if (n) { let at = 0; P.split(pages.length, n).forEach(k => { fresh.push(mkChunk(pages.slice(at, at + k))); at += k; }); }
+    if (ws.length) { let at = 0; (sizesOf ? sizesOf(pages.length) : P.wsplit(pages.length, ws)).forEach((k, i) => { const c = mkChunk(pages.slice(at, at + k)); if (ws[i] !== 1) c.w = ws[i]; fresh.push(c); at += k; }); }
     else if (pages.length) fresh.push(mkChunk(pages));
     b.chunks = keep.concat(fresh);
     if (curChunk && b.cur) b.cur.ci = b.chunks.indexOf(curChunk);
+    return pages.length;
   };
 
   // 남은 분량을 새 조건으로 다시 나눔. keepBase: 경고 기준(처음 하루 분량) 유지
   P.replan = (b, today, keepBase) => {
     if (b.cur && b.cur.date === today && b.chunks[b.cur.ci] && !b.chunks[b.cur.ci].done) b.cur = null;
-    const n = freeDays(b, P.planFrom(b, today), b.end).length;
-    resplit(b, n, b.cur && b.cur.date === today ? b.cur.ci : null);
-    if (!keepBase) b.base = Math.max(1, ...P.undone(b).map(c => c.n));
+    const ws = freeDays(b, P.planFrom(b, today), b.end).map(d => P.wOf(b, d));
+    const R = resplit(b, ws, b.cur && b.cur.date === today ? b.cur.ci : null);
+    if (!keepBase) {
+      b.base = Math.max(1, ...P.undone(b).map(c => c.n));
+      b.u = ws.length ? R / ws.reduce((a, x) => a + x, 0) : R; // 비중 1인 날의 분량
+    }
     return b;
+  };
+
+  // 요일 비중이 있을 때: 밀리거나 쉬는 날이 생겨 칸이 다른 요일로 옮겨졌으면, 그 요일 비중에 맞게 다시 나눔
+  P.fit = (b, today) => {
+    if (!P.weighted(b) || !P.remaining(b)) return b;
+    const skip = b.cur && b.cur.date === today ? b.cur.ci : null, from = P.planFrom(b, today), rsv = P.reserved(b, from);
+    const rest = b.chunks.filter((c, i) => !c.done && i !== skip);
+    if (!rest.length) return b;
+    const next = d => { let g = 0; while ((!P.isDay(b, d) || rsv.has(d)) && g++ < 3660) d = P.add(d, 1); return d; };
+    let d = next(from), same = true;
+    for (const c of rest) { if ((c.w || 1) !== P.wOf(b, d)) { same = false; break; } d = next(P.add(d, 1)); }
+    if (same) return b;
+    if (b.fixed) return freeDays(b, from, b.end).length ? P.replan(b, today, true) : b;
+    const R = rest.reduce((s, c) => s + c.n, 0), u = b.u > 0 ? b.u : R / rest.length, ws = [], sizes = [];
+    let cum = 0, prev = 0; d = next(from);
+    while (prev < R && ws.length < 3660) {
+      const w = P.wOf(b, d); cum += w;
+      const at = Math.min(R, cum * u > R - 1 + 1e-6 ? R : Math.floor(cum * u + 1e-6));
+      ws.push(w); sizes.push(at - prev); prev = at; d = next(P.add(d, 1));
+    }
+    resplit(b, ws, skip, () => sizes);
+    return b;
+  };
+
+  // 쉬는 날 목록을 바꾸고 일정을 다시 배치. 오늘이 쉬는 날이 되면 아직 안 한 오늘 분량은 뒤로 넘어감
+  P.setOff = (b, off, today) => {
+    P.migrate(b, today);
+    const from = today < b.start ? b.start : today;
+    const days = () => freeDays(b, from, b.end).join();
+    const before = days(); b.off = [...off]; const after = days();
+    if (b.done) return b;
+    const c = P.curChunk(b, today);
+    if (c && !c.done && b.off.includes(today)) b.cur = null;
+    if (P.remaining(b)) {
+      if (!b.fixed) P.fit(b, today);
+      else if (before !== after && freeDays(b, P.planFrom(b, today), b.end).length) P.replan(b, today, true);
+    }
+    return P.sync(b, today);
   };
 
   P.make = (f, today) => {
@@ -94,7 +147,7 @@
       id: f.id || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
       name: f.name, unit: f.unit, from: f.from, to: f.to,
       units: f.units || 0, starts: f.starts || null,
-      start: f.start, end: f.end, end0: f.end, days: f.days, fixed: !!f.fixed,
+      start: f.start, end: f.end, end0: f.end, days: f.days, fixed: !!f.fixed, wt: f.wt || null, off: f.off ? [...f.off] : [],
       chunks: [mkChunk(pagesOf([[f.from, f.to]]))], cur: null, done: null, cheered: false, created: today
     };
     return P.replan(b, today);
@@ -132,7 +185,8 @@
       if (avail < P.undone(b).length) P.replan(b, today, true);
       if (!avail) return b; // 마감 지남: 부모님이 새 마감을 정할 때까지 표시 안 함
     }
-    if (!b.days.includes(P.dow(today)) || P.reserved(b, today).has(today)) return b;
+    P.fit(b, today);
+    if (!P.isDay(b, today) || P.reserved(b, today).has(today)) return b;
     const ci = b.chunks.findIndex(c => !c.done);
     if (ci < 0) return b;
     b.cur = { date: today, ci };
@@ -149,7 +203,7 @@
     let d = P.planFrom(b, today), i = 0, guard = 0;
     const rsv = P.reserved(b, d);
     while (i < rest.length && guard++ < 3660) {
-      if (b.days.includes(P.dow(d)) && !rsv.has(d)) { const { c, ci } = rest[i++]; if (c.n) out.push({ date: d, ci, r: c.r, n: c.n, done: null }); }
+      if (P.isDay(b, d) && !rsv.has(d)) { const { c, ci } = rest[i++]; if (c.n) out.push({ date: d, ci, r: c.r, n: c.n, done: null }); }
       d = P.add(d, 1);
     }
     return out;
@@ -186,7 +240,7 @@
 
   // 계획 수정: 끝 쪽·다음에 할 쪽 반영 후 다시 나눔
   P.edit = (b, f, today) => {
-    Object.assign(b, { name: f.name, unit: f.unit, end: f.end, days: f.days, fixed: f.fixed, units: f.units, starts: f.starts });
+    Object.assign(b, { name: f.name, unit: f.unit, end: f.end, days: f.days, fixed: f.fixed, units: f.units, starts: f.starts, wt: f.wt || null });
     const curChunk = P.curChunk(b, today);
     if (f.to < b.to) {
       b.chunks.forEach(c => { const p = pagesOf(c.r).filter(x => x <= f.to); c.r = toRanges(p); c.n = p.length; });
@@ -210,12 +264,12 @@
   P.warn = (b, today) => {
     if (!b.fixed || b.done) return null;
     if (!P.remaining(b)) return null;
-    const n = freeDays(b, P.planFrom(b, today), b.end).length;
+    const ws = freeDays(b, P.planFrom(b, today), b.end).map(d => P.wOf(b, d)), n = ws.length;
     const cc = P.curChunk(b, today);
     const rest = P.undone(b).filter(c => c !== cc && c.n);
     if (!rest.length) return null;
     if (!n) return 'over';
-    const sizes = rest.length > n ? P.split(rest.reduce((s, c) => s + c.n, 0), n) : rest.map(c => c.n);
+    const sizes = rest.length > n ? P.wsplit(rest.reduce((s, c) => s + c.n, 0), ws) : rest.map(c => c.n);
     return Math.max(...sizes) > 2 * b.base ? 'heavy' : null;
   };
 

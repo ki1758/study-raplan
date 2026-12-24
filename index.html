@@ -269,6 +269,45 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 .petmenu button:disabled{opacity:.4;cursor:not-allowed}
 .petmenu button:disabled b{background:#999}
 .petmenu .pm-i{font-size:18px}
+/* ---- v28: 점수·쉬는 날·부모님 확인 창 ---- */
+.tbar{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}
+.tbar button{font:700 18px Gaegu,sans-serif;min-height:44px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);padding:2px 12px;cursor:pointer;white-space:nowrap}
+.tbar .pts{flex:1 1 auto;background:#fff3c4;text-align:left}.tbar .rest.on{background:var(--ink);color:var(--paper)}
+.pok{font-family:inherit;background:#eef8ea;border:1.5px dashed #5f9e5b;border-radius:6px;padding:1px 7px;cursor:pointer;text-align:left}
+.modal{overflow-y:auto}
+.modal>div{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overflow-wrap:break-word;word-break:keep-all}
+.modal .big,.modal .small{margin:0 0 8px}
+.mlist{list-style:none;margin:10px 0 0;padding:0;text-align:left;border-top:1.5px solid var(--line)}
+.mlist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px solid var(--line)}
+.mlist .sn{flex:1;overflow-wrap:anywhere}.mlist b{display:block;font:700 20px/1.2 Gaegu,sans-serif}.mlist small{display:block;font-size:13px;line-height:1.4;color:var(--pencil)}
+.mlist .si{font-size:24px;flex:none}.mlist .btn{flex:none;padding:0 12px;font-size:17px;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[hidden],.wts [hidden]{display:none}
+.nomg{margin:0}
+.offrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.offrow input{flex:1 1 150px;width:auto}
+.offs{list-style:none;margin:10px 0 0;padding:0}.offs li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1.5px solid var(--line);font-weight:700}
+.wts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px 8px;margin-top:6px}
+.wts>div{display:flex;align-items:center;gap:5px}.wts label{margin:0;flex:none;font:700 18px Gaegu,sans-serif}.wts select{padding:6px 4px}
+.nb{white-space:nowrap}
+.day.rest{background:#eef1f4}.day.rest i{color:var(--pencil)}
+/* 휴대폰: 긴 이름·표·글이 화면 밖으로 나가지 않게 */
+body{overflow-wrap:break-word;word-break:keep-all}
+.q .nm,.q .body,.box h3 button,.rsel,.nm,.box h3,.kv dd,h2,.small,.alert,.preview,.note{overflow-wrap:anywhere}
+input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
+@media(max-width:520px){
+  .day i{white-space:normal;overflow-wrap:normal}
+  .done .chk{width:66px;height:62px;border:0;padding:0}
+  .modal{padding:10px}.modal>div{padding:18px 14px}
+  .dsum,.meta .ln,.pinfo span{white-space:normal}
+  .box{padding:10px}
+  table.prog{table-layout:fixed}
+  table.prog th:nth-child(1),table.prog th:nth-child(2){width:40px;padding:5px 2px}table.prog th:nth-child(3){width:39%}
+  table.prog td{overflow-wrap:anywhere}table.prog td:first-child,table.prog th:first-child{width:40px;padding:5px 2px}table.prog td:nth-child(2){text-align:center}
+  table.prog td:last-child,.okd{white-space:normal}
+  .tbar button{font-size:17px;padding:2px 9px}
+  #toast{width:max-content;max-width:calc(100vw - 24px);text-align:center}
+}
+@media(max-width:345px){.days{gap:2px}.days span{width:35px;height:36px;font-size:16px}.days input:checked+span::after{right:-2px}.two{gap:6px}input,select{padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -306,6 +345,18 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
   <div class="err" id="pin-err" role="alert"></div>
   <div class="btns center"><button class="btn" id="pin-ok">확인</button><button class="btn ghost" id="pin-no">취소</button></div>
 </div></div>
+<div id="par" class="modal" role="dialog" aria-modal="true" aria-labelledby="par-t"><div>
+  <p class="big" id="par-t">부모님 확인</p>
+  <p id="par-s" class="small" aria-live="polite"></p>
+  <ul id="par-l" class="mlist"></ul>
+  <div class="btns center"><button class="btn" id="par-all">모두 확인</button><button class="btn ghost" id="par-x">닫기</button></div>
+</div></div>
+<div id="shop" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-t"><div>
+  <p class="big" id="shop-t">아이템 가게 · ⭐ <span id="shop-p"></span></p>
+  <p class="small">완료 하나에 1점이에요. 가격의 2배를 모으면 고를 수 있고, 고르면 가격만큼만 빠져요.</p>
+  <ul id="shop-l" class="mlist"></ul>
+  <div class="btns center"><button class="btn ghost" id="shop-x">닫기</button></div>
+</div></div>
 <div id="ask" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="ask-t"><div>
   <p class="big" id="ask-t">정말로 모든 일정을 완료하셨나요?</p>
   <p id="ask-n" class="small"></p>
@@ -313,9 +364,9 @@ details.parent:not([open]) summary{font-size:15px;min-height:28px}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=27"></script>
-<script src="backup.js?v=27"></script>
-<script src="app.js?v=27"></script>
-<script type="module" src="room3d.js?v=27"></script>
+<script src="plan.js?v=28"></script>
+<script src="backup.js?v=28"></script>
+<script src="app.js?v=28"></script>
+<script type="module" src="room3d.js?v=28"></script>
 </body>
 </html>

@@ -30,7 +30,13 @@ function normPet() {
   if (!S.pet.log) S.pet.log = {};
   if (!(S.pet.love >= 0)) S.pet.love = 0;
   if (!(S.pet.claimed >= 0)) S.pet.claimed = 0;
+  if (!Number.isFinite(S.pet.pts)) S.pet.pts = 0; // 완료 1칸 = 1점
+  if (!S.pet.plog) S.pet.plog = {};               // 점수를 준 칸
+  if (!S.pet.own) S.pet.own = {};                 // 점수로 산 아이템 {종류: 1 입음 / 0 벗음}
+  if (!Array.isArray(S.off)) S.off = [];          // 쉬는 날 (모든 문제집 공통)
 }
+// 백업에서 되살리기: 문제집·기록뿐 아니라 점수·아이템·쉬는 날·비밀번호까지
+function restore(r) { const pin = S.pin; S = Object.assign({}, r); if (!Array.isArray(S.records)) S.records = []; if (!S.pin && pin) S.pin = pin; syncAll(); }
 function syncAll() { today = P.today(); normPet();
   S.books.forEach(b => P.sync(b, today)); P.archive(S, today); save(); }
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2400); }
@@ -56,16 +62,19 @@ function vToday() {
     const c = P.curChunk(b, today);
     return `<div class="q${c.done ? ' done' : ''}">
       <span class="no">${i + 1}.</span>
-      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? (c.pc ? '<span class="pok">부모님 확인 완료</span>' : `<button class="pwait" data-book="${esc(b.id)}" title="문제집 상세의 진도표에서 부모님이 확인해요">부모님이 확인 중이에요 ›</button>`) : ''}</div>
-      <button class="chk${c.done && S.pet.log[ckey(b, c)] ? ' got' : ''}" data-done="${esc(b.id)}"${c.done && S.pet.log[ckey(b, c)] ? ' disabled' : ''} aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
+      <div class="body">${nameBtn(b)}<span class="amt"><mark>${esc(P.labelR(b, c.r))}</mark></span>${c.done ? `<button class="${c.pc ? 'pok' : 'pwait'}" data-par="">${c.pc ? '부모님 확인 완료 ›' : '부모님 확인 ›'}</button>` : ''}</div>
+      <button class="chk" data-done="${esc(b.id)}" aria-label="${esc(b.name)} ${c.done ? '완료 취소' : '완료'}">${c.done ? '<span class="stamp">참<br>잘했어요</span>' : '<svg class="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#ffb3c1" stroke="#26303a" stroke-width="2.5"><ellipse cx="12" cy="27" rx="6.5" ry="8" transform="rotate(-25 12 27)"/><ellipse cx="24" cy="14" rx="6.5" ry="8.5" transform="rotate(-8 24 14)"/><ellipse cx="40" cy="14" rx="6.5" ry="8.5" transform="rotate(8 40 14)"/><ellipse cx="52" cy="27" rx="6.5" ry="8" transform="rotate(25 52 27)"/><path d="M32 30c9 0 19 9 19 18 0 7-6 11-12 10-3-.5-5-2-7-2s-4 1.5-7 2c-6 1-12-3-12-10 0-9 10-18 19-18z"/></g><text x="32" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#26303a">완료</text></svg>'}</button>
     </div>`;
   }).join('');
   let note = '';
-  if (!list.length) note = S.books.length
+  const off = S.off.includes(today);
+  if (off) note = `<div class="note"><big>오늘은 쉬는 날!</big>오늘 할 분량은 다음 공부 날로 넘겼어요.</div>`;
+  else if (!list.length) note = S.books.length
     ? `<div class="note"><big>오늘은 쉬는 날!</big>오늘 풀 학습지가 없어요.</div>`
     : `<div class="note"><big>아직 계획이 없어요</big>풀 문제집을 하나 올리면 날마다 할 분량을 나눠 줘요.<div class="btns"><button class="btn" id="add">+ 첫 문제집 올리기</button></div></div>`;
   else if (!left) note = `<div class="note"><big>오늘 학습지 끝!</big>실수로 눌렀으면 도장을 다시 누르면 취소돼요.</div>`;
   return (storeOk ? '' : `<p class="alert">이 브라우저는 기록을 저장할 수 없어요. 크롬 등 다른 브라우저로 열어 주세요.</p>`) + warnBox()
+    + `<div class="tbar"><button class="pts" data-shop="1">⭐ <b>${S.pet.pts}점</b> 아이템 가게 ›</button>${off ? `<button class="rest on" data-off="${today}">쉬는 날 해제</button>` : left ? `<button class="rest" data-off="${today}">오늘 쉬는 날</button>` : ''}</div>`
     + '<div class="room" id="roomBox"></div>'
     + `<div class="qlist" id="qlist">${rows}${note}</div>`;
 }
@@ -101,7 +110,7 @@ function vProg() {
     const p = progLine(b);
     return `<div class="box"><h3>${nameBtn(b, '')}</h3>
       <div class="bar"><i style="width:${p.pct}%"></i></div>
-      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : `<button class="pwait" data-book="${esc(b.id)}">완독! 부모님이 확인 중이에요 ›</button>`) : shortEnd(b)}</div></div>`;
+      <div class="meta">${b.done ? (P.parentDone(b) ? '완독! 축하 화면을 확인해 주세요.' : `<button class="pwait" data-par="${esc(b.id)}">완독! 부모님 확인 ›</button>`) : shortEnd(b)}</div></div>`;
   }).join('') : '<p class="note">공부 중인 문제집이 없어요.</p>';
 }
 
@@ -111,6 +120,12 @@ function calMonths(from, to) {
   while (d <= end && out.length < 24) { out.push([d.getFullYear(), d.getMonth()]); d.setMonth(d.getMonth() + 1); }
   return out;
 }
+
+const WT = [[0.5, '절반'], [1, '보통'], [1.5, '1.5배'], [2, '2배'], [3, '3배']];
+const wName = w => (WT.find(x => x[0] === w) || [0, w + '배'])[1];
+// 공부 요일 글: "월·화(2배)·수"
+const dayText = b => P.weighted(b) ? [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i] + ((b.wt[i] || 1) !== 1 ? `(${wName(b.wt[i])})` : '')).join('·')
+  : b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·');
 
 function vBook() {
   const b = book(bookId);
@@ -138,8 +153,9 @@ function vBook() {
     for (let d = 1; d <= n; d++) {
       const ds = P.fmt(new Date(y, m, d)), it = byDate[ds] || [];
       const dn = it.filter(x => x.kind === 'done'), pl = it.find(x => x.kind === 'plan');
-      const txt = pl ? short(pl.r) : dn.length ? short(dn[0].r) + (dn.length > 1 ? ' 외' : '') : '';
-      cells += `<div class="day${ds === today ? ' now' : ''}${dn.length && !pl ? ' ok' : ''}${pl ? ' has' : ''}" aria-label="${m + 1}월 ${d}일${pl ? ' 공부 있음' : dn.length ? ' 완료' : ''}"><b>${d}</b>${txt ? `<i>${txt}</i>` : ''}</div>`;
+      const rest = S.off.includes(ds);
+      const txt = rest && !pl && !dn.length ? '쉼' : pl ? short(pl.r) : dn.length ? short(dn[0].r) + (dn.length > 1 ? ' 외' : '') : '';
+      cells += `<div class="day${ds === today ? ' now' : ''}${dn.length && !pl ? ' ok' : ''}${pl ? ' has' : ''}${rest ? ' rest' : ''}" aria-label="${m + 1}월 ${d}일${pl ? ' 공부 있음' : dn.length ? ' 완료' : ''}"><b>${d}</b>${txt ? `<i>${txt.replace('~', '~<wbr>')}</i>` : ''}</div>`;
     }
     return `<div class="cal"><div class="calhd"><button class="btn ghost mv" ${mi > 0 ? `data-cal="${ymOf(mi - 1)}"` : 'disabled'} aria-label="이전 달">◀</button><h3>${y}년 ${m + 1}월</h3><button class="btn ghost mv" ${mi < months.length - 1 ? `data-cal="${ymOf(mi + 1)}"` : 'disabled'} aria-label="다음 달">▶</button></div><div class="grid">${DOW.map(w => `<span class="w">${w}</span>`).join('')}${cells}</div></div>`;
   }).join('');
@@ -153,9 +169,9 @@ function vBook() {
   const hidden = Math.max(0, lead - 5); all = all.slice(hidden);
   const rows = (hidden ? `<tr class="past"><td></td><td></td><td colspan="2">앞에 끝낸 ${hidden}칸은 줄였어요</td></tr>` : '') + all.map(c => {
     const lab = esc(P.labelR(b, c.r));
-    const pcell = c.pc ? `<td class="pcol"><button class="tick ptick on lock" disabled aria-label="${lab} 부모님 확인 완료"></button></td>` : c.done ? `<td class="pcol"><button class="tick ptick" data-pc="${c.ci}" aria-label="${lab} 학부모 확인"></button></td>` : '<td class="pcol"><span class="tick off" aria-hidden="true"></span></td>';
+    const pcell = c.done ? `<td class="pcol"><button class="tick ptick${c.pc ? ' on' : ''}" data-par="${esc(b.id)}" aria-label="${lab} 부모님 확인${c.pc ? '됨' : ''} (비밀번호)"></button></td>` : '<td class="pcol"><span class="tick off" aria-hidden="true"></span></td>';
     if (c.done) {
-      const can = c.done === today && !c.pc && !S.pet.log[ckey(b, c)];
+      const can = c.done === today && !c.pc;
       const pd = c.plan || c.done;
       return `<tr class="${can ? 'today' : 'past'}">${pcell}<td>${can ? `<button class="tick on" data-untick="${c.ci}" aria-label="${lab} 완료 취소"></button>` : '<span class="tick on fixed" aria-hidden="true"></span>'}</td><td><s class="was">${dlabel(pd)}</s> <b class="okd">${dlabel(c.done)} ${c.plan && c.done < c.plan ? '미리 완료 ★' : '완료'}</b></td><td><s class="was">${lab}</s></td></tr>`;
     }
@@ -163,14 +179,14 @@ function vBook() {
     return `<tr class="${d === today ? 'today' : ''}">${pcell}<td><button class="tick" data-tick="${c.ci}" aria-label="${lab} 완료"></button></td><td>${d ? dlabel(d) + (d === today ? ' 오늘' : '') : '-'}</td><td>${lab}</td></tr>`;
   }).join('');
   const w = P.warn(b, today);
-  const pw = b.done && !P.parentDone(b) ? '<p class="alert pnote">부모님의 진도 확인이 진행중입니다. 아래 진도표의 <b>부모 확인</b> 칸을 모두 눌러 주세요.</p>' : '';
+  const pw = b.done && !P.parentDone(b) ? '<p class="alert pnote">부모님의 진도 확인이 진행중입니다. <button class="btn" data-par="' + esc(b.id) + '">부모님 확인 열기</button></p>' : '';
   return `<h2>${esc(b.name)}</h2>${pw}${w ? `<p class="alert">${w === 'over' ? '마감일이 지났어요. 아래 계획 수정에서 새 마감을 정해 주세요.' : '하루 분량이 처음의 2배를 넘었어요. 마감을 늘릴지 정해 주세요.'}</p>` : ''}
     <div class="box">
       <div class="bar"><i style="width:${p.pct}%"></i></div>
       <dl class="kv">
         <dt>진도</dt><dd>${p.d}/${p.T}${P.unitWord(b)} (${p.pct}%)</dd>
         <dt>범위</dt><dd>${esc(P.label(b, b.from, b.to))}</dd>
-        <dt>공부 요일</dt><dd>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('·')}</dd>
+        <dt>공부 요일</dt><dd>${dayText(b)}</dd>
         <dt>방식</dt><dd>${b.fixed ? '마감 고정 (' + dlabel(b.end) + '까지)' : '마감 자유'}</dd>
         <dt>시작일</dt><dd>${dlabel(b.start)}</dd>
         <dt>${b.done ? '완독일' : '예상 완료일'}</dt><dd>${b.done ? dlabel(b.done) + (P.parentDone(b) ? ' (축하 화면을 보면 완료 기록으로 옮겨져요)' : ' (부모님 확인 후 축하 화면이 나와요)') : (endLine(b).replace('예상 완료일 ', '') || '-')}</dd>
@@ -182,7 +198,7 @@ function vBook() {
     <p class="small">◀ ▶로 달을 넘겨요.</p>
     ${cal}
     <h2>전체 진도표</h2>
-    <p class="small">왼쪽 <b>부모 확인</b> 칸은 아이가 완료한 칸에만 누를 수 있어요. 네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
+    <p class="small">왼쪽 <b>부모 확인</b> 칸을 누르면 비밀번호를 넣고 확인하거나 취소할 수 있어요. 네모를 누르면 그 칸만 오늘 날짜로 완료돼요. 오늘 누른 것은 다시 누르면 취소돼요. 마지막 칸까지 다 누른 날이 완독일이에요.</p>
     ${rows ? `<div class="scroll"><table class="prog"><thead><tr><th>부모<br>확인</th><th>확인</th><th>날짜</th><th>분량</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="small">남은 일정이 없어요.</p>'}`;
 }
 
@@ -208,12 +224,13 @@ function vRec() {
 
 function vPlan() {
   const list = S.books.map(b => `<div class="q"><div class="body">${nameBtn(b)}
-      <span class="pinfo"><span>${esc(P.label(b, b.from, b.to))}</span><span>${dlabel(b.start)} ~ ${dlabel(b.end)}</span><span>${b.days.length === 7 ? '매일' : [1, 2, 3, 4, 5, 6, 0].filter(i => b.days.includes(i)).map(i => DOW[i]).join('')} · ${b.fixed ? '마감 고정' : '마감 자유'} · 수정 ${b.edits | 0}번</span></span>
+      <span class="pinfo"><span>${esc(P.label(b, b.from, b.to))}</span><span>${dlabel(b.start)} ~ ${dlabel(b.end)}</span><span>${dayText(b)} · ${b.fixed ? '마감 고정' : '마감 자유'} · 수정 ${b.edits | 0}번</span></span>
       <span class="btns pbtn"><button class="btn ghost" data-lock="${esc(b.id)}" aria-label="${esc(b.name)} 수정 (비밀번호)">🔒 수정</button>
       ${delId === b.id ? `<button class="btn red" data-delok="${esc(b.id)}">정말 삭제</button>` : `<button class="btn ghost" data-del="${esc(b.id)}" aria-label="${esc(b.name)} 삭제">삭제</button>`}</span></div>
     </div>`).join('');
   return warnBox() + `<div class="btns"><button class="btn big" id="add">+ 문제집 올리기</button></div>
     ${list || '<p class="small">아직 올린 문제집이 없어요.</p>'}
+    ${offBox()}
     <details class="parent"><summary>부모님 설정 · 자동 백업${BK.on() ? ' (켜짐)' : ' (꺼짐)'}</summary>
     <p class="small">한 번만 설정하면 바뀔 때마다 자동으로 GitHub에 저장돼요. 기기를 바꾸거나 브라우저 기록이 지워져도 같은 설정을 넣으면 자동으로 되살아나요. 토큰은 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
     <div class="box">
@@ -225,6 +242,23 @@ function vPlan() {
       <div class="btns"><button class="btn" id="bk-on">자동 백업 켜기</button></div>`}
     </div>
     ${pushBox()}</details>`;
+}
+
+// 쉬는 날: 날짜를 골라 정하고, 이미 정한 날은 해제 버튼
+let offDate = '';
+const offBtn = d => S.off.includes(d) ? `<button class="btn ghost" data-off="${d}">해제</button>` : `<button class="btn" data-off="${d}">쉬는 날로 정하기</button>`;
+function offBox() {
+  if (!offDate || offDate < today) offDate = today;
+  const up = S.off.filter(d => d >= today).sort();
+  return `<h2>쉬는 날</h2><div class="box"><p class="small nomg">정한 날에는 공부가 없고, 그날 분량은 다음 공부 날로 넘어가요. 모든 문제집에 똑같이 적용돼요.</p>
+    <label for="off-d">날짜</label><div class="offrow"><input id="off-d" type="date" min="${today}" value="${offDate}"><span id="off-b">${offBtn(offDate)}</span></div>
+    ${up.length ? `<ul class="offs">${up.map(d => `<li><span>${dlabel(d)}</span><button class="btn ghost" data-off="${d}" aria-label="${dlabel(d)} 쉬는 날 해제">해제</button></li>`).join('')}</ul>` : ''}</div>`;
+}
+function toggleOff(d) {
+  const on = !S.off.includes(d);
+  S.off = on ? S.off.concat(d).sort() : S.off.filter(x => x !== d);
+  S.books.forEach(b => P.setOff(b, S.off, today));
+  save(); toast(on ? `${dlabel(d)}은 쉬는 날이에요. 일정을 뒤로 옮겼어요.` : `${dlabel(d)} 쉬는 날을 해제했어요.`);
 }
 
 // 아침 '오늘 할 일' 알림 (웹 푸시). 구독 정보는 S.push에 넣어 자동 백업으로 GitHub에 올라가고,
@@ -300,6 +334,9 @@ function vForm() {
     <label>공부 요일</label>
     <div class="days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" id="f-d${i}" ${f.days.includes(i) ? 'checked' : ''}><span>${DOW[i]}</span></label>`).join('')}</div>
     <p class="dsum" id="f-dsum" aria-live="polite"></p>
+    <label>요일별 분량 비중</label>
+    <p class="small nomg">많이 할 수 있는 날은 크게, 바쁜 날은 작게 골라 주세요.</p>
+    <div class="wts">${[1, 2, 3, 4, 5, 6, 0].map(i => `<div id="f-wb${i}"><label for="f-w${i}">${DOW[i]}</label><select id="f-w${i}">${WT.map(([w, n]) => `<option value="${w}"${((f.wt && f.wt[i]) || 1) === w ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}</div>
     <label class="check"><input type="checkbox" id="f-fixed" ${f.fixed ? 'checked' : ''}>
       <span><b>마감 고정</b><br><span class="small">켜면 밀려도 끝나는 날은 그대로, 남은 날 분량이 늘어나요. 끄면 하루 분량은 그대로, 밀린 만큼 끝나는 날이 늘어나요.</span></span></label>
     <div class="preview" id="f-pre" aria-live="polite"></div>
@@ -318,6 +355,9 @@ function readForm() {
     units: unit === 'unit' ? parseInt(v('f-units')) || 0 : 0,
     starts: unit === 'unit' && v('f-starts') ? v('f-starts').split(/[,\s]+/).map(Number).filter(n => n > 0).sort((a, z) => a - z) : null
   };
+  f.wt = {}; f.days.forEach(i => { const w = +$('f-w' + i).value; if (w !== 1) f.wt[i] = w; });
+  if (!Object.keys(f.wt).length) f.wt = null;
+  f.off = S.off;
   let err = '';
   if (!f.name) err = '문제집 이름을 써 주세요.';
   else if (!(f.from >= 1) || !(f.to >= f.from)) err = '쪽(번호) 범위를 확인해 주세요.';
@@ -336,11 +376,13 @@ function preview() {
   if (err) { pre.textContent = '조건을 다 채우면 하루 분량을 계산해 드려요.'; return; }
   const b = book(editId);
   const from = P.planFrom({ start: f.start, cur: b ? b.cur : null }, today);
-  const n = P.studyDays(from, f.end, f.days).length;
+  const ds = P.studyDays(from, f.end, f.days).filter(d => !S.off.includes(d)), n = ds.length;
   const R = f.to - f.from + 1;
   if (!n) { pre.textContent = '그 기간에는 공부하는 날이 없어요. 끝나는 날이나 요일을 바꿔 주세요.'; return; }
-  const s = P.split(R, n), lo = Math.min(...s), hi = Math.max(...s);
-  pre.innerHTML = `공부하는 날 <b>${n}일</b>, 하루 <b>${lo === hi ? lo : lo + '~' + hi}${word}</b>, 끝나는 날 <b>${dlabel(f.end)}</b>`
+  const s = P.wsplit(R, ds.map(d => P.wOf(f, d))), rg = a => { const lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? lo : lo + '~' + hi; };
+  const lo = Math.min(...s), hi = Math.max(...s);
+  const per = P.weighted(f) ? [1, 2, 3, 4, 5, 6, 0].map(i => [i, s.filter((_, k) => P.dow(ds[k]) === i)]).filter(x => x[1].length).map(([i, a]) => `<span class="nb">${DOW[i]} <b>${rg(a)}${word}</b></span>`).join(' · ') : '';
+  pre.innerHTML = `공부하는 날 <b>${n}일</b>, 하루 <b>${lo === hi ? lo : lo + '~' + hi}${word}</b>, 끝나는 날 <b>${dlabel(f.end)}</b>` + (per ? `<br>${per}` : '')
     + (lo === 0 && hi > 0 ? `<br><span class="small">분량이 날보다 적어서 쉬는 날이 섞여요.</span>` : '');
 }
 
@@ -373,7 +415,8 @@ function render() {
     $('form').addEventListener('input', preview);
     // 고른 공부 요일을 글로 따로 보여줌 (예: 공부 요일: 월 · 수 · 금 (주 3일))
     const dsum = () => { const d = [1, 2, 3, 4, 5, 6, 0].filter(i => $('f-d' + i).checked), e = $('f-dsum');
-      e.innerHTML = d.length ? `공부 요일: <b>${d.map(i => DOW[i]).join('·')}</b> (주 ${d.length}일)` : '<b class="no">공부 요일을 하나 이상 골라 주세요</b>'; };
+      e.innerHTML = d.length ? `공부 요일: <b>${d.map(i => DOW[i]).join('·')}</b> (주 ${d.length}일)` : '<b class="no">공부 요일을 하나 이상 골라 주세요</b>';
+      for (let i = 0; i < 7; i++) $('f-wb' + i).hidden = !d.includes(i); };
     $('form').addEventListener('change', dsum); dsum();
     $('f-n').addEventListener('input', () => { const n = parseInt($('f-n').value); if (n > 0) { $('f-end').value = P.endOf($('f-start').value || today, n, $('f-u').value); preview(); } });
     $('f-u').addEventListener('change', () => $('f-n').dispatchEvent(new Event('input')));
@@ -487,6 +530,7 @@ function confetti(th) {
 
 // 마지막 칸까지 완료되면: 먼저 확인 → 예: 축하+꽃가루 / 아니오: 마지막으로 누른 칸 취소
 function cheer() {
+  if ($('par').classList.contains('on')) return; // 확인 창을 닫을 때까지는 확인을 취소할 수 있게 기다림
   const b = S.books.find(x => x.done && !x.cheered && (!x.confirmed || P.parentDone(x)));
   if (!b) return;
   if (!b.confirmed) {
@@ -497,7 +541,7 @@ function cheer() {
     $('ask-no').onclick = () => {
       $('ask').classList.remove('on');
       if (b.lastTick != null && !b.chunks[b.lastTick].pc) reward(b, () => P.untick(b, b.done, b.lastTick));
-      save(); render(); toast('마지막으로 누른 완료를 취소했어요.');
+      save(); render(); toast('마지막 완료를 취소했어요.' + reward.back);
     };
     return;
   }
@@ -524,20 +568,39 @@ const SECRETS = [{ at: 10, k: '', name: '쓰다듬기' }, { at: 25, k: 'tag', na
   { at: 100, k: 'bow', name: '나비넥타이' }, { at: 120, k: 'glasses', name: '선글라스' }, { at: 150, k: 'cape', name: '망토' }, { at: 180, k: 'crown', name: '왕관' }, { at: 200, k: 'wings', name: '천사 날개' }];
 const PETK = ['food', 'water', 'play', 'snack'], PETN = { food: '밥주기', water: '물주기', play: '놀아주기', snack: '간식주기' };
 const ckey = (b, c) => b.id + ':' + JSON.stringify(c.r);
+// 완료 1칸마다 돌보기 보상 1개 + 1점. 취소하면 둘 다 회수하고, 이미 써 버렸으면 -1로 남겨 다음 보상으로 갚게 한다
 function reward(b, fn) {
   const before = new Set(b.chunks.filter(c => c.done && c.n).map(c => ckey(b, c)));
   fn();
   const after = new Set(b.chunks.filter(c => c.done && c.n).map(c => ckey(b, c)));
-  const pet = S.pet; let got = null;
-  after.forEach(k => { if (!before.has(k) && !pet.log[k]) { got = PETK[pet.next % 4]; pet.next = (pet.next + 1) % 4; pet[got]++; pet.log[k] = got; } });
-  before.forEach(k => { if (!after.has(k) && pet.log[k]) { const g = pet.log[k]; if (pet[g] > 0) pet[g]--; pet.next = (pet.next + 3) % 4; delete pet.log[k]; } });
+  const pet = S.pet; let got = null; reward.back = '';
+  after.forEach(k => { if (!before.has(k) && !pet.log[k]) { got = PETK[pet.next % 4]; pet.next = (pet.next + 1) % 4; pet[got]++; pet.log[k] = got; if (!pet.plog[k]) { pet.pts++; pet.plog[k] = 1; } } });
+  before.forEach(k => { if (!after.has(k) && pet.log[k]) { const g = pet.log[k]; pet[g]--; pet.next = (pet.next + 3) % 4; delete pet.log[k];
+    const p = !!pet.plog[k]; if (p) { pet.pts--; delete pet.plog[k]; }
+    reward.back = pet[g] < 0 ? ` 이미 쓴 ${PETN[g]}는 ${pet[g]}개로 남아요.${p ? ' 점수도 1점 뺐어요.' : ''}` : ` ${PETN[g]} 1개${p ? '와 1점도' : '도'} 뺐어요.`; } });
   return got;
+}
+// 점수 아이템 가게: 가격의 2배가 있어야 살 수 있고, 사면 가격만큼만 빠진다 (30점짜리 → 60점 필요, 30점 사용)
+const SHOP = [['tag', '🏷️', '이름표', 30], ['socks', '🧦', '양말', 30], ['bow', '🎀', '나비넥타이', 40], ['hat', '🧢', '털모자', 40],
+  ['glasses', '🕶️', '선글라스', 50], ['cape', '🦸', '망토', 60], ['crown', '👑', '왕관', 80], ['wings', '😇', '천사 날개', 100]];
+let shopAsk = '';
+function openShop() {
+  $('shop-p').textContent = S.pet.pts + '점';
+  $('shop-l').innerHTML = SHOP.map(([k, ic, nm, pr]) => {
+    const own = k in S.pet.own, ok = S.pet.pts >= pr * 2;
+    return `<li><span class="si" aria-hidden="true">${ic}</span><span class="sn"><b>${nm}</b><small>${own ? '내 아이템' : `${pr * 2}점 필요 · ${pr}점 사용`}</small></span>`
+      + (own ? `<button class="btn ghost" data-wear="${k}">${S.pet.own[k] ? '벗기' : '입기'}</button>`
+        : shopAsk === k && ok ? `<button class="btn red" data-buy="${k}">${pr}점 쓰기</button>`
+        : `<button class="btn" data-buy="${k}"${ok ? '' : ' disabled'}>${ok ? '고르기' : `${pr * 2 - S.pet.pts}점 더`}</button>`) + '</li>';
+  }).join('');
+  $('shop').classList.add('on');
 }
 window.Pet = {
   counts: () => ({ food: S.pet.food, water: S.pet.water, play: S.pet.play, snack: S.pet.snack }),
   love: () => S.pet.love | 0,
-  items: () => SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(k => { const t = k && S.pet.got && S.pet.got[k]; if (!t) return false;
-    const ms = typeof t === 'number' ? t : P.parse(t).getTime(); return Date.now() - ms < 72 * 3600e3; }), // 받은 시각부터 72시간만 입음
+  items: () => { const g = SECRETS.slice(0, S.pet.claimed).map(x => x.k).filter(k => { const t = k && S.pet.got && S.pet.got[k]; if (!t) return false;
+    const ms = typeof t === 'number' ? t : P.parse(t).getTime(); return Date.now() - ms < 72 * 3600e3; }); // 시크릿 보상은 받은 시각부터 72시간만 입음
+    return SHOP.map(x => x[0]).filter(k => g.includes(k) || S.pet.own[k]); }, // 점수로 산 것은 계속 내 것
   secret: () => { const x = SECRETS[S.pet.claimed]; return x ? { need: x.at, name: x.name, ready: S.pet.love >= x.at } : { done: true }; },
   claim: () => { fresh(); const x = SECRETS[S.pet.claimed]; if (!x || S.pet.love < x.at) return false; S.pet.claimed++; Pet.gift = x.k ? x.name : ''; if (x.k) { S.pet.got = S.pet.got || {}; S.pet.got[x.k] = Date.now(); } save(); return true; },
   lastGift: () => Pet.gift || '',
@@ -546,10 +609,11 @@ window.Pet = {
 
 // 계획 수정 잠금: 처음 누를 때 비밀번호 4자리를 정하고, 그다음부터는 비밀번호를 맞혀야 수정 화면으로
 const pinHash = s => String([...('srp:' + s)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7));
-function askPin(id) {
+function askPin(then, why, no) {
   const m = $('pin'), first = !S.pin, a = $('pin-a'), b2 = $('pin-b'), err = $('pin-err');
-  $('pin-t').textContent = first ? '계획 수정 비밀번호 만들기' : '비밀번호를 넣어 주세요';
-  $('pin-s').textContent = first ? '숫자 4자리를 정해 주세요. 다음부터 계획을 수정할 때 필요해요.' : '계획 수정은 부모님 비밀번호가 있어야 해요.';
+  $('pin-t').textContent = first ? '부모님 비밀번호 만들기' : '비밀번호를 넣어 주세요';
+  $('pin-s').textContent = first ? '숫자 4자리를 정해 주세요. 부모님 확인과 계획 수정에 필요해요. 잊으면 찾을 수 없으니 적어 두세요.' : why;
+  $('pin-no').textContent = no || '취소';
   $('pin-bw').hidden = !first; a.value = ''; b2.value = ''; err.textContent = '';
   m.classList.add('on'); setTimeout(() => a.focus(), 50);
   const close = () => { m.classList.remove('on'); $('pin-ok').onclick = $('pin-no').onclick = null; };
@@ -559,12 +623,31 @@ function askPin(id) {
     if (!/^\d{4}$/.test(v)) { err.textContent = '숫자 4자리를 넣어 주세요.'; return; }
     if (first) {
       if (v !== b2.value.trim()) { err.textContent = '두 번 넣은 숫자가 달라요.'; return; }
-      S.pin = pinHash(v); save(); toast('비밀번호를 만들었어요.');
+      fresh(); S.pin = pinHash(v); save(); toast('비밀번호를 만들었어요.');
     } else if (pinHash(v) !== S.pin) { err.textContent = '비밀번호가 맞지 않아요.'; a.value = ''; a.focus(); return; }
-    close(); editId = id; go('form');
+    close(); then();
   };
 }
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('pin').classList.contains('on')) $('pin-ok').click(); if (e.key === 'Escape' && $('pin').classList.contains('on')) $('pin-no').click(); });
+// 처음 열 때 비밀번호가 없으면 먼저 정하게 한다 (아이가 먼저 정하지 않도록)
+function firstPin() { if (!S.pin) askPin(() => {}, '', '나중에'); }
+
+// 부모님 확인 창: 비밀번호를 넣어야 열린다. id가 있으면 그 문제집 전체, 없으면 확인할 것과 오늘 확인한 것
+let parId = '';
+function parList() {
+  const out = [];
+  S.books.filter(b => !b.cheered && (!parId || b.id === parId)).forEach(b => b.chunks.forEach((c, ci) => { if (c.done && c.n && (parId || !c.pc || c.pc === today || c.done === today)) out.push({ b, c, ci }); }));
+  return out.sort((x, y) => (x.c.pc ? 1 : 0) - (y.c.pc ? 1 : 0) || y.c.done.localeCompare(x.c.done));
+}
+function drawPar() {
+  const l = parList(), wait = l.filter(x => !x.c.pc).length;
+  $('par-s').textContent = !l.length ? '아직 아이가 완료한 분량이 없어요.' : wait ? `확인할 분량이 ${wait}개 있어요.` : '모두 확인했어요. 잘못 눌렀으면 확인 취소를 누르세요.';
+  $('par-l').innerHTML = l.map(({ b, c, ci }) => `<li><span class="sn"><b>${esc(b.name)}</b><small>${esc(P.labelR(b, c.r))} · ${dlabel(c.done)} 완료</small></span><button class="btn${c.pc ? ' ghost' : ''}" data-pcb="${esc(b.id)}" data-pc="${ci}">${c.pc ? '확인 취소' : '확인'}</button></li>`).join('');
+  $('par-all').hidden = wait < 2;
+}
+function openPar(id) { askPin(() => { parId = id; drawPar(); $('par').classList.add('on'); }, '부모님 확인은 비밀번호가 있어야 해요.'); }
+function closePar() { $('par').classList.remove('on'); const y = scrollY; render(); scrollTo(0, y); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && $('pin').classList.contains('on')) $('pin-ok').click(); if (e.key === 'Escape' && $('pin').classList.contains('on')) $('pin-no').click();
+  else if (e.key === 'Escape' && $('par').classList.contains('on')) closePar(); else if (e.key === 'Escape') $('shop').classList.remove('on'); });
 
 function go(v) { view = v; delId = null; recSel.clear(); recAsk = false; render(); scrollTo(0, 0); }
 
@@ -575,7 +658,7 @@ async function backupOn() {
   try {
     const remote = await BK.setup(tok, repo);
     if (remote && Array.isArray(remote.books) && !S.books.length && !S.records.length) {
-      S = { books: remote.books, records: remote.records || [] }; syncAll(); toast('백업에서 기록을 되살렸어요.');
+      restore(remote); toast('백업에서 기록을 되살렸어요.');
     } else { BK.schedule(S); toast('자동 백업을 켰어요.'); }
     render();
   } catch (e) { $('bk-err').textContent = e.message; }
@@ -597,22 +680,33 @@ document.addEventListener('click', e => {
     const b = book(d.done);
     const y = scrollY;
     const cc = P.curChunk(b, today);
-    if (cc.done && cc.pc) { toast('부모님이 확인한 칸은 취소할 수 없어요.'); return; }
-    if (cc.done && S.pet.log[ckey(b, cc)]) { toast('보상을 받은 칸은 취소할 수 없어요.'); return; }
+    if (cc.done && cc.pc) { toast('부모님이 확인한 칸이에요. 부모님 확인을 먼저 취소해 주세요.'); return; }
     const was = !!cc.done;
     const g = reward(b, () => { if (was) P.undo(b, today); else P.complete(b, today); });
-    if (was) toast('완료를 취소했어요.'); else toast(g ? `${PETN[g]} 하나가 생겼어요! 고양이를 눌러 보세요.` : '오늘 분량을 완료했어요.');
+    if (was) toast('완료를 취소했어요.' + reward.back); else toast(g ? `+1점! ${PETN[g]} 하나도 생겼어요. 고양이를 눌러 보세요.` : '오늘 분량을 완료했어요.');
     save(); render(); scrollTo(0, y); return;
   }
   if (d.book) { bookId = d.book; selDate = null; calYM = null; go('book'); return; }
   if (d.day) { selDate = d.day; calYM = null; const y = scrollY; render(); scrollTo(0, y); return; }
   if (d.cal) { calYM = d.cal; const y = scrollY; render(); scrollTo(0, y); return; }
-  if (d.tick !== undefined) { const b = book(bookId), y = scrollY; const g = reward(b, () => P.tick(b, today, +d.tick)); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : g ? `오늘 완료! ${PETN[g]} 하나가 생겼어요.` : '오늘 완료로 표시했어요.'); return; }
-  if (d.untick !== undefined) { const b = book(bookId), y = scrollY; if (b.chunks[+d.untick].pc || S.pet.log[ckey(b, b.chunks[+d.untick])]) return; reward(b, () => P.untick(b, today, +d.untick)); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.'); return; }
-  if (d.pc !== undefined && book(bookId).chunks[+d.pc].pc) return;
-  if (d.pc !== undefined) { const b = book(bookId), y = scrollY; P.pcheck(b, +d.pc, today); save(); render(); scrollTo(0, y); if (!b.cheered && b.done && P.parentDone(b)) return; toast(b.chunks[+d.pc].pc ? '부모님 확인 완료' : '부모님 확인을 취소했어요.'); return; }
+  if (d.tick !== undefined) { const b = book(bookId), y = scrollY; const g = reward(b, () => P.tick(b, today, +d.tick)); save(); render(); scrollTo(0, y); toast(b.done ? '다 끝냈어요!' : g ? `오늘 완료! +1점, ${PETN[g]} 하나가 생겼어요.` : '오늘 완료로 표시했어요.'); return; }
+  if (d.untick !== undefined) { const b = book(bookId), y = scrollY; if (b.chunks[+d.untick].pc) return; reward(b, () => P.untick(b, today, +d.untick)); save(); render(); scrollTo(0, y); toast('완료를 취소했어요.' + reward.back); return; }
+  if (d.par !== undefined) { openPar(d.par); return; }
+  if (d.pc !== undefined) { const b = book(d.pcb), c = b && b.chunks[+d.pc]; if (c && c.done) { P.pcheck(b, +d.pc, today); save(); toast(c.pc ? '확인했어요.' : '확인을 취소했어요.'); } drawPar(); return; }
+  if (t.id === 'par-all') { parList().forEach(({ b, c, ci }) => { if (!c.pc) P.pcheck(b, ci, today); }); save(); drawPar(); toast('모두 확인했어요.'); return; }
+  if (t.id === 'par-x') { closePar(); return; }
+  if (d.shop) { shopAsk = ''; openShop(); return; }
+  if (t.id === 'shop-x') { $('shop').classList.remove('on'); render(); return; }
+  if (d.buy) {
+    const it = SHOP.find(x => x[0] === d.buy);
+    if (!it || d.buy in S.pet.own || S.pet.pts < it[3] * 2) { openShop(); return; }
+    if (shopAsk !== d.buy) { shopAsk = d.buy; openShop(); return; }
+    S.pet.pts -= it[3]; S.pet.own[d.buy] = 1; shopAsk = ''; save(); openShop(); toast(`${it[2]} 아이템을 받았어요! ${it[3]}점을 썼어요.`); return;
+  }
+  if (d.wear) { S.pet.own[d.wear] = S.pet.own[d.wear] ? 0 : 1; save(); openShop(); return; }
+  if (d.off) { const y = scrollY; toggleOff(d.off); render(); scrollTo(0, y); return; }
   if (d.edit) { editId = d.edit; go('form'); return; }
-  if (d.lock) { askPin(d.lock); return; }
+  if (d.lock) { askPin(() => { editId = d.lock; go('form'); }, '계획 수정은 부모님 비밀번호가 있어야 해요.'); return; }
   if (d.recdel) { recAsk = true; render(); return; }
   if (d.recclear) { recSel.clear(); recAsk = false; render(); return; }
   if (d.recdelok) { const n = recSel.size; S.records = S.records.filter(x => !recSel.has(rk(x))); recSel.clear(); recAsk = false; save(); render(); toast(`완료 기록 ${n}개를 삭제했어요.`); return; }
@@ -628,6 +722,7 @@ document.addEventListener('click', e => {
 });
 // 다른 탭에서 바뀌면 이 탭도 바로 반영
 addEventListener('storage', e => { if (e.key !== KEY || view === 'form') return; load(); today = P.today(); S.books.forEach(b => P.sync(b, today)); const y = scrollY; render(); scrollTo(0, y); });
+document.addEventListener('change', e => { if (e.target.id === 'off-d' && e.target.value >= today) { offDate = e.target.value; $('off-b').innerHTML = offBtn(offDate); } });
 document.addEventListener('change', e => { if (e.target.id === 'pu-h' && S.push) { fresh(); S.push.hour = +e.target.value; save(); toast('알림 시각을 바꿨어요.'); } });
 if ('serviceWorker' in navigator) swReg().catch(() => {});
 BK.onstatus = s => { const e = $('bk-st'); if (e) e.textContent = s; };
@@ -638,8 +733,9 @@ try { if (!sessionStorage.getItem('study-replan.open')) { sessionStorage.setItem
 syncAll(); render();
 // 이 기기에 기록이 없고 백업이 켜져 있으면 자동으로 되살리기
 if (!S.books.length && !S.records.length && BK.on()) BK.pull().then(r => {
-  if (r && Array.isArray(r.books) && !S.books.length && !S.records.length) { S = { books: r.books, records: r.records || [] }; syncAll(); render(); toast('백업에서 기록을 되살렸어요.'); }
-}).catch(() => {});
+  if (r && Array.isArray(r.books) && !S.books.length && !S.records.length) { restore(r); render(); toast('백업에서 기록을 되살렸어요.'); }
+  firstPin();
+}).catch(firstPin); else firstPin();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
 // 켜 둔 채 자정이 지나면 자동으로 다음 날로
 const tick = () => { if (P.today() !== today) { syncAll(); if (view !== 'form') render(); } };
