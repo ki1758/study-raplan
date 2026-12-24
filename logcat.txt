@@ -1,0 +1,20 @@
+12-24 23:36:39.633   544   572 E AppHibernationService: Package io.github.ki1758.studyraplan is not installed for user 0
+12-24 23:36:39.633   544   572 E AppHibernationService: Package io.github.ki1758.studyraplan is not installed for any user
+12-24 23:36:39.634   544   572 E AppHibernationService: Package io.github.ki1758.studyraplan is not installed for user 0
+12-24 23:36:39.634   544   572 E AppHibernationService: Package io.github.ki1758.studyraplan is not installed for any user
+12-24 23:36:40.105  4938  4994 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-24 23:36:40.105  4938  5004 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-26 08:00:55.659  4938  4962 E chromium: [ERROR:shared_image_manager.cc(217)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-26 08:00:55.667  4938  4962 E chromium: [ERROR:shared_image_manager.cc(217)] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.
+12-26 08:00:55.673  4938  4938 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (4974) crash detected (code -1).
+12-26 08:00:55.974  4938  4938 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:00:55.975  4938  4938 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-26 08:01:07.551  6914  7014 E chromium: [ERROR:simple_backend_impl.cc(749)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js
+12-26 08:01:07.551  6914  7033 E chromium: [ERROR:disk_cache.cc(205)] Unable to create cache
+12-26 08:01:07.554  6914  7028 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-26 08:01:21.012  8301  8365 E chromium: [ERROR:simple_index_file.cc(302)] Could not create a directory to hold the index file
+12-26 08:01:42.331  8968  9029 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-26 08:01:42.331  8968  9029 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:01:42.331  8968  9030 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 08:01:42.331  8968  9030 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 08:01:42.869  8968  8968 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
