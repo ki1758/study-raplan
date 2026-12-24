@@ -1,0 +1,20 @@
+{
+  "name": "study-raplan",
+  "version": "30.0.0",
+  "private": true,
+  "description": "오늘 공부 - 자동 재배치 공부 계획표 (안드로이드 앱)",
+  "scripts": {
+    "test": "node test.js",
+    "build:www": "node scripts/build-www.js",
+    "sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

@@ -1,0 +1,1 @@
+exclude: [android, scripts, node_modules, www, test.js, package.json, package-lock.json, capacitor.config.json]

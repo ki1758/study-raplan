@@ -241,4 +241,33 @@ t('쉬는 날: 정하면 뒤로 밀리고, 해제하면 원래대로', () => {
   }
 });
 
+t('분량이 날수보다 적으면 첫날부터 시작해 마지막 날에 끝남', () => {
+  for (const [R, n] of [[2, 7], [5, 7], [6, 7], [3, 30]]) {
+    const s = P.wsplit(R, Array(n).fill(1));
+    assert.strictEqual(s[0], 1); assert.strictEqual(s[n - 1], 1); assert.strictEqual(s.reduce((a, x) => a + x, 0), R); assert.ok(s.every(x => x === 0 || x === 1));
+  }
+  assert.strictEqual(P.wsplit(1, [1, 1, 1]).reduce((a, x) => a + x, 0), 1);
+  assert.deepStrictEqual(P.wsplit(10, [1, 1, 1]), [3, 3, 4]);
+});
+
+t("부모님 '안 했어요': 지난날 완료를 되돌리고 다시 배치", () => {
+  for (const o of [{}, { fixed: true }, { wt: { 0: 2 } }]) {
+    const b = mk(o); P.sync(b, D0); const ci = b.cur.ci; P.complete(b, D0); const D1 = P.add(D0, 1), D2 = P.add(D0, 2);
+    P.sync(b, D1); P.complete(b, D1); P.sync(b, D2);
+    P.reject(b, D2, ci);
+    assert.strictEqual(sumPages(b), 100);
+    const pl = P.schedule(b, D2).filter(x => !x.done);
+    assert.ok(pl.some(x => x.r[0][0] === 1)); assert.strictEqual(new Set(pl.map(x => x.date)).size, pl.length);
+    if (o.fixed) assert.ok(P.projectedEnd(b, D2) <= b.end);
+    P.pcheck(b, b.chunks.findIndex(c => c.done), D2); const i = b.chunks.findIndex(c => c.pc); P.reject(b, D2, i); assert.ok(b.chunks[i].done); // 확인한 칸은 그대로
+  }
+});
+
+t('버전 번호가 모두 같음', () => {
+  const fs = require('fs'), r = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
+  const v = r('app.js').match(/const VER = (\d+)/)[1];
+  assert.strictEqual(r('sw.js').match(/const V = (\d+)/)[1], v);
+  assert.deepStrictEqual([...new Set(r('index.html').match(/\.js\?v=(\d+)/g))], ['.js?v=' + v]);
+});
+
 console.log(n + ' tests passed');

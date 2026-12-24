@@ -26,7 +26,7 @@ body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.6 "Gowun Dodum
  linear-gradient(90deg,transparent 46px,var(--margin) 46px,var(--margin) 48px,transparent 48px),
  repeating-linear-gradient(var(--paper) 0 35px,var(--rule) 35px 36px);
  background-color:var(--paper);box-shadow:0 0 0 1px var(--line),0 8px 30px rgba(38,48,58,.12);padding:0 16px 60px 62px}
-header{padding:18px 0 6px;border-bottom:3px double var(--ink)}
+header{padding:calc(18px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 0 6px;border-bottom:3px double var(--ink)}
 .top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
 h1{flex:1;margin:0;word-break:keep-all;font:400 34px/1.1 "Black Han Sans",sans-serif;letter-spacing:.5px}
 h1 button{all:unset;cursor:pointer}
@@ -201,8 +201,8 @@ table.prog td:last-child,table.prog td:nth-child(3){white-space:nowrap}
 details.parent{margin-top:28px;border:2px dashed var(--line);border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.6)}
 details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(--pencil);min-height:36px;display:flex;align-items:center}
 @media(max-width:520px){
-  .sheet{padding:0 12px calc(40px + env(safe-area-inset-bottom)) 40px}
-  header{padding-top:calc(10px + env(safe-area-inset-top))}
+  .sheet{padding:0 12px calc(40px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))) 40px}
+  header{padding-top:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))}
   .top{flex-wrap:nowrap;align-items:center;gap:6px}
   h1{font-size:23px;flex:1 1 auto}
   nav{flex-wrap:nowrap;gap:4px}
@@ -220,12 +220,12 @@ details.parent summary{cursor:pointer;font:700 18px Gaegu,sans-serif;color:var(-
   .day b{font-size:12px}
 }
 @media(max-width:520px){
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--paper);border-top:2px solid var(--ink);padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--paper);border-top:2px solid var(--ink);padding:0 0 var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));box-shadow:0 -3px 10px rgba(0,0,0,.08)}
   nav button{border:0;border-radius:0;min-height:58px;font-size:18px;padding:0;border-right:1.5px solid var(--line)}
   nav button:last-child{border-right:0}
   nav button[aria-current=page]{background:var(--ink);color:var(--paper)}
-  .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-  #toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .sheet{padding-bottom:calc(84px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+  #toast{bottom:calc(72px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
   h1{font-size:26px}
 }
 @media(max-width:360px){nav button{font-size:16px}h1{font-size:22px}}
@@ -319,6 +319,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
   .tbar button{font-size:17px;padding:2px 9px}
   #toast{width:max-content;max-width:calc(100vw - 24px);text-align:center}
 }
+/* v30 */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--paper);z-index:6}
+.pbs{display:flex;flex-direction:column;gap:6px;flex:none}.mlist .pbs .btn{font-size:16px;min-height:40px;min-width:84px}
+.alert.flat{cursor:default}.alert.flat .btns{margin-top:8px}
+.tbar .wait{border-style:dashed;border-color:#e08a3a;background:#fff1d6;color:#b8461a}
+textarea{resize:vertical;font-size:14px;word-break:break-all}
 @media(max-width:345px){.days{gap:2px}.days span{width:35px;height:36px;font-size:16px}.days input:checked+span::after{right:-2px}.two{gap:6px}input,select{padding:8px 6px}}
 </style>
 </head>
@@ -378,9 +384,9 @@ input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
-<script src="plan.js?v=29"></script>
-<script src="backup.js?v=29"></script>
-<script src="app.js?v=29"></script>
-<script type="module" src="room3d.js?v=29"></script>
+<script src="plan.js?v=30"></script>
+<script src="backup.js?v=30"></script>
+<script src="app.js?v=30"></script>
+<script type="module" src="room3d.js?v=30"></script>
 </body>
 </html>

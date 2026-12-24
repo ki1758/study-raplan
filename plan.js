@@ -43,8 +43,9 @@
 
   // 비중(ws)대로 나누기. 비중이 모두 같으면 P.split과 같은 결과
   P.wsplit = (R, ws) => {
-    const W = ws.reduce((a, x) => a + x, 0), r = []; let c = 0, prev = 0;
-    ws.forEach((w, i) => { c += w; const at = i === ws.length - 1 ? R : Math.floor(c * R / W + 1e-9); r.push(at - prev); prev = at; });
+    const W = ws.reduce((a, x) => a + x, 0), r = [], few = R > 0 && R < ws.length; let c = 0, prev = 0;
+    // 분량이 날수보다 적으면(few) 첫날부터 시작해 마지막 날에 끝나게
+    ws.forEach((w, i) => { c += w; const at = i === ws.length - 1 ? R : few ? Math.min(R, 1 + Math.floor((c - ws[0]) * (R - 1) / (W - ws[0]) + 1e-9)) : Math.floor(c * R / W + 1e-9); r.push(at - prev); prev = at; });
     return r;
   };
   // 요일 비중 b.wt = {요일번호: 배수}, 쉬는 날 b.off = ['YYYY-MM-DD', ...]
@@ -225,6 +226,17 @@
     if (!c || c.done !== today || !c.n) return b;
     c.done = null; delete c.plan; delete c.pc; b.done = null; b.cheered = false; b.confirmed = false;
     return b;
+  };
+  // 학부모가 '안 했어요'로 되돌림: 지난날 완료한 칸도 안 한 칸으로 돌리고 일정을 다시 배치
+  P.reject = (b, today, ci) => {
+    const c = b.chunks[ci];
+    if (!c || !c.done || !c.n || c.pc) return b;
+    c.done = null; delete c.plan; b.done = null; b.cheered = false; b.confirmed = false;
+    if (b.cur && b.cur.date === today) {
+      const free = freeDays(b, P.planFrom(b, today), b.end).length, rest = b.chunks.filter((x, i) => !x.done && i !== b.cur.ci).length;
+      if (b.fixed && free && rest > free) P.replan(b, today, true); else P.fit(b, today);
+    }
+    return P.sync(b, today);
   };
   // 학부모 확인: 아이가 완료한 칸만 확인/취소 가능
   P.pcheck = (b, ci, today) => {

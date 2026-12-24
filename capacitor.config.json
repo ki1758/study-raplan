@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.ki1758.studyraplan",
+  "appName": "오늘 공부",
+  "webDir": "www",
+  "android": { "backgroundColor": "#fffdf5" },
+  "plugins": { "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "LIGHT" } }
+}
