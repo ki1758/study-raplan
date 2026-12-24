@@ -384,6 +384,14 @@ textarea{resize:vertical;font-size:14px;word-break:break-all}
 </div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
+<script>
+// 너무 오래된 브라우저(웹뷰)라서 앱이 못 켜지면 빈 화면 대신 할 일을 알려 준다 (옛 문법으로만 쓸 것)
+window.addEventListener('load', function () {
+  if (window.Pet) return;
+  var app = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  document.getElementById('main').innerHTML = '<p class="note"><big>앱을 열 수 없어요</big>' + (app ? 'Play 스토어에서 "Android System WebView"와 "Chrome"을 업데이트한 뒤 다시 열어 주세요.' : '브라우저를 최신 버전으로 업데이트한 뒤 다시 열어 주세요.') + '</p>';
+});
+</script>
 <script src="plan.js?v=30"></script>
 <script src="backup.js?v=30"></script>
 <script src="app.js?v=30"></script>

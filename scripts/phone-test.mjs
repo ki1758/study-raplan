@@ -29,14 +29,14 @@ const start = async () => { adb(`shell am start -W -n ${PKG}/.MainActivity`); aw
 const ok = (n, c, x = '') => log(c ? 'OK  ' : 'FAIL', n, x);
 const top = () => /mCurrentFocus.*|topResumedActivity.*/.exec(adb('shell dumpsys window') + adb('shell dumpsys activity activities'))?.[0] || '';
 const steps = {
-  async 설치와_첫_실행() { adb('root'); await wait(3000); adb('wait-for-device'); adb('shell setprop persist.sys.timezone Asia/Seoul'); adb('shell settings put global window_animation_scale 0');
+  async 설치와_첫_실행() { adb('root'); await wait(3000); adb('wait-for-device'); adb('shell setprop persist.sys.timezone Asia/Seoul'); adb('shell settings put global window_animation_scale 0'); adb('shell settings put global hide_error_dialogs 1'); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); await wait(20000); // 가상 폰이 느려서 뜨는 '런처 응답 없음' 창이 뒤로 가기를 가로채지 않게
     log(adb(`install -r ${apk}`).trim()); await start();
     log('webview', await ev('navigator.userAgent.match(/Chrome\\/\\S+/)[0]')); ok('비밀번호 만들기 창', await ev(`document.getElementById('pin').classList.contains('on')`)); shot('1-first'); },
   async 계획_추가() { await fill('#pin-a', '1234'); await fill('#pin-b', '1234'); await click('#pin-ok'); await click('#t-plan'); await click('#add');
     ok('비밀번호 없이 올리기', await ev(`!document.getElementById('pin').classList.contains('on')&&!!document.getElementById('form')`));
     await fill('#f-name', '쎈 수학 4-2'); await fill('#f-to', '240'); shot('2-form'); await click('#form [type=submit]'); shot('3-plan');
     await click('[data-lock]'); ok('수정은 비밀번호', await ev(`document.getElementById('pin').classList.contains('on')`)); adb('shell input keyevent 4'); await wait(700); ok('뒤로 가기로 비밀번호 창 닫힘', await ev(`!document.getElementById('pin').classList.contains('on')`)); },
-  async 오늘_화면() { await click('#t-today'); await wait(4000); shot('4-today');
+  async 오늘_화면() { ok('앱이 앞에 있음', top().includes(PKG), top()); await click('#t-today'); await wait(4000); shot('4-today');
     log(await ev(`JSON.stringify({fonts:[...document.fonts].map(f=>f.family+':'+f.status),canvas:document.querySelectorAll('.room canvas').length,inset:getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top'),bodytop:getComputedStyle(document.querySelector('header')).paddingTop,w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth})`));
     ok('3D 고양이 방', await ev(`document.querySelectorAll('.room canvas').length===1`)); ok('가로로 안 넘침', await ev('document.documentElement.scrollWidth<=innerWidth'));
     await click('#qlist .chk'); let s = await st(); ok('완료 → 1점', s.pet.pts === 1); shot('5-done'); await click('.pts'); adb('shell input keyevent 4'); await wait(700); ok('뒤로 가기로 가게 닫힘', await ev(`!document.getElementById('shop').classList.contains('on')`)); },
