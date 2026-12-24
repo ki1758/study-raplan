@@ -1,0 +1,41 @@
+--- 설치와_첫_실행
+Performing Streamed Install
+Success
+CONSOLE SyntaxError: Unexpected token ?
+JS ERROR SyntaxError: Unexpected token ?
+webview Chrome/74.0.3729.185
+FAIL 비밀번호 만들기 창 
+--- 계획_추가
+FAIL 계획_추가 Error: 없음 #add
+    at <anonymous>:1:58
+    at <anonymous>:1:93
+--- 오늘_화면
+{"fonts":["Gaegu:loaded","Gowun Dodum:loaded","Black Han Sans:loaded"],"canvas":0,"inset":"0px","bodytop":"10px","w":393,"h":779,"sw":393}
+FAIL 3D 고양이 방 
+OK   가로로 안 넘침 
+FAIL 오늘_화면 Error: 없음 #qlist .chk
+    at <anonymous>:1:65
+    at <anonymous>:1:107
+--- 알림
+FAIL 알림 TypeError: Cannot set property 'open' of null
+    at <anonymous>:1:46
+--- 뒤로_가기로_내리기
+FAIL 계획 → 오늘 
+FAIL 오늘에서 뒤로 → 홈 mCurrentFocus=Window{253838c u0 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+--- 다음날_아침_알림
+Fri Dec 25 22:59:30 UTC 2026
+FAIL 앱을 닫아 둬도 아침에 울림 
+--- 껐다_켜기_인터넷_없이
+CONSOLE SyntaxError: Unexpected token ?
+JS ERROR SyntaxError: Unexpected token ?
+FAIL 껐다_켜기_인터넷_없이 SyntaxError: Unexpected token u in JSON at position 0
+    at JSON.parse (<anonymous>)
+    at <anonymous>:1:6
+--- 덮어_설치
+Performing Streamed Install
+Success
+CONSOLE SyntaxError: Unexpected token ?
+JS ERROR SyntaxError: Unexpected token ?
+FAIL 덮어_설치 SyntaxError: Unexpected token u in JSON at position 0
+    at JSON.parse (<anonymous>)
+    at <anonymous>:1:6

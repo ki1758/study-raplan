@@ -1,0 +1,12 @@
+12-24 13:09:39.491  3960  3960 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Crashpad: No such file or directory (2)
+12-24 13:09:39.491  3960  3960 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/io.github.ki1758.studyraplan/cache/WebView/Crashpad: No such file or directory (2)
+12-24 13:09:42.347  3960  3960 E Capacitor/Console: File: https://localhost/ - Line 797 - Msg: SyntaxError: Unexpected token ?
+12-24 13:09:42.360  3960  4188 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token ?","url":"https:\/\/localhost\/app.js?v=30","line":331,"col":74,"errorObject":"{}"}}
+12-24 13:09:42.364  3960  3960 E Capacitor/Console: File: https://localhost/app.js?v=30 - Line 331 - Msg: Uncaught SyntaxError: Unexpected token ?
+12-25 22:59:55.926  2059  3840 E SQLiteDatabase: Error inserting flex_time=1000 extras={"fetchReason":{"6":0},"fetchPackage":{"org.chromium.net.cronet":4}} job_id=-1 period=2000 source=16 requires_charging=0 target_class=com.google.android.gms.phenotype.service.sync.PhenotypeConfigurator user_id=0 target_package=com.google.android.gms tag=PhenotypeSyncImmediately task_type=0 required_idleness_state=0 service_kind=0 source_version=202414000 persistence_level=1 required_network_type=0 runtime=1798239595897 retry_strategy={"maximum_backoff_seconds":{"3600":0},"initial_backoff_seconds":{"30":0},"retry_policy":{"0":0}} last_runtime=0
+12-25 23:02:59.633  7052  7052 E Capacitor/Console: File: https://localhost/ - Line 797 - Msg: SyntaxError: Unexpected token ?
+12-25 23:02:59.636  7052  7181 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token ?","url":"https:\/\/localhost\/app.js?v=30","line":331,"col":74,"errorObject":"{}"}}
+12-25 23:02:59.640  7052  7052 E Capacitor/Console: File: https://localhost/app.js?v=30 - Line 331 - Msg: Uncaught SyntaxError: Unexpected token ?
+12-25 23:03:09.142  7226  7226 E Capacitor/Console: File: https://localhost/ - Line 797 - Msg: SyntaxError: Unexpected token ?
+12-25 23:03:09.145  7226  7355 E Capacitor: JavaScript Error: {"type":"js.error","error":{"message":"Uncaught SyntaxError: Unexpected token ?","url":"https:\/\/localhost\/app.js?v=30","line":331,"col":74,"errorObject":"{}"}}
+12-25 23:03:09.148  7226  7226 E Capacitor/Console: File: https://localhost/app.js?v=30 - Line 331 - Msg: Uncaught SyntaxError: Unexpected token ?
