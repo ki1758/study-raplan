@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process'; import fs from 'node:fs';
 const [apk, out] = process.argv.slice(2), PKG = 'io.github.ki1758.studyraplan'; fs.mkdirSync(out, { recursive: true });
 const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); fs.appendFileSync(out + '/log.txt', s + '\n'); };
-const sh = (c, o = {}) => { try { return execSync(c, { encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'], ...o }); } catch (e) { return 'ERR ' + (e.stdout || '') + (e.stderr || e.message); } };
+const sh = (c, o = {}) => { try { return execSync(c, { encoding: 'utf8', maxBuffer: 1e8, timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'], ...o }); } catch (e) { return 'ERR ' + (e.stdout || '') + (e.stderr || e.message); } };
 const adb = c => sh('adb ' + c), wait = ms => new Promise(r => setTimeout(r, ms));
 const shot = n => { fs.writeFileSync(`${out}/${n}.png`, execSync('adb exec-out screencap -p', { maxBuffer: 5e7 })); };
 let ws, id = 0; const wtg = new Map();
@@ -28,7 +28,7 @@ const st = () => ev(`JSON.parse(localStorage['study-replan.v1'])`);
 const start = async () => { adb(`shell am start -W -n ${PKG}/.MainActivity`); await wait(5000); await attach(); await wait(2500); };
 const ok = (n, c, x = '') => log(c ? 'OK  ' : 'FAIL', n, x);
 const top = () => /mCurrentFocus.*|topResumedActivity.*/.exec(adb('shell dumpsys window') + adb('shell dumpsys activity activities'))?.[0] || '';
-setTimeout(() => { log('시간 초과로 끝냄'); process.exit(0); }, 9 * 60e3);
+setTimeout(() => { log('시간 초과로 끝냄'); process.exit(0); }, 13 * 60e3);
 const steps = {
   async 설치와_첫_실행() { adb('root'); await wait(3000); adb('wait-for-device'); adb('shell setprop persist.sys.timezone Asia/Seoul'); adb('shell settings put global window_animation_scale 0'); adb('shell settings put global hide_error_dialogs 1'); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS'); await wait(20000); // 가상 폰이 느려서 뜨는 '런처 응답 없음' 창이 뒤로 가기를 가로채지 않게
     log(adb(`install -r ${apk}`).trim()); await start();
@@ -53,9 +53,13 @@ const steps = {
     for (let i = 0; i < 24 && !hit; i++) { await wait(10000); const jump = { 15: 1200, 19: 3600 }[i]; if (jump) { log('시각 넘기기', adb(`shell date @${Math.floor(t / 1000) + 30 + jump}`).trim()); adb('shell am broadcast -a android.intent.action.TIME_SET'); await wait(5000); } const d = adb('shell dumpsys notification --noredact'); const m = d.match(new RegExp(`pkg=${PKG}[^\\n]*id=${want}\\b`)); if (m) hit = m[0].slice(0, 120) + ' @' + adb('shell date').trim() + ' ' + (d.match(/android\.text=String \((.*?)\)/) || [])[1]; }
     ok('앱을 닫아 둬도 아침에 울림', !!hit, hit || adb('shell dumpsys alarm').split('\n').filter(l => l.includes(PKG)).slice(0, 6).join('\n'));
     log('남은 예약', await ev(`Capacitor.Plugins.LocalNotifications.getPending().then(r=>r.notifications.map(x=>x.id+' '+new Date(x.schedule.at).toISOString()).sort().slice(0,3).join(' | '))`)); },
+  async 화면_프로그램이_죽어도() { adb(`shell am start -W -n ${PKG}/.MainActivity`); await wait(4000); const pid = () => adb(`shell pidof ${PKG}`).trim(), p = pid();
+    const r = adb('shell ps -A -o PID,NAME').split('\n').filter(l => /webview.*sandboxed/.test(l)).map(l => l.trim().split(/\s+/)[0]); log('죽일 화면 프로그램', r); r.forEach(x => adb(`shell kill -9 ${x}`)); await wait(8000);
+    ok('앱이 꺼지지 않음', p && pid() === p && top().includes(PKG), top()); await attach(); await wait(2500); const s = await st(); ok('화면이 다시 뜨고 기록 유지', s.books.length === 1 && await ev(`document.querySelectorAll('.room canvas').length===1`)); shot('9-again'); },
   async 껐다_켜기_인터넷_없이() { const a = 1; adb(`shell am force-stop ${PKG}`); adb('shell svc wifi disable'); adb('shell svc data disable'); await start(); const s = await st(); ok('기록 유지', s.books.length === 1 && s.pet.pts === 1); ok('호감도 +1', s.pet.love === 2, s.pet.love); await wait(2500); shot('8-offline'); ok('고양이 방', await ev(`document.querySelectorAll('.room canvas').length===1`)); },
   async 덮어_설치() { log(adb(`install -r ${apk}`).trim()); await start(); const s = await st(); ok('덮어 설치해도 기록 유지', s.books.length === 1 && s.pin); log(adb(`shell dumpsys package ${PKG}`).split('\n').filter(l => /versionCode|versionName/.test(l)).join(' ').trim()); }
 };
 for (const [n, f] of Object.entries(steps)) { log('---', n); try { await f(); } catch (e) { log('FAIL', n, e.message); try { shot('fail-' + n); } catch {} } }
+fs.writeFileSync(out + '/exit.txt', adb(`shell dumpsys activity exit-info ${PKG}`)); fs.writeFileSync(out + '/logall.txt', adb('logcat -d -b main,system,crash,events').split('\n').filter(l => /studyraplan|am_kill|am_proc_died|am_crash|lowmemorykiller|sandboxed_process|chromium|DEBUG +:|AndroidRuntime/.test(l)).slice(-600).join('\n'));
 fs.writeFileSync(out + '/logcat.txt', adb('logcat -d *:E').split('\n').filter(l => /AndroidRuntime|Capacitor|studyraplan|chromium/.test(l)).slice(-150).join('\n'));
 process.exit(0);

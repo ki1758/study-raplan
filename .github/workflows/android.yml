@@ -65,6 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [31, 34, 36]
+        n: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,7 +90,7 @@ jobs:
       - name: 결과를 브랜치에 남기기
         if: always()
         run: |
-          B="claude/phone-out-${{ matrix.api }}"
+          B="claude/phone-out-${{ matrix.api }}-${{ matrix.n }}"
           mkdir -p /tmp/o && cp -r out-*/. /tmp/o/ && cd /tmp/o && git init -q -b "$B"
           git -c user.name=ci -c user.email=ci@localhost add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "phone test"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"

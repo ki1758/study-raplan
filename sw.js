@@ -1,5 +1,5 @@
 // 1) 아침 '오늘 할 일' 알림 (웹) 2) 인터넷이 없거나 사이트가 잠깐 안 열려도 마지막으로 받은 화면으로 열기
-const V = 31; // index.html의 ?v= 와 같게
+const V = 32; // index.html의 ?v= 와 같게
 const APP = 'app-' + V, FONT = 'font-1';
 const FILES = ['./', 'manifest.json', 'icon-192.png', 'vendor/three.module.min.js?v=1', ...['plan.js', 'backup.js', 'app.js', 'room3d.js'].map(f => f + '?v=' + V)];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).catch(() => {})); });

@@ -1,6 +1,6 @@
 {
 const P = window.Plan, BK = window.Backup;
-const VER = 31; // index.html의 ?v=, sw.js의 V와 같게
+const VER = 32; // index.html의 ?v=, sw.js의 V와 같게
 // 안드로이드 앱(Capacitor) 안에서 돌 때만 있는 기능
 const CAP = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
 const plug = n => (CAP && CAP.Plugins && CAP.Plugins[n]) || null;
