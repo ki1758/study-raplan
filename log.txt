@@ -1,0 +1,25 @@
+--- 설치와_첫_실행
+Performing Streamed Install
+Success
+webview Chrome/113.0.5672.136
+OK   비밀번호 만들기 창 
+--- 계획_추가
+FAIL 계획_추가 timeout Runtime.evaluate
+--- 오늘_화면
+FAIL 앱이 앞에 있음 mCurrentFocus=Window{87c7dcd u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+FAIL 오늘_화면 timeout Runtime.evaluate
+--- 알림
+FAIL 알림 timeout Runtime.evaluate
+--- 뒤로_가기로_내리기
+FAIL 뒤로_가기로_내리기 timeout Runtime.evaluate
+--- 다음날_아침_알림
+FAIL 다음날_아침_알림 timeout Runtime.evaluate
+--- 껐다_켜기_인터넷_없이
+FAIL 기록 유지 
+OK   호감도 +1 2
+OK   고양이 방 
+--- 덮어_설치
+Performing Streamed Install
+Success
+FAIL 덮어 설치해도 기록 유지 
+versionCode=31 minSdk=26 targetSdk=37     versionName=31
