@@ -49,8 +49,9 @@ const steps = {
   async 다음날_아침_알림() { adb('shell cmd notification cancel_all'); adb(`shell am force-stop com.android.chrome`); adb('shell settings put global auto_time 0'); adb('shell service call notification 1');
     const t = new Date(Date.now() + 864e5); t.setUTCHours(22, 59, 30, 0); while (t - Date.now() < 36e5) t.setTime(+t + 864e5); // 서울 오전 7:59:30
     log(adb(`shell date @${Math.floor(t / 1000)}`).trim()); adb('shell am broadcast -a android.intent.action.TIME_SET'); let hit = '';
-    for (let i = 0; i < 20 && !hit; i++) { await wait(10000); const d = adb('shell dumpsys notification --noredact'); const m = d.match(new RegExp(`pkg=${PKG}[^\\n]*id=70[0-3]\\d`)); if (m) hit = m[0].slice(0, 120) + ' @' + adb('shell date').trim() + ' ' + (d.match(/android\.text=String \((.*?)\)/) || [])[1]; }
-    ok('앱을 닫아 둬도 아침에 울림', !!hit, hit || adb('shell dumpsys alarm').split('\n').filter(l => l.includes(PKG)).slice(0, 6).join('\n')); },
+    for (let i = 0; i < 20 && !hit; i++) { await wait(10000); const d = adb('shell dumpsys notification --noredact'); const m = d.match(new RegExp(`pkg=${PKG}[^\\n]*id=70\\d\\d`)); if (m) hit = m[0].slice(0, 120) + ' @' + adb('shell date').trim() + ' ' + (d.match(/android\.text=String \((.*?)\)/) || [])[1]; }
+    ok('앱을 닫아 둬도 아침에 울림', !!hit, hit || adb('shell dumpsys alarm').split('\n').filter(l => l.includes(PKG)).slice(0, 6).join('\n'));
+    log('남은 예약', await ev(`Capacitor.Plugins.LocalNotifications.getPending().then(r=>r.notifications.map(x=>x.id+' '+new Date(x.schedule.at).toISOString()).sort().slice(0,3).join(' | '))`)); },
   async 껐다_켜기_인터넷_없이() { const a = 1; adb(`shell am force-stop ${PKG}`); adb('shell svc wifi disable'); adb('shell svc data disable'); await start(); const s = await st(); ok('기록 유지', s.books.length === 1 && s.pet.pts === 1); ok('호감도 +1', s.pet.love === 2, s.pet.love); await wait(2500); shot('8-offline'); ok('고양이 방', await ev(`document.querySelectorAll('.room canvas').length===1`)); },
   async 덮어_설치() { log(adb(`install -r ${apk}`).trim()); await start(); const s = await st(); ok('덮어 설치해도 기록 유지', s.books.length === 1 && s.pin); log(adb(`shell dumpsys package ${PKG}`).split('\n').filter(l => /versionCode|versionName/.test(l)).join(' ').trim()); }
 };

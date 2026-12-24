@@ -361,7 +361,7 @@ function notiList(now) {
     bs.forEach(b => P.sync(b, d));
     if (at <= now) continue;
     const l = bs.map(b => [b, P.curChunk(b, d)]).filter(([b, c]) => c && !c.done && !b.cur.zero);
-    if (l.length) out.push({ id: 7000 + i, title: '오늘의 학습지가 준비됐어요', body: l.map(([b, c]) => `${b.name} ${P.labelR(b, c.r)}`).join(', '), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0', isExactNotification: false, schedule: { at, allowWhileIdle: true } });
+    if (l.length) out.push({ id: 7000 + P.diff('2026-01-01', d) % 97, title: '오늘의 학습지가 준비됐어요', body: l.map(([b, c]) => `${b.name} ${P.labelR(b, c.r)}`).join(', '), channelId: 'today', smallIcon: 'ic_stat_paw', iconColor: '#2F6FD0', isExactNotification: false, schedule: { at, allowWhileIdle: true } });
   }
   return out;
 }
@@ -371,7 +371,9 @@ function notiPlan() {
   const LN = plug('LocalNotifications'); if (!LN) return Promise.resolve();
   clearTimeout(notiT); notiT = 0;
   return notiRun = notiRun.catch(() => {}).then(async () => {
-    const old = (await LN.getPending()).notifications.filter(x => x.id >= 7000 && x.id < 7100);
+    // 앱이 뒤에 있을 때, 시각은 됐는데 휴대폰이 조금 늦게 울리려는 알림은 지우지 않는다
+    const due = x => { const t = document.hidden && x.schedule && x.schedule.at ? Date.now() - new Date(x.schedule.at) : -1; return t >= 0 && t < 36e5; };
+    const old = (await LN.getPending()).notifications.filter(x => x.id >= 7000 && x.id < 7100 && !due(x));
     if (old.length) await LN.cancel({ notifications: old.map(x => ({ id: x.id })) });
     if (!noti().on) return;
     const l = notiList(new Date());
