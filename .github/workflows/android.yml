@@ -24,6 +24,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: 계산 규칙 테스트
         run: node test.js
       - name: 웹 파일 복사 + Capacitor 동기화
