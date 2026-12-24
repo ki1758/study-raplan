@@ -1,0 +1,33 @@
+--- 설치와_첫_실행
+Performing Streamed Install
+Success
+webview Chrome/133.0.6943.137
+OK   비밀번호 만들기 창 
+--- 계획_추가
+OK   비밀번호 없이 올리기 
+OK   수정은 비밀번호 
+OK   뒤로 가기로 비밀번호 창 닫힘 
+--- 오늘_화면
+OK   앱이 앞에 있음 mCurrentFocus=Window{4f19dcd u0 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+{"fonts":["Gaegu:loaded","Gowun Dodum:loaded","Black Han Sans:loaded"],"canvas":1,"inset":"0px","bodytop":"10px","w":393,"h":778,"sw":393}
+OK   3D 고양이 방 
+OK   가로로 안 넘침 
+OK   완료 → 1점 
+OK   뒤로 가기로 가게 닫힘 
+--- 알림
+OK   설정 화면으로 튕기지 않음 mCurrentFocus=Window{4f19dcd u0 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
+err 
+OK   알림 켜짐 
+예약 30개, 첫 번째: 쎈 수학 4-2 9~16쪽
+OK   미리보기 알림 
+--- 뒤로_가기로_내리기
+OK   계획 → 오늘 
+OK   오늘에서 뒤로 → 홈 mCurrentFocus=Window{533219a u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--- 다음날_아침_알림
+기다리는 알림 7068
+Sat Dec 26 07:59:30 KST 2026
+OK   앱을 닫아 둬도 아침에 울림 pkg=io.github.ki1758.studyraplan user=UserHandle{0} id=7068 @Sat Dec 26 08:00:01 KST 2026 쎈 수학 4-2 9~16쪽
+남은 예약 7000 2027-01-23T23:00:00.000Z | 7001 2027-01-24T23:00:00.000Z | 7067 2026-12-24T23:00:00.000Z
+--- 화면_프로그램이_죽어도
+죽일 화면 프로그램 ["3926","4760"]
+OK   앱이 꺼지지 않음 mCurrentFocus=Window{4f19dcd u0 io.github.ki1758.studyraplan/io.github.ki1758.studyraplan.MainActivity}
